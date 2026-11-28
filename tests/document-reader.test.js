@@ -85,6 +85,17 @@ test("reports Mammoth Word conversion warnings without discarding extracted text
   const warning = progress.find(event => event.type === "warning");
   assert.ok(warning);
   assert.match(warning.message, /1 ملاحظة/);
+  assert.deepEqual(Array.from(warning.details), ["unsupported style"]);
+});
+
+test("includes at most three concise Word warning details", async () => {
+  const messages = Array.from({ length: 5 }, (_, index) => ({ type: "warning", message: "notice-" + index + " ".repeat(200) }));
+  const extract = makeWordReader(messages);
+  const progress = [];
+  await extract(wordFile, event => progress.push(event));
+  const warning = progress.find(event => event.type === "warning");
+  assert.equal(warning.details.length, 3);
+  assert.ok(warning.details.every(detail => detail.length <= 180));
 });
 
 test("does not issue a Word warning when Mammoth reports no notices", async () => {
