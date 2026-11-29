@@ -228,22 +228,9 @@ try{let up=null;try{up=await midadUploadToCloud(file,"tasks")}catch(e){console.e
 window.midadTaskTargetChanged=function(){const student=$("taskTargetType")?.value==="student",wrap=$("taskTargetStudentWrap");if(wrap)wrap.style.display=student?"":"none";window.midadTaskTargetClassChanged()};window.midadTaskTargetClassChanged=function(){const classId=$("taskTargetClass")?.value||"",select=$("taskTargetStudent");if(!select)return;select.innerHTML=(db.students||[]).filter(s=>s.classId===classId).map(s=>'<option value="'+escTask(s.id)+'">'+escTask(s.name)+'</option>').join("");if(!select.options.length)select.innerHTML='<option value="">لا يوجد طلبة في هذا القسم</option>'};window.midadTaskSourceTypeChanged=function(){const type=$("taskSourceType")?.value||"text";["taskTextSource","taskVideoSource","taskFileSource"].forEach(id=>{const el=$(id);if(el)el.style.display="none"});const el=$(type==="video"?"taskVideoSource":type==="file"?"taskFileSource":"taskTextSource");if(el)el.style.display="";const hint=$("taskSourceHint");if(hint)hint.textContent=type==="video"?"أدخل رابط YouTube وتفريغ الكلام يدوياً؛ لا نستخرج الصوت تلقائياً حالياً.":type==="file"?"اقرأ الملف أولاً ثم أنشئ النشاط.":"ألصق نص الدرس ليُبنى النشاط عليه."};
 window.midadReadTaskFile=async function(input){const file=input?.files?.[0],out=$("taskFileText"),notice=$("taskFileNotice");if(!file||!out)return;if(notice){notice.textContent="";notice.style.display="none"}out.value="جارٍ استخراج النص...";let warning="",details=[];try{const text=await window.midadExtractDocumentText(file,progress=>{if(progress?.message)out.value=progress.message;if(progress?.type==="warning"){warning=progress.message||"تعذر استخراج بعض عناصر الملف.";details=Array.isArray(progress.details)?progress.details.slice(0,3):[]}});out.value=text;if(warning){if(notice){notice.textContent=warning+(details.length?" التفاصيل: "+details.join("؛ "):"");notice.style.display="block";notice.style.color="#b45309"}toast(warning)}else toast("تم استخراج النص من الملف.")}catch(e){out.value="";const message=e.message||"تعذرت قراءة الملف.";if(notice){notice.textContent=message;notice.style.display="block";notice.style.color="#b91c1c"}toast(message)}};
 function splitTaskSource(text,maxChars=12000){
- const blocks=String(text||"").replace(/\r\n?/g,"\n").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
- const chunks=[];let current="";
- for(let block of blocks){
-  while(block.length>maxChars){
-   if(current){chunks.push(current);current=""}
-   let cut=block.lastIndexOf(" ",maxChars);
-   if(cut<Math.floor(maxChars*.6))cut=maxChars;
-   chunks.push(block.slice(0,cut).trim());
-   block=block.slice(cut).trim();
-  }
-  if(!block)continue;
-  if(current&&current.length+block.length+2>maxChars){chunks.push(current);current=block}
-  else current=current?current+"\n\n"+block:block;
- }
- if(current)chunks.push(current);
- return chunks;
+ const splitter=window.midadSplitSourceChunks;
+ if(typeof splitter!=="function")throw new Error("تعذر تحميل محرك تقسيم المصدر الطويل.");
+ return splitter(text,maxChars);
 }
 async function summarizeTaskSource(source,meta,signal,onProgress){
  let working=String(source||"").trim(),pass=0;

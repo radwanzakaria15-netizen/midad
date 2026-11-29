@@ -106,3 +106,39 @@ test("does not issue a Word warning when Mammoth reports no notices", async () =
   assert.equal(progress.some(event => event.type === "warning"), false);
 });
 
+const chunkerSource=fs.readFileSync(path.join(__dirname,"..","source-chunker.js"),"utf8");
+function makeSourceChunker(){
+  const window={};
+  vm.runInNewContext(chunkerSource,{window});
+  return window.midadSplitSourceChunks;
+}
+const normalizeSource=text=>String(text).replace(/\s+/g," ").trim();
+
+test("source chunks stay within the requested size and preserve content order",()=>{
+  const split=makeSourceChunker();
+  const input="الفكرة الأولى تتعلق بتعريف المفهوم وخصائصه. الفكرة الثانية تشرح تطبيقه في الحياة.\n\nفقرة أخرى تضيف مثالاً تعليمياً ومعلومة مرتبطة.";
+  const chunks=split(input,64);
+  assert.ok(chunks.length>1);
+  assert.ok(chunks.every(chunk=>chunk.length<=64));
+  assert.equal(normalizeSource(chunks.join(" ")),normalizeSource(input));
+});
+
+test("source chunker prefers sentence boundaries over cutting sentences",()=>{
+  const split=makeSourceChunker();
+  const first="تشرح الجملة الأولى المفهوم الأساسي بطريقة واضحة ومباشرة.";
+  const second="ثم تعرض الجملة الثانية تطبيقاً تعليمياً مناسباً.";
+  const input=first+" "+second;
+  const chunks=split(input,72);
+  assert.ok(chunks.length>1);
+  assert.ok(chunks[0].endsWith("."));
+  assert.equal(normalizeSource(chunks.join(" ")),normalizeSource(input));
+});
+
+test("source chunker handles long unbroken tokens without looping",()=>{
+  const split=makeSourceChunker();
+  const input="ABCDEFGHIJKLMNOPQRSTUVWXYZ".repeat(7);
+  const chunks=split(input,25);
+  assert.ok(chunks.length>1);
+  assert.ok(chunks.every(chunk=>chunk.length<=25));
+  assert.equal(chunks.join(""),input);
+});
