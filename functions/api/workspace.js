@@ -9,8 +9,12 @@ async function teacherId(request,env){
   const user=await r.json();
   return user?.id||null;
 }
+function publicStudentRecord(student){
+  return {id:String(student?.id||''),name:String(student?.name||''),studentCode:String(student?.studentCode||''),classId:String(student?.classId||'')};
+}
 function publicStudentWorkspace(w,student){
-  const classId=student.classId||'';
+  const safeStudent=publicStudentRecord(student);
+  const classId=safeStudent.classId||'';
   const klass=(w.classes||[]).find(x=>x.id===classId)||null;
   const tasks=(w.activities||[]).filter(x=>x.kind==='task'&&x.assignment&&((x.assignment.scope==='student'&&x.assignment.studentId===student.id)||(x.assignment.scope!=='student'&&x.assignment.classId===classId)));
   const grades=(w.grades||[]).filter(x=>x.studentId===student.id&&x.published);
@@ -21,7 +25,7 @@ function publicStudentWorkspace(w,student){
     teacher:w.teacher||'الأستاذ',
     school:w.school||'',
     year:w.year||'',
-    students:[student],
+    students:[safeStudent],
     classes:klass?[klass]:[],
     lessons,activities:tasks,grades,classNotes,schedule,
     attendance:(w.attendance||[]).filter(x=>x.studentId===student.id),
