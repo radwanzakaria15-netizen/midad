@@ -233,11 +233,12 @@ function splitTaskSource(text,maxChars=12000){
  return splitter(text,maxChars);
 }
 async function summarizeTaskSource(source,meta,signal,onProgress){
- let working=String(source||"").trim(),pass=0;
+ let working=String(source||"").trim(),pass=0,totalChunks=0,lastPassChunks=0;
  const safeLimit=16000;
  while(working.length>safeLimit&&pass<3){
   const chunks=splitTaskSource(working,12000);
   if(!chunks.length)throw new Error("تعذر تقسيم المصدر إلى أجزاء قابلة للتحليل.");
+  totalChunks+=chunks.length;lastPassChunks=chunks.length;
   const notes=new Array(chunks.length);let next=0,done=0;
   async function summarizeWorker(){
    while(next<chunks.length){
@@ -272,7 +273,7 @@ async function summarizeTaskSource(source,meta,signal,onProgress){
   pass++;
  }
  if(working.length>safeLimit)throw new Error("المصدر ما زال أطول من الحد الآمن بعد ثلاث مراحل تلخيص. قسّمه إلى ملفات أصغر حتى لا نفقد محتواه.");
- return {content:working,summarized:pass>0,passes:pass};
+ return {content:working,summarized:pass>0,passes:pass,sourceLength:String(source||"").trim().length,summaryLength:working.length,chunksProcessed:totalChunks,lastPassChunks};
 }
 window.generateTaskFromSource=async function(e){
  if(e?.preventDefault)e.preventDefault();
@@ -299,18 +300,24 @@ window.generateTaskFromSource=async function(e){
   if(kind==="بحث"&&(!Array.isArray(result.suggestions)||!result.suggestions.length))throw Error("لم يتم استخراج عناوين بحث. أعد المحاولة.");
   if(kind!=="بحث"&&(!Array.isArray(result.questions)||!result.questions.length))throw Error("لم يتم إنشاء أسئلة صالحة.");
   const number=numberFor(kind),title=kind==="بحث"?"عناوين بحوث مقترحة — "+subject:kind+" رقم "+number;
-  const item={id:taskId(),kind:"task",category:kind,number,title,lessonTitle,subject,level,maxScore:kind==="بحث"?null:maxScore,dueDate:kind==="واجب منزلي"?dueDate:"",assignment:{scope:targetType,classId:targetClassId,studentId:targetStudentId},generatedData:result,sourceType:type,sourceUrl,sourceOriginalLength:content.trim().length,sourceSummarized:prepared.summarized,sourceSummaryPasses:prepared.passes,created:new Date().toISOString()};
+  const item={id:taskId(),kind:"task",category:kind,number,title,lessonTitle,subject,level,maxScore:kind==="بحث"?null:maxScore,dueDate:kind==="واجب منزلي"?dueDate:"",assignment:{scope:targetType,classId:targetClassId,studentId:targetStudentId},generatedData:result,sourceType:type,sourceUrl,sourceOriginalLength:prepared.sourceLength,sourceSummarized:prepared.summarized,sourceSummaryPasses:prepared.passes,sourceSummary:prepared.summarized?prepared.content:"",sourceSummaryLength:prepared.summaryLength,sourceSummaryChunksProcessed:prepared.chunksProcessed,sourceSummaryLastPassChunks:prepared.lastPassChunks,created:new Date().toISOString()};
   db.activities=db.activities||[];db.activities.push(item);save();closeModal();render();toast(prepared.summarized?"تم تلخيص المصدر الطويل مرحلياً ثم إنشاء النشاط.":kind==="بحث"?"تم استخراج عناوين البحوث.":"تم إنشاء النشاط وملفا الأسئلة والإجابات.");
  }catch(err){toast(err.name==="AbortError"?"انتهت مهلة تحليل المصدر أو إنشاء النشاط. أعد المحاولة أو قسّم الملف.":(err.message||"تعذر إنشاء النشاط."))}
  finally{clearTimeout(timer);if(button?.isConnected){button.disabled=false;button.textContent=originalButtonText}}
  return false;
+};
+window.viewTaskSourceSummary=function(id){
+ const t=(db.activities||[]).find(x=>x.id===id&&x.kind==="task");if(!t||!t.sourceSummary)return;
+ const metadata={originalLength:t.sourceOriginalLength,summaryLength:t.sourceSummaryLength,passes:t.sourceSummaryPasses,chunks:t.sourceSummaryChunksProcessed,lastPassChunks:t.sourceSummaryLastPassChunks};
+ const html=typeof window.midadBuildSourceSummaryHtml==="function"?window.midadBuildSourceSummaryHtml(t.sourceSummary,metadata):'<pre style="white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl">'+escTask(t.sourceSummary)+'</pre>';
+ openModal("ملخص المصدر المعتمد","هذا هو الملخص الذي اعتمد عليه محرك مِداد في إنشاء النشاط.",html+'<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
 window.viewTask=function(id){if((db.activities||[]).some(x=>x.id===id&&x.designHtml))return window.midadViewDesign(id);
  const t=(db.activities||[]).find(x=>x.id===id&&x.kind==="task");if(!t)return;const d=t.generatedData||{},research=t.category==="بحث";
  const body=t.uploadedFile?'<div class="task-file-heading questions"><span>↑</span><div><small>نشاط مرفوع · '+escTask(t.category)+'</small><h3>'+escTask(t.uploadedFile.name)+'</h3><p>'+escTask(t.subject)+' · '+escTask(t.level)+'</p></div></div><a class="btn primary" target="_blank" rel="noopener" href="'+(t.uploadedFile.url||t.uploadedFile.data)+'" download="'+escTask(t.uploadedFile.name)+'">تنزيل الملف المرفوع</a>':research?'<div class="task-file-heading research"><span>⌕</span><div><small>عناوين بحوث مقترحة</small><h3>'+escTask(t.subject)+'</h3></div></div><ol class="task-research-list">'+(d.suggestions||[]).map(x=>'<li>'+escTask(x)+'</li>').join("")+'</ol>':
  '<div class="task-file-heading questions"><span>01</span><div><small>'+escTask(t.category)+' رقم '+escTask(t.number)+'</small><h3>'+escTask(t.subject)+'</h3><p>'+escTask(t.level)+' · العلامة على '+escTask(t.maxScore)+'</p></div></div><h4>معاينة الأسئلة</h4><ol class="task-question-list">'+(d.questions||[]).map(q=>'<li>'+escTask(q.question)+' <b>('+escTask(q.points)+' ن)</b></li>').join("")+'</ol><div class="task-file-heading answers"><span>✓</span><div><small>ملف التصحيح</small><h3>الإجابات النموذجية وسلم التنقيط</h3></div></div><ol class="task-answer-list">'+(d.questions||[]).map(q=>'<li><b>'+escTask(q.question)+'</b><p>'+escTask(q.answer)+'</p><span>'+escTask(q.points)+' / '+escTask(t.maxScore)+' ن</span></li>').join("")+'</ol><p class="task-total-score">المجموع: '+escTask(t.maxScore)+' / '+escTask(t.maxScore)+'</p>';
  const buttons=t.uploadedFile?"":research?'<button class="btn primary" onclick="downloadTaskPdf(\''+t.id+'\',\'research\')">تنزيل قائمة العناوين PDF</button>':'<div class="task-download-row"><button class="btn primary" onclick="downloadTaskPdf(\''+t.id+'\',\'questions\')">تنزيل ملف الأسئلة PDF</button><button class="btn secondary" onclick="downloadTaskPdf(\''+t.id+'\',\'answers\')">تنزيل ملف الإجابات PDF</button></div>';
- const target=t.assignment?(t.assignment.scope==="student"?"مخصص لطالب: "+((db.students||[]).find(s=>s.id===t.assignment.studentId)?.name||"غير معروف"):"موجه لقسم: "+((db.classes||[]).find(c=>c.id===t.assignment.classId)?.name||"غير محدد")):"لم يُحدد مستهدف";const editButton=t.uploadedFile?'':'<div class="modal-actions"><button class="btn secondary" onclick="editTask(\''+t.id+'\')">تعديل النشاط</button><span class="muted">'+escTask(target)+(t.dueDate?' · التسليم: '+escTask(t.dueDate):'')+'</span></div>';openModal(escTask(t.title),"ملفات النشاط المنفصلة",body+buttons+editButton+'<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+ const target=t.assignment?(t.assignment.scope==="student"?"مخصص لطالب: "+((db.students||[]).find(s=>s.id===t.assignment.studentId)?.name||"غير معروف"):"موجه لقسم: "+((db.classes||[]).find(c=>c.id===t.assignment.classId)?.name||"غير محدد")):"لم يُحدد مستهدف";const editButton=t.uploadedFile?'':'<div class="modal-actions"><button class="btn secondary" onclick="editTask(\''+t.id+'\')">تعديل النشاط</button><span class="muted">'+escTask(target)+(t.dueDate?' · التسليم: '+escTask(t.dueDate):'')+'</span></div>';const summaryButton=t.sourceSummary?'<div class="modal-actions"><button class="btn light" onclick="viewTaskSourceSummary(\\\''+t.id+\\\' )">مراجعة ملخص المصدر</button></div>':"";openModal(escTask(t.title),"ملفات النشاط المنفصلة",body+summaryButton+buttons+editButton+'<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
 window.downloadTaskPdf=async function(id,part){
  const t=(db.activities||[]).find(x=>x.id===id&&x.kind==="task");if(!t)return;
