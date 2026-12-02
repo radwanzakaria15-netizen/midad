@@ -19,3 +19,19 @@ test("shows a clear empty-summary state",()=>{
  const render=makeRenderer();
  assert.match(render("   ",{}),/لا يوجد ملخص محفوظ لهذا النشاط/);
 });
+
+test("builds an editable approval step and escapes untrusted summary text",()=>{
+ const window={};vm.runInNewContext(source,{window});
+ const html=window.midadBuildSourceSummaryReviewHtml("ملخص قابل للمراجعة\\n<script>alert(1)</script>",{originalLength:30000,summaryLength:9000,passes:2,chunks:4,lastPassChunks:2});
+ assert.match(html,/taskSummaryDraft/);
+ assert.match(html,/maxlength="16000"/);
+ assert.match(html,/اعتماد الملخص ومتابعة إنشاء النشاط/);
+ assert.match(html,/midadCancelTaskSummary/);
+ assert.match(html,/&lt;script&gt;/);
+ assert.doesNotMatch(html,/<script>/);
+ assert.match(html,/أجزاء عولجت: 4/);
+});
+test("does not offer approval when the summary is empty",()=>{
+ const window={};vm.runInNewContext(source,{window});
+ assert.match(window.midadBuildSourceSummaryReviewHtml("   ",{}),/لا يوجد ملخص قابل للمراجعة/);
+});

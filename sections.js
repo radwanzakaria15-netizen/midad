@@ -275,6 +275,38 @@ async function summarizeTaskSource(source,meta,signal,onProgress){
  if(working.length>safeLimit)throw new Error("المصدر ما زال أطول من الحد الآمن بعد ثلاث مراحل تلخيص. قسّمه إلى ملفات أصغر حتى لا نفقد محتواه.");
  return {content:working,summarized:pass>0,passes:pass,sourceLength:String(source||"").trim().length,summaryLength:working.length,chunksProcessed:totalChunks,lastPassChunks};
 }
+function requestTaskSummaryApproval(prepared,meta){
+ return new Promise(resolve=>{
+  let settled=false;
+  const originalClose=window.closeModal;
+  if(typeof originalClose!=="function"){resolve(null);return}
+  function finish(value,shouldClose){
+   if(settled)return;
+   settled=true;
+   if(window.closeModal===wrappedClose)window.closeModal=originalClose;
+   window.midadApproveTaskSummary=null;
+   window.midadCancelTaskSummary=null;
+   if(shouldClose)originalClose.call(window);
+   resolve(value);
+  }
+  function wrappedClose(){finish(null,false);return originalClose.apply(this,arguments)}
+  window.closeModal=wrappedClose;
+  window.midadApproveTaskSummary=function(){
+   const value=String($("taskSummaryDraft")?.value||"").trim();
+   if(value.length<80){toast("يجب أن يحتوي الملخص على 80 حرفاً على الأقل.");return}
+   if(value.length>16000){toast("اختصر الملخص إلى 16000 حرف كحد أقصى.");return}
+   finish(value,true);
+  };
+  window.midadCancelTaskSummary=function(){finish(null,true)};
+  const metadata={originalLength:prepared.sourceLength,summaryLength:prepared.summaryLength,passes:prepared.passes,chunks:prepared.chunksProcessed,lastPassChunks:prepared.lastPassChunks};
+  const html=typeof window.midadBuildSourceSummaryReviewHtml==="function"
+   ?window.midadBuildSourceSummaryReviewHtml(prepared.content,metadata)
+   :'<textarea id="taskSummaryDraft" rows="14" maxlength="16000">'+escTask(prepared.content)+'</textarea><div class="modal-actions"><button class="btn primary" onclick="midadApproveTaskSummary()">اعتماد الملخص ومتابعة إنشاء النشاط</button><button class="btn light" onclick="midadCancelTaskSummary()">إلغاء التوليد</button></div>';
+  try{
+   openModal("مراجعة ملخص المصدر","الدرس: "+escTask(meta.lessonTitle)+" · المادة: "+escTask(meta.subject)+" · المستوى: "+escTask(meta.level),html,true);
+  }catch(error){finish(null,false);toast("تعذر فتح مراجعة الملخص. لم يتم إرسال الأسئلة.")}
+ });
+}
 window.generateTaskFromSource=async function(e){
  if(e?.preventDefault)e.preventDefault();
  const banner=document.querySelector("#taskCreateForm .task-form-banner strong")?.textContent||"",kind=banner.includes("بحث")?"بحث":banner.includes("اختبار")?"اختبار":banner.includes("امتحان")?"امتحان":"واجب منزلي";
@@ -288,9 +320,15 @@ window.generateTaskFromSource=async function(e){
  if(button){button.disabled=true;button.textContent="يجري تحليل المصدر..."}
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),300000);
  try{
-  const prepared=await summarizeTaskSource(content,{lessonTitle,subject,level},controller.signal,(done,total,pass)=>{
+  let prepared=await summarizeTaskSource(content,{lessonTitle,subject,level},controller.signal,(done,total,pass)=>{
    if(button)button.textContent="تلخيص المصدر — المرحلة "+pass+" ("+done+"/"+total+")";
   });
+  if(prepared.summarized){
+   if(button)button.textContent="بانتظار مراجعة الملخص...";
+   const approvedSummary=await requestTaskSummaryApproval(prepared,{lessonTitle,subject,level});
+   if(!approvedSummary){toast("تم إلغاء إنشاء النشاط قبل إرسال الأسئلة.");return false}
+   prepared={...prepared,content:approvedSummary,summaryLength:approvedSummary.length};
+  }
   if(button)button.textContent="يجري إنشاء "+kind+"...";
   const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle,title:lessonTitle,subject,level,maxScore,questionCount,content:prepared.content,sourceUrl,sourceType:type})});
   const raw=await response.text();let payload={};
