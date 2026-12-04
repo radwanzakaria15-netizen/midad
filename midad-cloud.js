@@ -2,7 +2,7 @@
    Teacher identity is verified server-side using the current Supabase session.
    Student lookup is served by the separate public /api/student endpoint. */
 (() => {
-  let activeUser=null,saveTimer=null,lastSaved='',loading=false;
+  let activeUser=null,saveTimer=null,lastSaved='',lastUpdatedAt=null,loading=false;
   const clone=value=>JSON.parse(JSON.stringify(value||{}));
   const mergeWorkspace=(remote,local)=>{
     const merged={...local,...remote};
@@ -26,7 +26,7 @@
   }
   async function writeCloud(workspace){
     const serialized=JSON.stringify(workspace);if(serialized.length>850000)throw new Error('حجم بيانات مساحة العمل كبير. الملفات المرفقة تحتاج إلى تخزين ملفات مخصص.');
-    await api('/api/workspace',{method:'PUT',body:JSON.stringify({workspace})});lastSaved=serialized;
+    const result=await api('/api/workspace',{method:'PUT',body:JSON.stringify({workspace,expectedUpdatedAt:lastUpdatedAt})});lastSaved=serialized;lastUpdatedAt=result.updatedAt||lastUpdatedAt;
   }
   window.midadCloudLoadWorkspace=async(user,localWorkspace)=>{
     activeUser=user;loading=true;
@@ -34,7 +34,7 @@
       let remote;try{remote=await api('/api/workspace')}catch(error){if(error.status!==404)throw error}
       let result;
       if(!remote?.workspace){result=clone(localWorkspace);await writeCloud(result);if(typeof window.toast==='function')window.toast('تم إنشاء مساحة عملك على Cloudflare.')}
-      else{result=mergeWorkspace(remote.workspace,localWorkspace);const before=JSON.stringify(remote.workspace||''),after=JSON.stringify(result);if(before!==after)await writeCloud(result);else lastSaved=after;if(typeof window.toast==='function')window.toast('تم تحميل بياناتك ومزامنتها سحابياً.')}
+      else{lastUpdatedAt=remote.updatedAt||null;result=mergeWorkspace(remote.workspace,localWorkspace);const before=JSON.stringify(remote.workspace||''),after=JSON.stringify(result);if(before!==after)await writeCloud(result);else lastSaved=after;if(typeof window.toast==='function')window.toast('تم تحميل بياناتك ومزامنتها سحابياً.')}
       return result;
     }finally{loading=false}
   };
@@ -48,5 +48,5 @@
     clearTimeout(saveTimer);
     await writeCloud(clone(workspace));
   };
-  window.midadCloudStop=()=>{clearTimeout(saveTimer);activeUser=null;lastSaved=''};
+  window.midadCloudStop=()=>{clearTimeout(saveTimer);activeUser=null;lastSaved='';lastUpdatedAt=null};
 })();
