@@ -5,9 +5,8 @@
       from{opacity:0;transform:translateY(9px)}
       to{opacity:1;transform:translateY(0)}
     }
-    #main>*,main>.experience-input,main>.experience-modes,main>.experience-saved{
-      animation:midadPageEnter .32s cubic-bezier(.2,.75,.25,1) both;
-    }
+    /* أُزيلت حركة الدخول هنا: midad-redesign.js يتولّى حركة الانتقال بين الصفحات.
+       وجود حركتين على العناصر نفسها كان يجعلها تُعاد (رعشة) بعد ثانية ونصف عند انتهاء الأولى. */
     .nav button,.mobile-nav button,.btn,.quick,.item-card,.icon-btn,.tool,.experience-mode,.quiz-option,.match-card{
       transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.75,.25,1)!important;
     }
