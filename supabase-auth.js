@@ -77,14 +77,12 @@
     .midad-auth-google:active{box-shadow:inset 4px 4px 8px #bfc4cc,inset -4px -4px 8px #fff}
     .midad-auth-google svg{width:18px;height:18px}
     .midad-auth-guest{width:100%;margin-top:11px;min-height:40px;border:0;border-radius:13px;background:transparent;color:var(--auth-muted);font:700 11px Cairo,Tajawal,sans-serif;cursor:pointer}
-    body.midad-guest [onclick="midadCreateInvite()"],body.midad-guest [onclick="midadSignOut()"]{display:none!important}
     .midad-auth-msg{font-size:11px;line-height:1.8;margin-top:12px;padding:9px 11px;border-radius:11px;display:none;white-space:pre-wrap}
     .midad-auth-msg.show{display:block}
     .midad-auth-msg.error{background:#dce8df;color:#176338}
     .midad-auth-msg.ok{background:#dce8df;color:#176338}
     .midad-auth-note{font-size:10px;line-height:1.8;color:var(--auth-muted);text-align:center;margin:12px 0 0}
     .midad-auth-user{font-size:12px;color:var(--auth-muted);text-align:center;margin-top:12px;direction:ltr}
-    .midad-auth-invite{direction:ltr;text-align:center;font-weight:900;letter-spacing:2px;font-size:23px;padding:13px;background:var(--auth-bg);box-shadow:inset 4px 4px 8px #bfc4cc,inset -4px -4px 8px #fff;border-radius:12px;margin:12px 0;user-select:all}
     @media(prefers-color-scheme:dark){#midad-auth-gate{--auth-bg:#25272c;--auth-text:#e5e7eb;--auth-muted:#a0a6b1;--auth-green:#4ade80;--auth-light:#363940;--auth-dark:#17191d}#midad-auth-gate:before{box-shadow:16px 16px 34px #17191d,-16px -16px 34px #363940}#midad-auth-gate:after{box-shadow:inset 13px 13px 25px #17191d,inset -13px -13px 25px #363940}.midad-auth-card{box-shadow:15px 15px 32px #17191d,-15px -15px 32px #363940}.midad-auth-tabs,.midad-auth-input-wrap{box-shadow:inset 5px 5px 10px #17191d,inset -5px -5px 10px #363940}.midad-auth-tabs:before,.midad-auth-eye,.midad-auth-submit,.midad-auth-google,.midad-auth-success{box-shadow:6px 6px 12px #17191d,-6px -6px 12px #363940}.midad-auth-switch{box-shadow:inset 3px 3px 6px #17191d,inset -3px -3px 6px #363940}.midad-auth-switch:after{box-shadow:3px 3px 5px #17191d,-3px -3px 5px #363940}.midad-auth-submit:active,.midad-auth-google:active{box-shadow:inset 5px 5px 10px #17191d,inset -5px -5px 10px #363940}.midad-auth-divider:before,.midad-auth-divider:after{background:#41454e}.midad-auth-strength i{background:#41454e}.midad-auth-msg.error,.midad-auth-msg.ok{background:#1d3b2a;color:#8ef0ad}}
     @media(max-width:480px){#midad-auth-gate{padding:18px 16px max(20px,env(safe-area-inset-bottom))}.midad-auth-card{padding:25px 21px 21px;border-radius:35px}.midad-auth-brand h1{font-size:26px}.midad-auth-tabs{margin:17px 0 19px}}
     @media(prefers-reduced-motion:reduce){#midad-auth-gate *,#midad-auth-gate:before,#midad-auth-gate:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -156,7 +154,6 @@
     .midad-auth-guest{color:#728077}
     .midad-auth-msg{border-radius:10px}
     .midad-auth-msg.error,.midad-auth-msg.ok{background:#edf5ef;color:#286342}
-    .midad-auth-invite{background:#f5f8f5;box-shadow:none;border:1px dashed #cbd9cd}
     @media(prefers-color-scheme:dark){
       #midad-auth-gate{--auth-bg:#202923;--auth-text:#e5eee7;--auth-muted:#a7b5aa;--auth-green:#72bd8d;background:radial-gradient(ellipse at 12% 12%,#29392e 0,transparent 36%),#202923}
       .midad-auth-card{background:#28332b;border-color:#35443a;box-shadow:0 18px 55px rgba(0,0,0,.22)}
@@ -177,8 +174,7 @@
       .midad-auth-divider:before,.midad-auth-divider:after{background:#3c4a40}
       .midad-auth-strength i{background:#3c4a40}
       .midad-auth-msg.error,.midad-auth-msg.ok{background:#263f30;color:#a6e2b7}
-      .midad-auth-invite{background:#222d25;border-color:#4b6652}
-      .midad-auth-switch{background:#202923}
+        .midad-auth-switch{background:#202923}
       .midad-auth-switch:after{background:#cbd8cd}
       .midad-auth-remember input:checked+.midad-auth-switch{background:#344d3b}
     }
@@ -244,6 +240,24 @@
     }
     @media(max-width:380px){.midad-auth-card{padding:23px 18px}.midad-auth-intro{padding:19px}}
   `;
+    css.textContent += `\n
+/* Midad refreshed authentication interface */
+#midad-auth-gate{background:#edf3ee;padding:clamp(14px,3vw,32px)}
+.midad-auth-layout{width:min(1080px,100%);min-height:min(720px,calc(100svh - 64px));border:1px solid #dce7dd;border-radius:28px;box-shadow:0 28px 80px rgba(30,65,43,.13)}
+.midad-auth-intro{background:#28533d;padding:clamp(28px,5vw,54px)}
+.midad-auth-intro-copy h2{font-size:clamp(26px,3.2vw,38px);line-height:1.55}
+.midad-auth-card{padding:clamp(25px,4vw,42px);background:#fff}
+.midad-auth-tabs{border-radius:14px;background:#f1f5f1}
+.midad-auth-tabs:before{border-radius:11px;background:#fff;box-shadow:0 4px 14px rgba(30,65,43,.09)}
+.midad-auth-tabs button.active{color:#28533d}
+.midad-auth-input-wrap{border:1px solid #e1e9e2;border-radius:13px;background:#f9fbf9;box-shadow:none}
+.midad-auth-input-wrap:focus-within{border-color:#397454;box-shadow:0 0 0 4px rgba(57,116,84,.10)}
+.midad-auth-submit{border-radius:13px;background:#28533d;box-shadow:0 8px 18px rgba(40,83,61,.16)}
+.midad-auth-submit:hover{background:#397454}
+.midad-auth-google{border-radius:13px;box-shadow:none}
+.midad-auth-note{font-size:11px}
+@media(max-width:760px){#midad-auth-gate{padding:12px}.midad-auth-layout{display:flex;flex-direction:column;min-height:0;border-radius:22px}.midad-auth-intro{padding:23px 24px}.midad-auth-intro-copy{margin:25px 0 8px}.midad-auth-intro-copy h2{font-size:23px}.midad-auth-art{display:none}.midad-auth-card{padding:23px}}
+\n`;
   document.head.appendChild(css);
   const gate = document.createElement('section');
   gate.id = 'midad-auth-gate';
@@ -259,7 +273,6 @@
       <form id="midad-auth-form" novalidate>
         <label class="midad-auth-field" id="midad-name-wrap"><span>الاسم الكامل</span><div class="midad-auth-input-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="midad-auth-name" autocomplete="username" maxlength="90" placeholder="اكتب اسمك الكامل"></div><small class="midad-auth-error" id="midad-name-error"></small></label>
         <label class="midad-auth-field"><span>كلمة السر</span><div class="midad-auth-input-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="midad-auth-password" type="password" autocomplete="current-password" required placeholder="••••••••" dir="ltr"><button type="button" class="midad-auth-eye" id="midad-auth-eye" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><small class="midad-auth-error" id="midad-password-error"></small><div class="midad-auth-strength" id="midad-auth-strength" data-level="0" hidden><i></i><i></i><i></i><i></i></div></label>
-        <label class="midad-auth-field" id="midad-invite-wrap" hidden><span>رمز الأستاذ</span><div class="midad-auth-input-wrap"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-3 3"/></svg><input id="midad-auth-invite" autocomplete="off" maxlength="32" placeholder="أدخل رمز الأستاذ" dir="ltr"></div></label>
         <div class="midad-auth-row" id="midad-auth-row"><label class="midad-auth-remember"><input type="checkbox" id="midad-remember" checked><span class="midad-auth-switch"></span>تذكّرني</label></div>
         <button class="midad-auth-submit" id="midad-auth-submit" type="submit">دخول إلى مِداد</button>
       </form>
@@ -317,11 +330,10 @@
     document.getElementById('midad-login-tab').classList.toggle('active',mode==='login');
     document.getElementById('midad-signup-tab').classList.toggle('active',mode==='signup');
     document.getElementById('midad-auth-tabs').classList.toggle('signup',mode==='signup');
-    document.getElementById('midad-invite-wrap').hidden=mode!=='signup';
     document.getElementById('midad-auth-password').autocomplete=mode==='login'?'current-password':'new-password';
     document.getElementById('midad-auth-strength').hidden=mode!=='signup';
     document.getElementById('midad-auth-row').hidden=mode==='signup';
-    document.getElementById('midad-auth-note').textContent=mode==='signup'?'أدخل رمز الأستاذ الذي حصلت عليه لإنشاء حسابك.':'بياناتك محفوظة بأمان في مساحة مِداد.';
+    document.getElementById('midad-auth-note').textContent=mode==='signup'?'أنشئ حسابك وابدأ تنظيم أقسامك وتلاميذك.':'بياناتك محفوظة بأمان في مساحة مِداد.';
     document.getElementById('midad-auth-msg').className='midad-auth-msg';
     ['midad-password-error','midad-name-error'].forEach(id=>fieldError(id,''));
     pendingConfirmationEmail='';
@@ -380,9 +392,7 @@
         await showSuccessThenWorkspace(data.user);
       }else{
         const fullName=typedName.replace(/\s+/g,' ');
-        if(!document.getElementById('midad-auth-invite').value.trim()){message('أدخل رمز الأستاذ لإنشاء الحساب.','error');return;}
-        const inviteCode=document.getElementById('midad-auth-invite').value.trim().toUpperCase();
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName,invite_code:inviteCode}}});
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
         if(error)throw error;
         if(data.session&&data.user){await showSuccessThenWorkspace(data.user);message('تم إنشاء الحساب وتسجيل الدخول بنجاح.');}
         else{pendingConfirmationEmail=email;message('تم إنشاء الحساب. افتح رسالة تأكيد البريد واضغط رابط التأكيد. يمكنك إعادة إرسال الرسالة من الزر أدناه.','ok');}
@@ -401,11 +411,6 @@
     if(busy)return;setBusy(true);
     try{
       const redirectTo=window.location.origin+window.location.pathname;
-      if(mode==='signup'){
-        const code=document.getElementById('midad-auth-invite').value.trim().toUpperCase();
-        if(!code){message('أدخل رمز الأستاذ أولًا ثم اضغط المتابعة باستخدام Google.','error');setBusy(false);return;}
-        localStorage.setItem('midad_pending_google_signup',JSON.stringify({invite_code:code,full_name:document.getElementById('midad-auth-name').value.trim()}));
-      }
       const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
       if(error)throw error;
     }catch(error){message(error.message||'تعذّر بدء تسجيل الدخول عبر Google.','error');setBusy(false);}
@@ -416,29 +421,10 @@
     catch(error){const raw=String(error.message||'');if(/rate|too many|frequency/i.test(raw))message('وصلت إلى حد إعادة الإرسال مؤقتًا. انتظر قليلًا.','error');else if(/not authorized|email address/i.test(raw))message('Supabase لا يسمح بإرسال البريد إلى هذا العنوان عبر خادم البريد الافتراضي. يلزم إعداد SMTP مخصص.','error');else message(raw||'تعذرت إعادة إرسال رسالة التأكيد.','error');}
     finally{setBusy(false);}
   };
-  window.midadCopyInvite=async()=>{
-    const value=document.getElementById('midad-generated-invite')?.textContent||'';
-    try{await navigator.clipboard.writeText(value);toast('تم نسخ الرمز');}catch(error){toast('يمكنك تحديد الرمز ونسخه يدويًا');}
-  };
-  window.midadCreateInvite=async()=>{
-    if(!currentUser)return;
-    try{
-      const {data,error}=await client.rpc('create_midad_teacher_invite');if(error)throw error;
-      openModal('دعوة أستاذ جديد','أرسل هذا الرمز إلى الأستاذ الذي تريد دعوته. الرمز صالح لمرة واحدة ولمدة 7 أيام.','<div class="midad-auth-invite" id="midad-generated-invite">'+String(data).replace(/[&<>"]/g,'')+'</div><div class="modal-actions"><button class="btn primary" onclick="navigator.clipboard?.writeText(document.getElementById(\'midad-generated-invite\').textContent).then(()=>toast(\'تم نسخ الرمز\')).catch(()=>toast(\'انسخ الرمز يدويًا\'))">نسخ الرمز</button><button class="btn light" onclick="closeModal()">إغلاق</button></div>');
-    }catch(error){toast(error.message||'تعذر إنشاء رمز الدعوة');}
-  };
   window.midadSignOut=async()=>{if(typeof window.closeModal==='function')window.closeModal();const {error}=await client.auth.signOut();if(error)toast(error.message);};
   window.midadSupabase=client;
-  async function applyPendingGoogleSignup(user){
-    try{
-      const raw=localStorage.getItem('midad_pending_google_signup');if(!raw||!user)return;
-      localStorage.removeItem('midad_pending_google_signup');
-      const p=JSON.parse(raw);const data={invite_code:p.invite_code};if(p.full_name)data.full_name=p.full_name;
-      await client.auth.updateUser({data});
-    }catch(e){}
-  }
   client.auth.onAuthStateChange((event,session)=>{
-    if(session?.user){showWorkspace(session.user);if(event==='SIGNED_IN')setTimeout(()=>applyPendingGoogleSignup(session.user),0);}
+    if(session?.user){showWorkspace(session.user);}
     else if(event==='SIGNED_OUT'){if(window.midadCloudStop)window.midadCloudStop();showGate();}
   });
   client.auth.getSession().then(({data,error})=>{

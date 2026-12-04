@@ -55,19 +55,25 @@ export async function onRequest(context){
   const workspace=body?.workspace;
   if(!workspace||typeof workspace!=='object'||!Array.isArray(workspace.students)||!Array.isArray(workspace.classes))return json({error:'بيانات مساحة العمل ناقصة.'},400);
   const serialized=JSON.stringify(workspace);
+  const expectedUpdatedAt=typeof body?.expectedUpdatedAt==='string'?body.expectedUpdatedAt:null;
+  const current=await env.DB.prepare('SELECT updated_at FROM midad_workspaces WHERE owner_id=?').bind(owner).first();
+  if((current?.updated_at||null)!==expectedUpdatedAt)return json({error:'تغيّرت بيانات المساحة على جهاز آخر (مثل تسجيل طالب عبر QR). أعد تحميل الصفحة قبل حفظ تعديلات جديدة حتى لا تفقد البيانات الحديثة.'},409);
   if(serialized.length>850000)return json({error:'حجم مساحة العمل يتجاوز الحد المسموح حالياً.'},413);
   const now=new Date().toISOString();
   try{
-    await env.DB.prepare('INSERT INTO midad_workspaces(owner_id,workspace_json,updated_at) VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET workspace_json=excluded.workspace_json,updated_at=excluded.updated_at').bind(owner,serialized,now).run();
-    const statements=[env.DB.prepare('DELETE FROM midad_students WHERE owner_id=?').bind(owner)];
+    const statements=[
+      env.DB.prepare('INSERT INTO midad_workspaces(owner_id,workspace_json,updated_at) VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET workspace_json=excluded.workspace_json,updated_at=excluded.updated_at WHERE midad_workspaces.updated_at=?').bind(owner,serialized,now,expectedUpdatedAt),
+      env.DB.prepare('DELETE FROM midad_students WHERE owner_id=? AND EXISTS (SELECT 1 FROM midad_workspaces WHERE owner_id=? AND updated_at=?)').bind(owner,owner,now)
+    ];
     for(const student of workspace.students){
       const code=String(student?.studentCode||'');
       if(!/^\d{6}$/.test(code)||!student?.id)continue;
       const payload=publicStudentWorkspace(workspace,student);
-      statements.push(env.DB.prepare('INSERT INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) VALUES(?,?,?,?,?)').bind(code,owner,String(student.id),JSON.stringify(payload),now));
+      statements.push(env.DB.prepare('INSERT INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM midad_workspaces WHERE owner_id=? AND updated_at=?)').bind(code,owner,String(student.id),JSON.stringify(payload),now,owner,now));
     }
-    if(statements.length>1)await env.DB.batch(statements);
-    return json({ok:true,updatedAt:now,studentsPublished:statements.length-1});
+    const results=await env.DB.batch(statements);
+    if(!results?.[0]?.meta?.changes)return json({error:'تغيّرت بيانات المساحة على جهاز آخر. أعد تحميل الصفحة قبل الحفظ حتى لا تفقد البيانات الحديثة.'},409);
+    return json({ok:true,updatedAt:now,studentsPublished:statements.length-2});
   }catch(error){
     if(String(error?.message||'').includes('UNIQUE'))return json({error:'يوجد تكرار في معرّف طالب من ستة أرقام. غيّر المعرّف المكرر ثم أعد الحفظ.'},409);
     return json({error:'تعذر حفظ مساحة العمل في قاعدة البيانات.'},500);
