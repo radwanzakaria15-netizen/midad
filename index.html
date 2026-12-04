@@ -224,7 +224,73 @@ main,#main{animation:none!important;filter:none!important}
 @media(max-width:760px){.profile-avatar-button{left:10px}.profile-avatar-button .profile-label{display:none}.top-actions{padding-left:50px}.mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-content:initial;padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:0}.mobile-nav button{width:100%;font-size:10px}.mobile-nav button span svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mobile-nav button.active{color:var(--deep)}}
 </style>
 <link rel="stylesheet" href="./midad-redesign.css?v=20261120-redesign-1">
-<link rel="stylesheet" href="./midad-neumorphism.css?v=20261123-soft-ui-1"><link rel="stylesheet" href="./midad-calm.css?v=20261204-calm-1">
+<link rel="stylesheet" href="./midad-neumorphism.css?v=20261123-soft-ui-1"><link rel="stylesheet" href="./midad-calm.css?v=20261204-calm-1"><style id="midad-simple-css">/* مِداد — طبقة التبسيط (تُحمَّل أخيرًا) */
+
+/* القائمة الجانبية: أقصر وأهدأ */
+html body .sidebar .side-heading{padding-bottom:10px;margin-bottom:6px}
+html body .sidebar .side-heading b{font-size:20px}
+html body .sidebar .nav{margin-bottom:0}
+html body .sidebar .nav button{min-height:48px;font-size:15.5px}
+html body .sidebar .simple-more{display:none;border-top:1px dashed rgba(255,255,255,.18);margin-top:6px;padding-top:6px}
+html body .sidebar.show-more .simple-more{display:block}
+html body .sidebar .simple-more-toggle{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.85}
+html body .sidebar .simple-more-toggle .simple-more-t{flex:1;text-align:start}
+html body .sidebar .simple-caret{font-style:normal;transition:transform .2s}
+html body .sidebar.show-more .simple-caret{transform:rotate(180deg)}
+html body .sidebar .simple-more-toggle .ni svg{width:20px;height:20px;fill:currentColor;stroke:none}
+
+/* شريط الجوال: 5 أزرار فقط */
+html body .mobile-nav button.simple-off{display:none!important}
+html body .mobile-nav{display:flex}
+html body .mobile-nav button{flex:1 1 0;min-width:0;font-size:12.5px}
+html body .mobile-nav #simpleMobileMore{background:transparent;border:0;color:var(--muted,#667);font:inherit;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+html body .mobile-nav #simpleMobileMore span{width:42px;height:30px;display:grid;place-items:center}
+html body .mobile-nav #simpleMobileMore svg{width:22px;height:22px;fill:currentColor}
+
+/* الشاشة الرئيسية */
+html body .simple-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html body .simple-big{min-height:132px;padding:20px 16px;text-align:center;align-items:center;justify-content:center;gap:6px}
+html body .simple-big b{font-size:18px}
+html body .simple-big small{font-size:13.5px;line-height:1.5}
+html body .simple-big .qico{width:54px;height:54px;margin:0 auto 6px}
+html body .simple-big .qico svg{width:28px;height:28px}
+html body main .card+.card,html body main .page-head+.card{margin-top:16px}
+
+html body .simple-step{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid rgba(40,70,55,.09)}
+html body .simple-step:first-of-type{border-top:0}
+html body .simple-step-n{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#e6f1ea;color:#2a6a4c}
+html body .simple-step.done .simple-step-n{background:#2a6a4c;color:#fff}
+html body .simple-step.done{opacity:.6}
+html body .simple-step-t{flex:1;min-width:0}
+html body .simple-step-t b{display:block;font-size:16px}
+html body .simple-step-t small{display:block;color:#6b7c72;margin-top:2px}
+
+html body .simple-counts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px;color:#6b7c72;font-size:14px}
+html body .simple-counts span{display:inline-flex;align-items:center;gap:6px}
+html body .simple-counts svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+
+html body .simple-sheet{display:grid;gap:10px}
+html body .simple-sheet .btn{width:100%;justify-content:flex-start;min-height:50px;font-size:16px}
+
+/* أهداف لمس أكبر وحقول أوضح */
+html body .btn{min-height:44px}
+html body main input:not([type=checkbox]):not([type=radio]),html body main select,html body .modal input:not([type=checkbox]):not([type=radio]),html body .modal select{min-height:44px}
+
+@media(max-width:760px){
+  html body .simple-grid{gap:10px}
+  html body .simple-big{min-height:120px}
+  html body .simple-step{flex-wrap:wrap}
+  html body .simple-step .btn{width:100%}
+  html body .shell{padding-bottom:104px}
+}
+html body .simple-big:after{display:none!important}
+
+/* زر «منصتي»: تنسيق ثابت لا يعتمد على سكربت آخر */
+html body #personalSpaceButton{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #dce8dc;border-radius:13px;background:#edf4ed;color:#286342;font:800 13px Tajawal,Cairo,sans-serif;white-space:nowrap;width:auto;height:auto;min-height:40px}
+html body #personalSpaceButton svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+
+html body .mobile-nav #simpleMobileMore{font-size:12.5px;line-height:1.2;padding:0}
+</style>
 </head>
 <body>
 <div class="app">
@@ -771,4 +837,151 @@ render();
 <script src="./midad-interaction.js?v=20261120-interaction-12"></script>
 <script src="./student-auth.js?v=20261120-auth-1"></script>
 <script src="./midad-redesign.js?v=20261120-redesign-1"></script>
+<script id="midad-simple-js">/* مِداد — طبقة التبسيط (تُحمَّل أخيرًا)
+   الهدف: شاشة رئيسية بخطوات واضحة، قائمة قصيرة، وشريط جوال من 5 أزرار.
+   لا تحذف أي ميزة: ما لا يظهر في القائمة الرئيسية يوجد تحت «المزيد». */
+(function(){
+"use strict";
+var PRIMARY=["home","attendance","classes","lessons","activities","assessments"];
+var MOBILE_PRIMARY=["home","classes","attendance","lessons"];
+var LABELS={home:"الرئيسية",attendance:"الحضور والغياب",classes:"الأقسام",lessons:"الدروس",activities:"الأنشطة",assessments:"تقويم الطلاب",schedule:"جدول التوقيت",students:"التلاميذ",library:"مكتبة الموارد",revision:"مساعد المراجعة",reports:"التقارير",announce:"الإعلانات والتصويت",experience:"التجربة"};
+var ICONS={
+ more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9M8 6h8"/></svg>',
+ lesson:'<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg>',
+ spark:'<svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>',
+ test:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ cls:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>',
+ stu:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20z"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2"/></svg>'
+};
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function E(s){return typeof esc==="function"?esc(s):String(s==null?"":s)}
+
+/* ---------- الشاشة الرئيسية ---------- */
+function bigBtn(icon,title,sub,fn,cid){
+ return '<button class="quick simple-big" '+'onclick="'+fn+'"><div class="qico">'+icon+'</div><b>'+title+'</b><small>'+sub+'</small></button>';
+}
+function step(n,done,title,sub,btnHtml){
+ return '<div class="simple-step'+(done?' done':'')+'"><span class="simple-step-n">'+(done?'✓':n)+'</span><div class="simple-step-t"><b>'+title+'</b><small>'+sub+'</small></div>'+(done?'':btnHtml)+'</div>';
+}
+window.homePage=function(){
+ var hasClass=db.classes.length>0,hasStu=db.students.length>0,hasAtt=db.attendance.length>0;
+ var name=E(db.teacher||"أستاذنا");
+ var head='<div class="page-head"><div><h1>مرحباً، '+name+'</h1><p>'+(hasClass&&hasStu?"ماذا تريد أن تفعل الآن؟":"ابدأ بثلاث خطوات بسيطة وستكون جاهزاً.")+'</p></div></div>';
+ var body="";
+ if(!(hasClass&&hasStu&&hasAtt)){
+  body+='<section class="card simple-start"><div class="section-title"><div><h3>خطوات البداية</h3><p>أكملها بالترتيب — كل خطوة تأخذ دقيقة.</p></div></div>'+
+   step(1,hasClass,"أنشئ قسماً","مثال: السنة الأولى متوسط — القسم 2",btn("إنشاء قسم","openClass()"))+
+   step(2,hasStu,"أضف تلاميذك","أضفهم واحداً واحداً، أو الصق القائمة كاملة",btn("إضافة تلميذ","openStudent()"))+
+   step(3,hasAtt,"سجّل أول حضور","اختر القسم ثم اضغط على حالة كل تلميذ",btn("تسجيل الحضور","navigate('attendance')"))+
+  '</section>';
+ }
+ body+='<section class="card"><div class="section-title"><div><h3>مهامك اليومية</h3><p>اضغط على ما تريد فعله</p></div></div><div class="quick-grid simple-grid" id="simpleQuickGrid">'+
+  bigBtn(ICONS.check,"تسجيل الحضور","سجّل غياب وحضور اليوم","navigate('attendance')","attendance")+
+  bigBtn(ICONS.lesson,"تحضير درس","ارفع ملف الدرس واحتفظ به","openLesson()","lessons")+
+  bigBtn(ICONS.spark,"إنشاء نشاط","اكتب عنوان الدرس ودع المساعد يقترح","navigate('activities')","activities")+
+  bigBtn(ICONS.test,"تقويم الطلاب","واجب أو اختبار جاهز","navigate('assessments')","assessments")+
+ '</div></section>';
+ var recent=db.lessons.slice().sort(function(a,b){return (b.created||"").localeCompare(a.created||"")}).slice(0,3);
+ if(recent.length){
+  body+='<section class="card"><div class="section-title"><div><h3>آخر دروسك</h3></div><button class="text-link" onclick="navigate(\'lessons\')">عرض الكل ←</button></div><div class="list">'+
+   recent.map(function(x){return '<div class="list-row"><div class="list-main"><div class="mini-icon">▤</div><div><b>'+E(x.title)+'</b><small>'+E(x.subject||"دون مادة")+' · '+dateLabel(x.created)+'</small></div></div><button class="text-link" onclick="viewLesson(\''+x.id+'\')">فتح</button></div>'}).join("")+'</div></section>';
+ }
+ if(hasClass){
+  body+='<div class="simple-counts"><span>'+ICONS.cls+count(db.classes)+' قسم</span><span>'+ICONS.stu+count(db.students)+' تلميذ</span><span>'+ICONS.lesson+count(db.lessons)+' درس</span></div>';
+ }
+ return head+body;
+};
+
+/* ---------- القائمة الجانبية والجوال ---------- */
+function relabel(btn,text){
+ var node=null;btn.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())node=n});
+ if(node){if(node.textContent.trim()!==text)node.textContent=text}
+}
+var busy=false;
+function buildSidebar(){
+ var side=$(".sidebar");if(!side)return;
+ var holder=$("#simpleNav",side);
+ if(!holder){
+  holder=document.createElement("nav");holder.className="nav";holder.id="simpleNav";
+  var sh=$(".side-heading",side);if(sh){sh.innerHTML="<b>مِداد</b>"}
+  var first=$(".nav-label",side)||$(".nav",side);
+  side.insertBefore(holder,first||$(".side-bottom",side));
+  var tg=document.createElement("button");tg.type="button";tg.id="simpleMoreToggle";tg.className="simple-more-toggle";
+  tg.innerHTML='<span class="ni">'+ICONS.more+'</span><span class="simple-more-t">المزيد</span><i class="simple-caret">▾</i>';
+  tg.onclick=function(){side.classList.toggle("show-more")};
+  holder.appendChild(tg);
+  var more=document.createElement("div");more.id="simpleMore";more.className="simple-more";holder.appendChild(more);
+ }
+ var more2=$("#simpleMore",holder);
+ var all=$$("button[data-page]",side).filter(function(b){return !b.closest("#simpleMore")||true});
+ var byPage={};all.forEach(function(b){if(!byPage[b.dataset.page])byPage[b.dataset.page]=b});
+ /* الأساسيات بالترتيب */
+ PRIMARY.forEach(function(p){var b=byPage[p];if(b){holder.insertBefore(b,$("#simpleMoreToggle",holder));if(LABELS[p])relabel(b,LABELS[p])}});
+ all.forEach(function(b){if(PRIMARY.indexOf(b.dataset.page)<0&&b.parentNode!==more2){more2.appendChild(b)}});
+ $$("button[data-page]",more2).forEach(function(b){if(LABELS[b.dataset.page])relabel(b,LABELS[b.dataset.page])});
+ /* أزل التسميات والأقسام الفارغة */
+ $$(".nav-label",side).forEach(function(l){l.remove()});
+ $$(".nav",side).forEach(function(n){if(n!==holder&&!n.querySelector("button"))n.remove()});
+ var bottom=$(".side-bottom",side);if(bottom&&bottom.textContent.indexOf("إصدار")>-1)bottom.innerHTML="بياناتك محفوظة على هذا الجهاز.";
+ var cur=typeof page!=="undefined"?page:"home";
+ if(PRIMARY.indexOf(cur)<0&&byPage[cur])side.classList.add("show-more");
+}
+function buildMobile(){
+ var nav=$(".mobile-nav");if(!nav)return;
+ $$("button[data-page]",nav).forEach(function(b){
+  var p=b.dataset.page;
+  b.classList.toggle("simple-off",MOBILE_PRIMARY.indexOf(p)<0);
+  if(MOBILE_PRIMARY.indexOf(p)>=0&&b.hidden)b.hidden=false;
+ });
+ if(!$('button[data-page="attendance"]',nav)){var ab=document.createElement("button");ab.dataset.page="attendance";ab.onclick=function(){navigate("attendance")};ab.innerHTML="<span>"+ICONS.check.replace("<svg ",'<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8" ')+"</span>الحضور";nav.appendChild(ab)}
+ var order=MOBILE_PRIMARY.slice();
+ var moreBtn=$("#simpleMobileMore",nav);
+ if(!moreBtn){
+  moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.id="simpleMobileMore";
+  moreBtn.innerHTML="<span>"+ICONS.more+"</span>المزيد";
+  moreBtn.onclick=openMoreSheet;
+ }
+ order.forEach(function(p){var b=$('button[data-page="'+p+'"]',nav);if(b)nav.appendChild(b)});
+ nav.appendChild(moreBtn);
+}
+function openMoreSheet(){
+ var items=["activities","assessments","students","schedule","library","revision","reports","announce"];
+ var html='<div class="list simple-sheet">'+items.map(function(p){
+  return '<button class="btn light" onclick="closeModal();navigate(\''+p+'\')">'+LABELS[p]+'</button>';
+ }).join("")+
+ '<button class="btn light" onclick="closeModal();window.midadOpenMore&&window.midadOpenMore()">الإعدادات والحساب</button></div>';
+ openModal("المزيد","كل أدوات المنصة الأخرى.",html);
+}
+window.midadSimpleMore=openMoreSheet;
+
+function refresh(){
+ if(busy)return;busy=true;
+ try{buildSidebar();buildMobile()}catch(e){console.warn("midad-simple",e)}
+ busy=false;
+}
+
+/* أعد البناء عند حقن عناصر جديدة من سكربتات أخرى */
+var t=null;
+function schedule(){clearTimeout(t);t=setTimeout(refresh,60)}
+function start(){
+ refresh();
+ var targets=[$(".sidebar"),$(".mobile-nav")].filter(Boolean);
+ var mo=new MutationObserver(function(muts){
+  /* تجاهل تغييراتنا نحن */
+  if(busy)return;schedule();
+ });
+ targets.forEach(function(el){mo.observe(el,{childList:true,subtree:true})});
+ var oldNav=window.navigate;
+ if(typeof oldNav==="function"){
+  window.navigate=function(p){var r=oldNav.apply(this,arguments);schedule();return r};
+ }
+ /* إن كانت الصفحة الحالية هي الرئيسية أعد رسمها بالتصميم الجديد */
+ if(typeof render==="function"&&typeof page!=="undefined"&&page==="home"){try{render()}catch(e){}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(start,0)});
+else setTimeout(start,0);
+})();
+</script>
 </body></html>

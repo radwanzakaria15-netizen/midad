@@ -1,0 +1,60 @@
+/* مِداد — طبقة التبسيط (تُحمَّل أخيرًا) */
+
+/* القائمة الجانبية: أقصر وأهدأ */
+html body .sidebar .side-heading{padding-bottom:10px;margin-bottom:6px}
+html body .sidebar .side-heading b{font-size:20px}
+html body .sidebar .nav{margin-bottom:0}
+html body .sidebar .nav button{min-height:48px;font-size:15.5px}
+html body .sidebar .simple-more{display:none;border-top:1px dashed rgba(255,255,255,.18);margin-top:6px;padding-top:6px}
+html body .sidebar.show-more .simple-more{display:block}
+html body .sidebar .simple-more-toggle{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.85}
+html body .sidebar .simple-more-toggle .simple-more-t{flex:1;text-align:start}
+html body .sidebar .simple-caret{font-style:normal;transition:transform .2s}
+html body .sidebar.show-more .simple-caret{transform:rotate(180deg)}
+html body .sidebar .simple-more-toggle .ni svg{width:20px;height:20px;fill:currentColor;stroke:none}
+
+/* شريط الجوال: 5 أزرار فقط */
+html body .mobile-nav button.simple-off{display:none!important}
+html body .mobile-nav{display:flex}
+html body .mobile-nav button{flex:1 1 0;min-width:0;font-size:12.5px}
+html body .mobile-nav #simpleMobileMore{background:transparent;border:0;color:var(--muted,#667);font:inherit;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+html body .mobile-nav #simpleMobileMore span{width:42px;height:30px;display:grid;place-items:center}
+html body .mobile-nav #simpleMobileMore svg{width:22px;height:22px;fill:currentColor}
+
+/* الشاشة الرئيسية */
+html body .simple-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html body .simple-big{min-height:132px;padding:20px 16px;text-align:center;align-items:center;justify-content:center;gap:6px}
+html body .simple-big b{font-size:18px}
+html body .simple-big small{font-size:13.5px;line-height:1.5}
+html body .simple-big .qico{width:54px;height:54px;margin:0 auto 6px}
+html body .simple-big .qico svg{width:28px;height:28px}
+html body main .card+.card,html body main .page-head+.card{margin-top:16px}
+
+html body .simple-step{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid rgba(40,70,55,.09)}
+html body .simple-step:first-of-type{border-top:0}
+html body .simple-step-n{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#e6f1ea;color:#2a6a4c}
+html body .simple-step.done .simple-step-n{background:#2a6a4c;color:#fff}
+html body .simple-step.done{opacity:.6}
+html body .simple-step-t{flex:1;min-width:0}
+html body .simple-step-t b{display:block;font-size:16px}
+html body .simple-step-t small{display:block;color:#6b7c72;margin-top:2px}
+
+html body .simple-counts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px;color:#6b7c72;font-size:14px}
+html body .simple-counts span{display:inline-flex;align-items:center;gap:6px}
+html body .simple-counts svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+
+html body .simple-sheet{display:grid;gap:10px}
+html body .simple-sheet .btn{width:100%;justify-content:flex-start;min-height:50px;font-size:16px}
+
+/* أهداف لمس أكبر وحقول أوضح */
+html body .btn{min-height:44px}
+html body main input:not([type=checkbox]):not([type=radio]),html body main select,html body .modal input:not([type=checkbox]):not([type=radio]),html body .modal select{min-height:44px}
+
+@media(max-width:760px){
+  html body .simple-grid{gap:10px}
+  html body .simple-big{min-height:120px}
+  html body .simple-step{flex-wrap:wrap}
+  html body .simple-step .btn{width:100%}
+  html body .shell{padding-bottom:104px}
+}
+html body .simple-big:after{display:none!important}
