@@ -55,6 +55,9 @@ export async function onRequest(context){
   const workspace=body?.workspace;
   if(!workspace||typeof workspace!=='object'||!Array.isArray(workspace.students)||!Array.isArray(workspace.classes))return json({error:'بيانات مساحة العمل ناقصة.'},400);
   const serialized=JSON.stringify(workspace);
+  const expectedUpdatedAt=typeof body?.expectedUpdatedAt==='string'?body.expectedUpdatedAt:null;
+  const current=await env.DB.prepare('SELECT updated_at FROM midad_workspaces WHERE owner_id=?').bind(owner).first();
+  if((current?.updated_at||null)!==expectedUpdatedAt)return json({error:'تغيّرت بيانات المساحة على جهاز آخر (مثل تسجيل طالب عبر QR). أعد تحميل الصفحة قبل حفظ تعديلات جديدة حتى لا تفقد البيانات الحديثة.'},409);
   if(serialized.length>850000)return json({error:'حجم مساحة العمل يتجاوز الحد المسموح حالياً.'},413);
   const now=new Date().toISOString();
   try{
