@@ -7,6 +7,7 @@
 1. أنشئ قاعدة D1 باسم `midad` في حساب Cloudflare.
 2. انسخ معرّف القاعدة إلى `database_id` في `wrangler.toml`.
 3. نفّذ ملف `migrations/0001_midad.sql` على قاعدة D1 من لوحة Cloudflare أو عبر Wrangler.
+4. لإزالة رموز دعوة الأستاذ من التسجيل، نفّذ `supabase/remove-teacher-invitation-requirement.sql` مرة واحدة في SQL Editor داخل Supabase.
 4. اربط هذا المستودع بمشروع Cloudflare Pages، واجعل مجلد الإخراج `.`.
 5. أضف متغيري البيئة في إعدادات Pages (Production وPreview):
    - `SUPABASE_URL`: رابط مشروع Supabase الحالي.
