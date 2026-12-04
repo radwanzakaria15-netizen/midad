@@ -226,6 +226,38 @@ main,#main{animation:none!important;filter:none!important}
 <link rel="stylesheet" href="./midad-redesign.css?v=20261120-redesign-1">
 <link rel="stylesheet" href="./midad-neumorphism.css?v=20261123-soft-ui-1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<style id="midad-calm-palette">
+/* Calm, low-glare palette: muted sage, warm ivory and soft charcoal */
+:root{
+ --bg:#f2f3ee;--paper:#fafaf6;--white:#fffefa;--cream:#f1f2eb;--latte:#e5e8df;
+ --sand:#cbd1c4;--cocoa:#617565;--deep:#3f5547;--ink:#29362e;--muted:#7b877e;
+ --line:#e0e5dc;--green:#718b75;--blue:#8296a0;--rose:#b58c83;--gold:#a99167;
+ --shadow:0 5px 16px rgba(48,65,53,.055);--shadow-sm:0 3px 11px rgba(48,65,53,.045);
+ --shadow-in:inset 0 1px 3px rgba(48,65,53,.045);--r:20px
+}
+body{background:#f2f3ee!important;color:var(--ink)}
+.topbar,.mobile-nav{background:rgba(250,250,246,.97)!important;backdrop-filter:none!important;box-shadow:0 2px 8px rgba(48,65,53,.035)!important;border-color:var(--line)!important}
+.brand-mark,.primary,.nav button.active{background:var(--deep)!important;color:#fffefa!important;box-shadow:none!important}
+.brand-name,.page-head h1,.section-title h3,.item-card h3,.student-name{color:var(--deep)!important}
+.sidebar{background:#465d4d!important;box-shadow:0 5px 15px rgba(48,65,53,.08)!important}
+.nav button.active{background:#e8eee6!important;color:#3f5547!important}
+.btn,.card,.item-card,.stat,.hero,.quick,.table-wrap,.modal,.board-side{box-shadow:var(--shadow-sm)!important}
+.btn{background-image:none!important}
+.btn.primary,.primary{background:#526c59!important;color:#fff!important}
+.btn.secondary,.secondary{background:#e5eae1!important;color:#435b49!important}
+.btn.light,.light{background:#fbfbf7!important;color:#526858!important;border:1px solid var(--line)!important}
+.hero{background:#e9eee6!important;border:1px solid #dce5da!important}
+.hero:after{display:none!important}
+.hero h2{color:#405747!important}.hero p{color:#68766b!important}
+.stat-icon,.item-symbol,.quick .qico,.mini-icon,.avatar{background:#e8ede5!important;color:#526b58!important;box-shadow:none!important}
+.pill,.pill.green,.pill.blue,.pill.rose{background:#edf0e9!important;color:#596d5d!important}
+th,.board-top{background:#edf0e9!important;color:#526858!important}
+input,select,textarea,.search,.field-search,.filter{box-shadow:none!important}
+button:hover,.item-card:hover,.quick:hover{box-shadow:0 4px 12px rgba(48,65,53,.07)!important}
+.toast{background:#405747!important;box-shadow:0 4px 12px rgba(48,65,53,.10)!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#8da18e!important}
+@media(max-width:760px){.mobile-nav{border-top:1px solid var(--line)!important}.mobile-nav button.active{color:#405747!important}}
+</style>
 </head>
 <body>
 <div class="app">
