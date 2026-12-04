@@ -42,5 +42,11 @@
     if(!activeUser||loading)return;const snapshot=clone(workspace),serialized=JSON.stringify(snapshot);if(serialized===lastSaved)return;
     clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await writeCloud(snapshot);if(typeof window.toast==='function')window.toast('تم حفظ التغييرات في Cloudflare.')}catch(error){console.error('Midad Cloudflare sync:',error);if(typeof window.toast==='function')window.toast(error.message||'تعذرت المزامنة؛ النسخة المحلية لم تُحذف.')}},1200);
   };
+
+  window.midadCloudFlush=async workspace=>{
+    if(!activeUser||loading)return;
+    clearTimeout(saveTimer);
+    await writeCloud(clone(workspace));
+  };
   window.midadCloudStop=()=>{clearTimeout(saveTimer);activeUser=null;lastSaved=''};
 })();
