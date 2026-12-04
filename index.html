@@ -225,7 +225,18 @@ main,#main{animation:none!important;filter:none!important}
 </style>
 <link rel="stylesheet" href="./midad-redesign.css?v=20261120-redesign-1">
 <link rel="stylesheet" href="./midad-neumorphism.css?v=20261123-soft-ui-1"><link rel="stylesheet" href="./midad-calm.css?v=20261204-calm-1">
-<style id="personal-btn-base">#personalSpaceButton{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #dce8dc;border-radius:13px;background:#edf4ed;color:#286342;font:800 12px Tajawal,Cairo,sans-serif;white-space:nowrap;width:auto;height:auto;cursor:pointer}#personalSpaceButton svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style></head>
+<style id="personal-btn-base">#personalSpaceButton{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #dce8dc;border-radius:13px;background:#edf4ed;color:#286342;font:800 12px Tajawal,Cairo,sans-serif;white-space:nowrap;width:auto;height:auto;cursor:pointer}#personalSpaceButton svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="midad-green-restore">
+/* إعادة اللون الأخضر فوق طبقة الألوان الفاتحة (neumorphism/calm) — يقتصر على الأستاذ */
+html body:not(.student-mode) .brand-mark{background:linear-gradient(135deg,#0f766e 0%,#14a394 100%)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(15,118,110,.6)!important}
+html body:not(.student-mode) .profile-avatar-button .avatar{background:linear-gradient(135deg,#0f766e 0%,#14a394 100%)!important;color:#fff!important;border:0!important;box-shadow:0 8px 18px -8px rgba(15,118,110,.6)!important}
+html body:not(.student-mode) .profile-avatar-button .avatar svg{stroke:#fff!important}
+html body:not(.student-mode) .hero{background:linear-gradient(120deg,#0b5750,#0f766e 45%,#13a08f 80%,#1ab7a6)!important;color:#fff!important;border:0!important;box-shadow:0 22px 38px -26px rgba(15,118,110,.7)!important}
+html body:not(.student-mode) .hero h2,html body:not(.student-mode) .hero .hero-kicker{color:#fff!important}
+html body:not(.student-mode) .hero p{color:#d8f4ee!important}
+html body:not(.student-mode) .hero .btn.primary{background:#fff!important;color:#0d3b36!important;border:0!important}
+html body:not(.student-mode) .hero .btn.secondary,html body:not(.student-mode) .hero .btn.light{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
+html body:not(.student-mode) .hero .paper-stack span:last-child{color:#0b5750!important}
+</style></head>
 <body>
 <div class="app">
 <header class="topbar">
@@ -768,7 +779,7 @@ render();
 <script src="./qr-lib.js?v=20261204-qr-1"></script><script src="./midad-join.js?v=20261204-join-1"></script><script src="./midad-cloud.js?v=20261118-cloud-sync-refresh-1"></script>
 <script src="./supabase-auth.js?v=20261112-split-auth-1"></script>
 <script src="./experience.js?v=20261123-custom-level-1"></script>
-<script src="./midad-interaction.js?v=20261120-interaction-12"></script>
+<script src="./midad-interaction.js?v=20261204-nojitter-1"></script>
 <script src="./student-auth.js?v=20261120-auth-1"></script>
 <script src="./midad-redesign.js?v=20261120-redesign-1"></script>
 </body></html>

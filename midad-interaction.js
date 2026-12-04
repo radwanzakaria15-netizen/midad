@@ -784,8 +784,9 @@ window.midadFbSave=async function(tid,sid){
 const R=window.render;
 window.render=function(){
  if(page==="announce"&&!stu()){
-  const m=$("#main");m.innerHTML=tPage();
-  pull().then(syncPending).then(()=>{if(page==="announce"&&!stu()){m.innerHTML=tPage();tMark();tBadge(0)}});return;
+  const m=$("#main"),first=tPage();m.innerHTML=first;
+  /* لا نعيد رسم الصفحة بعد الجلب إلا إذا تغيّر المحتوى فعلاً، وإلا ظهرت رعشة بعد ثانيتين */
+  pull().then(syncPending).then(()=>{if(page==="announce"&&!stu()){const next=tPage();if(next!==first){const y=window.scrollY;m.innerHTML=next;window.scrollTo(0,y)}tMark();tBadge(0)}});return;
  }
  return R.apply(this,arguments);
 };
