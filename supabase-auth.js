@@ -18,7 +18,8 @@
   css.textContent = `
     .app,.mobile-nav{display:none!important}
     body.midad-authenticated .app{display:block!important}
-    body.midad-authenticated .mobile-nav{display:flex!important}
+    @media(max-width:760px){body.midad-authenticated .mobile-nav{display:flex!important}}
+      @media(min-width:761px){body .mobile-nav,body.midad-authenticated .mobile-nav{display:none!important}}
     body.student-mode .mobile-nav{display:none!important}
     .mobile-nav [hidden]{display:none!important}
     body.midad-guest [onclick="midadSignOut()"]{display:none!important}

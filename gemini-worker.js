@@ -18,6 +18,36 @@ function json(data, status, origin) {
 }
 function clean(value, max) { return String(value || "").trim().slice(0, max); }
 
+
+function repairTruncatedJson(s) {
+  let out = "", stack = [], inStr = false, esc = false;
+  for (const ch of s) {
+    out += ch;
+    if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === "{" || ch === "[") stack.push(ch === "{" ? "}" : "]");
+    else if ((ch === "}" || ch === "]") && stack.length) stack.pop();
+  }
+  if (inStr) out += '"';
+  out = out.replace(/[,:]\s*$/, "").replace(/,\s*$/, "");
+  return out + stack.reverse().join("");
+}
+function parseModelJson(raw) {
+  let s = String(raw || "").replace(/^\uFEFF/, "").trim();
+  s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const tries = [s];
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a >= 0) { tries.push(b > a ? s.slice(a, b + 1) : s.slice(a)); }
+  for (const c of tries) {
+    try { const v = JSON.parse(c); if (v && typeof v === "object") return v; } catch {}
+    try { const v = JSON.parse(c.replace(/,\s*([}\]])/g, "$1").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")); if (v && typeof v === "object") return v; } catch {}
+  }
+  if (a >= 0) {
+    try { const v = JSON.parse(repairTruncatedJson(s.slice(a))); if (v && typeof v === "object") return v; } catch {}
+  }
+  throw new Error("invalid json");
+}
+
 async function pollinationsChat(env, prompt, options = {}) {
   if (!env.POLLINATIONS_API_KEY) throw new Error("مفتاح Pollinations غير مضبوط في إعدادات الخادم.");
   const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
@@ -355,13 +385,16 @@ Example: ${example}`;
     ].filter(Boolean).join("\n");
 
     try {
-      let text = "";
-      text = await pollinationsChat(env, prompt, {
-        temperature: 0.35,
-        max_tokens: kind === "activity" ? 1400 : kind === "revision" ? 4200 : kind === "task" || templateRequest ? 4200 : mode === "lessonpdf" ? 4800 : 3000
-      });
-      let parsed;
-      try { parsed = JSON.parse(text); } catch { return json({ error: "تعذر قراءة صيغة النتيجة. أعد المحاولة." }, 502, origin); }
+      const maxTokens = kind === "activity" ? 1800 : kind === "revision" ? 6000 : kind === "task" || templateRequest ? 6000 : mode === "lessonpdf" ? 6500 : 4500;
+      let parsed = null;
+      for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
+        const text = await pollinationsChat(env, attempt ? prompt + "\nمهم: أعد كائن JSON واحداً صالحاً ومكتملاً فقط، بنص مختصر، دون أي نص خارجه." : prompt, {
+          temperature: attempt ? 0.2 : 0.35,
+          max_tokens: maxTokens
+        });
+        try { parsed = parseModelJson(text); } catch { parsed = null; }
+      }
+      if (!parsed) return json({ error: "تعذر قراءة صيغة النتيجة. أعد المحاولة." }, 502, origin);
 
       if (kind === "experience") {
         if (!Array.isArray(parsed.sections) || !parsed.sections.length) return json({ error: "نتيجة الدرس غير مكتملة." }, 502, origin);

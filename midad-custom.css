@@ -85,3 +85,15 @@ body.midad-customizing .mobile-nav button .midad-remove-item{display:grid;place-
 /* الترويسة: لا يتراكب اسم الأستاذ مع زر الإعدادات و«منصتي» */
 html body .profile-avatar-button .profile-label,html body .profile-avatar-button>div{display:none!important}
 html body .top-actions{padding-inline-end:0;padding-left:60px}
+
+/* الشريط السفلي للجوال فقط؛ على سطح المكتب تُستخدم القائمة الجانبية */
+@media(min-width:761px){html body .mobile-nav,html body.midad-authenticated .mobile-nav{display:none!important}}
+
+/* واجهة الطالب على سطح المكتب: التوقيت والبرنامج بحجم أنيق */
+@media(min-width:761px){
+  #schedBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;align-items:start;max-width:1000px;margin:6px auto 0}
+  #schedBox>.card{margin:0!important;padding:16px 18px;border-radius:20px;text-align:center}
+  #schedBox>.card>h3{text-align:right;font-size:16px;margin:0 0 10px!important}
+  #schedBox img.mdreveal{display:block;width:auto!important;max-width:100%;max-height:min(62vh,560px);object-fit:contain;margin:8px auto!important;border-radius:14px}
+  #schedBox .table-wrap{max-width:100%;overflow:auto;text-align:right}
+}

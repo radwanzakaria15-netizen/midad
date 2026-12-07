@@ -29,3 +29,5 @@
 .choice-late input:checked+span{box-shadow:0 0 0 1px #e7d19d inset}
 .attendance-summary{font-size:12.5px;gap:6px 12px}
 @media(min-width:900px){.attendance-student{flex-direction:row;align-items:center;justify-content:space-between}.attendance-student-name{width:auto;flex:1 1 auto}.attendance-options{width:300px;flex:none}}
+
+.attendance-note-action{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}

@@ -662,7 +662,7 @@ window.midadTeacherNotifyOn=function(){
 };
 function tPage(){
  const cn=id=>(db.classes.find(c=>c.id===id)||{}).name||"—",list=(db.announcements||[]).slice().reverse();
- return pageHead("ساحة القسم","المنشورات","انشر إعلاناً أو سؤالاً أو مادة أو تصويتاً، وجدوله أو احفظه كمسودة. الواجبات تظهر للطالب في الساحة تلقائياً.",btn("＋ منشور","midadAnnPick()")+" "+btn("تقرير الأولياء","midadReport()","secondary")+(typeof Notification!=="undefined"&&Notification.permission==="default"?" "+btn("🔔 فعّل التنبيهات","midadTeacherNotifyOn()","light"):""))+
+ return pageHead("ساحة القسم","المنشورات","انشر إعلاناً أو سؤالاً أو مادة أو تصويتاً، وجدوله أو احفظه كمسودة. الواجبات تظهر للطالب في الساحة تلقائياً.",btn("＋ منشور","midadAnnPick()")+(typeof Notification!=="undefined"&&Notification.permission==="default"?" "+btn("🔔 فعّل التنبيهات","midadTeacherNotifyOn()","light"):""))+
  (list.length?'<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">'+list.map(a=>{
   const votes=of("vote",a.id),cm=of("comment",a.id),pend=a.draft||(a.scheduledAt&&a.scheduledAt>new Date().toISOString());
   const res=a.kind==="poll"?'<div style="display:grid;gap:6px;margin:10px 0">'+(a.options||[]).map(o=>{const n=votes.filter(v=>v.data.optionId===o.id).length,p=votes.length?Math.round(n*100/votes.length):0;return '<div><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+E(o.text)+'</span><b>'+n+' · '+p+'%</b></div><div style="height:7px;background:var(--line);border-radius:9px"><div style="height:100%;width:'+p+'%;background:var(--cocoa);border-radius:9px"></div></div></div>'}).join("")+'<small class="muted">'+votes.length+' صوت</small></div>':"";

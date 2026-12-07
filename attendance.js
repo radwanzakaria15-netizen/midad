@@ -43,4 +43,21 @@
     students.forEach(s=>{const chosen=document.querySelector('input[name="att_'+s.id+'"]:checked');db.attendance.push({id:id(),classId:cid,studentId:s.id,date,status:chosen?chosen.value:"حاضر"})});
     save();render();toast("تم حفظ حالات "+students.length+" تلميذاً");
   };
+
+  /* الضغط المطول على زر الملاحظة يحذفها */
+  if(!window.__midadNoteLongPress){
+    window.__midadNoteLongPress=true;
+    let timer=null,startX=0,startY=0,fired=0;
+    const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
+    document.addEventListener("pointerdown",e=>{
+      const b=e.target.closest?.(".attendance-note-action");
+      if(!b||!(b.classList.contains("note-positive")||b.classList.contains("note-negative")))return;
+      startX=e.clientX;startY=e.clientY;clear();
+      timer=setTimeout(()=>{timer=null;const sid=b.dataset.studentNote;if(sid&&window.midadDeleteStudentNote?.(sid)){fired=Date.now();navigator.vibrate?.(25)}},600);
+    },true);
+    document.addEventListener("pointermove",e=>{if(timer&&(Math.abs(e.clientX-startX)>10||Math.abs(e.clientY-startY)>10))clear()},true);
+    ["pointerup","pointercancel","pointerleave","scroll"].forEach(n=>document.addEventListener(n,clear,true));
+    document.addEventListener("click",e=>{if(fired&&Date.now()-fired<700&&e.target.closest?.(".attendance-note-action")){e.preventDefault();e.stopPropagation();fired=0}},true);
+    document.addEventListener("contextmenu",e=>{if(e.target.closest?.(".attendance-note-action"))e.preventDefault()},true);
+  }
 })();
