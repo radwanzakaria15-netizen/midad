@@ -13,3 +13,19 @@
 .attendance-note-action{min-width:66px;font-variant-numeric:tabular-nums}
 .attendance-note-action.note-positive{background:#e6f3e8;border-color:#b5d9bb;color:#28743b}
 .attendance-note-action.note-negative{background:#fae9e8;border-color:#e9b9b5;color:#b0443d}
+
+/* ===== بطاقة التلميذ وأزرار الحضور: حجم مضبوط ومتناسق على كل الشاشات ===== */
+.attendance-student-list{gap:10px}
+.attendance-student{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 12px;border-radius:14px}
+.attendance-student-name{width:100%;display:flex;align-items:center;gap:10px;min-width:0}
+.attendance-student-name b{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.4}
+.attendance-note-action{margin-inline-start:0;flex:none;min-width:58px;padding:5px 10px;font-size:11.5px;border-radius:9px}
+.attendance-options{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.attendance-choice{display:block;position:relative}
+.attendance-choice span{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:0 6px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;transition:background .15s,border-color .15s,color .15s}
+.attendance-choice:active span{transform:scale(.97)}
+.choice-present input:checked+span{box-shadow:0 0 0 1px #a9c9a8 inset}
+.choice-absent input:checked+span{box-shadow:0 0 0 1px #e6b6b2 inset}
+.choice-late input:checked+span{box-shadow:0 0 0 1px #e7d19d inset}
+.attendance-summary{font-size:12.5px;gap:6px 12px}
+@media(min-width:900px){.attendance-student{flex-direction:row;align-items:center;justify-content:space-between}.attendance-student-name{width:auto;flex:1 1 auto}.attendance-options{width:300px;flex:none}}
