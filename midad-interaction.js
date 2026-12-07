@@ -824,8 +824,6 @@ const navs=document.querySelectorAll(".sidebar .nav"),last=navs[navs.length-1];
 if(last){const b=document.createElement("button");b.dataset.page="announce";b.onclick=()=>window.navigate("announce");b.innerHTML='<span class="ni">'+ICON+'</span>الإعلانات والتصويت';last.appendChild(b)}
 const mn=$(".mobile-nav");
 if(mn){const b=document.createElement("button");b.dataset.page="announce";b.onclick=()=>window.navigate("announce");b.innerHTML='<span>'+ICON+'</span>إعلانات';mn.appendChild(b)}
-const OM=window.midadOpenMore;
-if(OM)window.midadOpenMore=function(){OM.apply(this,arguments);const l=$("#modal .list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();navigate(\'announce\')">الإعلانات والتصويت</button>')};
 
 const main=$("#main");
 setTimeout(tick,4000);setInterval(tick,60000);setTimeout(tTick,6000);setInterval(tTick,60000);
@@ -844,7 +842,7 @@ new MutationObserver(()=>{
   else if(h1==="الأنشطة"&&st&&!$("#actBox")){const hs=[...main.querySelectorAll("h3")].find(x=>/واجباتي وأنشطتي/.test(x.textContent));if(hs){const b=document.createElement("div");b.id="actBox";b.innerHTML=actHtml(st);hs.before(b);pull().then(()=>{const c=$("#actBox");if(c&&!c.contains(document.activeElement))setHtml(c,actHtml(st));markSubs()})}}
  }else{
   const q=main.querySelector("#midadQuickGrid");
-  if(q&&!q.querySelector(".mdq"))q.insertAdjacentHTML("beforeend",'<button class="quick mdq" onclick="navigate(\'announce\')"><div class="qico">'+ICON+'</div><b>الإعلانات والتصويت</b><small>انشر للطلبة وتابع التفاعل</small></button>');
+  if(q&&!q.querySelector(".mdq"))q.insertAdjacentHTML("beforeend",'<button class="quick mdq" data-custom-item="announce" onclick="navigate(\'announce\')"><div class="qico">'+ICON+'</div><b>الإعلانات والتصويت</b><small>انشر للطلبة وتابع التفاعل</small></button>');if(window.midadApplyLayout)window.midadApplyLayout();
   main.querySelectorAll(".task-saved-card").forEach(c=>{
    const m=(c.querySelector("[onclick*=viewTask]")?.getAttribute("onclick")||"").match(/viewTask\('([^']+)'/),box=c.querySelector(".item-actions");
    if(m&&box&&!box.querySelector(".mdsubs"))box.insertAdjacentHTML("afterbegin",'<button class="btn secondary small mdsubs" onclick="midadSubs(\''+m[1]+'\')">التسليمات</button>');
