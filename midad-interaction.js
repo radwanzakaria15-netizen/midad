@@ -479,8 +479,8 @@ window.midadZoom=function(src){
 function secHtml(title,sec){
  if(!sec)return"";
  const rows=sec.rows&&sec.rows.length?'<div class="table-wrap"><table><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>المادة</th></tr></thead><tbody>'+sec.rows.map(r=>'<tr><td>'+E(r.day)+'</td><td>'+E(r.from)+'</td><td>'+E(r.to)+'</td><td>'+E(r.subject)+'</td></tr>').join("")+'</tbody></table></div>':"";
- const files=(sec.files||[]).map(fileHtml).join("");
- return(rows||files)?'<section class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">'+title+'</h3>'+rows+files+'</section>':"";
+ const files=(sec.files||[]).length?'<div class="mdsec-files">'+(sec.files||[]).map(f=>'<div class="mdfile-card">'+fileHtml(f)+'</div>').join("")+'</div>':"";
+ return(rows||files)?'<section class="card'+(title==="البرنامج"?" sched-program":" sched-timetable")+'" style="margin-bottom:14px"><h3 style="margin:0 0 8px">'+title+'</h3>'+rows+files+'</section>':"";
 }
 async function schedView(){
  const shell=$(".student-detail-shell");if(!shell||shell.dataset.mdsched)return"skip";shell.dataset.mdsched="1";
