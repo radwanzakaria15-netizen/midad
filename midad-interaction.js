@@ -80,6 +80,7 @@ const css=document.createElement("style");
 css.textContent="@keyframes mdIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}@keyframes mdFade{from{opacity:0}to{opacity:1}}.mdreveal{animation:mdIn .7s cubic-bezier(.2,.8,.2,1) both}@media(prefers-reduced-motion:reduce){.mdreveal{animation:none}}body.student-mode .tile-announce .student-tile-icon{background:#f3e8e4;color:#a46e65}.mdvote{justify-content:space-between!important;width:100%}.mobile-nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-width:760px){.mobile-nav{grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:minmax(0,1fr)!important}.mobile-nav button{font-size:9px!important}}";
 css.textContent+="body.student-mode .tile-portfolio .student-tile-icon{background:#f6ecd2;color:#a58a3a}.tile-announce{position:relative}.mdbadge{position:absolute;top:8px;left:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d94a4a;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}";
 css.textContent+=".student-detail-shell.mdwait>*:not(.student-detail-actions){display:none!important}.student-detail-shell.mdwait::after{content:\"جارٍ تحميل التوقيت…\";display:block;text-align:center;padding:36px 0;color:var(--muted)}";
+css.textContent+="html body.student-mode.md-ready #main .student-detail-shell article,html body.student-mode.md-ready #main .student-detail-shell .card,html body.student-mode.md-ready #main .student-detail-shell .empty,html body.student-mode.md-ready #main .student-detail-shell .student-task-card,html body.student-mode #main .student-detail-shell .mdreveal{animation:none!important}html body.student-mode #main .student-detail-shell .student-task-card:hover{transform:none!important}.mdsub.mddone{color:#2f7d4f!important;border-color:#a9d3b8!important;background:#eaf6ee!important}";
 document.head.appendChild(css);
 const when=a=>a.scheduledAt||a.created||"";
 const annsFor=st=>{
@@ -171,11 +172,11 @@ async function tick(){
  await pull();const st=me();if(!st)return;
  if(!seenAt()){markSeen();return}
  const ab=$("#actBox");
- if(ab){const busyA=ab.contains(document.activeElement)||[...ab.querySelectorAll("input")].some(i=>(i.type==="radio"?i.checked:i.value));if(!busyA)ab.innerHTML=actHtml(st)}
+ if(ab){const busyA=ab.contains(document.activeElement)||[...ab.querySelectorAll("input")].some(i=>(i.type==="radio"?i.checked:i.value));if(!busyA)setHtml(ab,actHtml(st));markSubs()}
  const box=$("#annBox");
  if(box){
   const busy=box.contains(document.activeElement)||[...box.querySelectorAll("input")].some(i=>(i.type==="radio"?i.checked:i.value));
-  if(!busy)box.innerHTML=annHtml(st);
+  if(!busy)setHtml(box,annHtml(st));
   markSeen();badge(0);return;
  }
  const n=news(st);badge(n.length);
@@ -185,11 +186,25 @@ async function tick(){
 }
 /* ===== ملف الإنجاز (الطالب) ===== */
 let viewMode="stream";
+const setHtml=(el,h)=>{if(!el||el.__h===h)return false;el.__h=h;el.innerHTML=h;return true};
 const actHtml=st=>{
  const qz=annsFor(st).filter(a=>a.kind==="quiz");
- return todoHtml(st)+(qz.length?'<h3 style="margin:16px 0 8px">الاختبارات</h3>'+qz.map(a=>quizPost(st,a)).join(""):"");
+ return (qz.length?'<h3 style="margin:16px 0 8px">الاختبارات</h3>'+qz.map(a=>quizPost(st,a)).join(""):"");
 };
-const redraw=()=>{const b=$("#annBox"),st=me();if(b&&st)b.innerHTML=annHtml(st);const c=$("#actBox");if(c&&st)c.innerHTML=actHtml(st)};
+const redraw=()=>{const b=$("#annBox"),st=me();if(!st)return;if(b)setHtml(b,annHtml(st));const c=$("#actBox");if(c)setHtml(c,actHtml(st));markSubs()};
+/* حالة زر التسليم في بطاقات الأنشطة: تسليم ← ✓ تم التسليم */
+function markSubs(){
+ const st=me();if(!st)return;const cards=document.querySelectorAll("#main .student-task-card");if(!cards.length)return;
+ const ts=tasksOf(st);
+ cards.forEach((c,i)=>{
+  const t=ts[i],box=c.querySelector(".item-actions");if(!t||!box)return;
+  const sub=of("submission",t.id).some(x=>x.studentId===st.id),fb=of("feedback",t.id).some(x=>x.studentId===st.id);
+  let b=box.querySelector(".mdsub");
+  if(!b){b=document.createElement("button");b.className="btn small mdsub";b.setAttribute("onclick","midadSubmitOpen('"+t.id+"')");box.appendChild(b)}
+  const label=fb?"✓ أُرجع إليك":sub?"✓ تم التسليم":"تسليم",cls="btn small mdsub "+(sub||fb?"light mddone":"secondary");
+  if(b.textContent!==label)b.textContent=label;if(b.className!==cls)b.className=cls;
+ });
+}
 const draw=redraw;
 window.midadView=function(m){viewMode=m;const h=$("#main .page-head h1");if(h)h.textContent="الإعلانات";redraw()};
 window.midadOpenAnn=function(m){viewMode="stream";window.midadStudentTab("announcements")};
@@ -309,7 +324,7 @@ async function annView(){
  const h=$("#main .page-head h1");if(h)h.textContent="الإعلانات";
  const box=document.createElement("div");box.id="annBox";
  const act=shell.querySelector(".student-detail-actions");if(act)act.after(box);else shell.appendChild(box);
- box.innerHTML=annHtml(st);await pull();draw();markSeen();badge(0);
+ setHtml(box,annHtml(st));await pull();draw();markSeen();badge(0);
 }
 window.midadVote=async function(aid,oid){const st=me();if(!st)return;if(await send({type:"vote",studentId:st.id,studentName:st.name,classId:st.classId,refId:aid,data:{optionId:oid},created:new Date().toISOString()}))draw()};
 window.midadComment=async function(aid){
@@ -333,7 +348,7 @@ window.midadSubmitGo=async function(tid){
  const audio=await packAudio("sub",null);if(audio===false){b.disabled=false;return}let file=old?old.data.file||null:null;
  if(f){file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f)}).catch(()=>null);if(!file){toast("تعذرت قراءة الملف.");b.disabled=false;return}}
  const ok=await send({type:"submission",studentId:st.id,studentName:st.name,classId:st.classId,refId:tid,data:{text,file,audio},created:new Date().toISOString()});
- b.disabled=false;if(ok){closeModal();toast("تم تسليم النشاط.")}
+ b.disabled=false;if(ok){closeModal();toast("تم تسليم النشاط.");markSubs()}
 };
 const SW=window.midadStudentTab;
 window.midadStudentTab=function(v){SW.apply(this,arguments);if(v==="announcements")annView()};
@@ -822,11 +837,11 @@ new MutationObserver(()=>{
   const g=main.querySelector(".student-home-grid");
   if(g&&!g.querySelector(".tile-announce")){g.insertAdjacentHTML("beforeend",tile);badge(lastBadge)}
   const st=me(),cards=main.querySelectorAll(".student-task-card");
-  if(st&&cards.length){const ts=tasksOf(st);cards.forEach((c,i)=>{const box=c.querySelector(".item-actions");if(ts[i]&&box&&!box.querySelector(".mdsub"))box.insertAdjacentHTML("beforeend",'<button class="btn secondary small mdsub" onclick="midadSubmitOpen(\''+ts[i].id+'\')">تسليم</button>')})}
+  if(st&&cards.length){markSubs();const sh0=$(".student-detail-shell");if(sh0&&!sh0.dataset.mdsubpull){sh0.dataset.mdsubpull="1";pull().then(markSubs)}}
   if(getCode()&&!srvOk&&!pulling)pull(); /* تحميل مسبق حتى لا يتأخر التوقيت */
   const h1=(($("#main .page-head h1")||{}).textContent||"").trim();
   if(/البرنامج|التوقيت|الجدول/.test(h1)){const sh=$(".student-detail-shell");const first=sh&&!sh.dataset.mdsched;if(first)sh.classList.add("mdwait");const done=schedView();if(sh)Promise.resolve(done).then(ok=>{if(ok==="skip")return;sh.classList.remove("mdwait");if(ok===false){sh.dataset.mdfix="";fixSchedule()}})}
-  else if(h1==="الأنشطة"&&st&&!$("#actBox")){const hs=[...main.querySelectorAll("h3")].find(x=>/واجباتي وأنشطتي/.test(x.textContent));if(hs){const b=document.createElement("div");b.id="actBox";b.innerHTML=actHtml(st);hs.before(b);pull().then(()=>{const c=$("#actBox");if(c&&!c.contains(document.activeElement))c.innerHTML=actHtml(st)})}}
+  else if(h1==="الأنشطة"&&st&&!$("#actBox")){const hs=[...main.querySelectorAll("h3")].find(x=>/واجباتي وأنشطتي/.test(x.textContent));if(hs){const b=document.createElement("div");b.id="actBox";b.innerHTML=actHtml(st);hs.before(b);pull().then(()=>{const c=$("#actBox");if(c&&!c.contains(document.activeElement))setHtml(c,actHtml(st));markSubs()})}}
  }else{
   const q=main.querySelector("#midadQuickGrid");
   if(q&&!q.querySelector(".mdq"))q.insertAdjacentHTML("beforeend",'<button class="quick mdq" onclick="navigate(\'announce\')"><div class="qico">'+ICON+'</div><b>الإعلانات والتصويت</b><small>انشر للطلبة وتابع التفاعل</small></button>');
