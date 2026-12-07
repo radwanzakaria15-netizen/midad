@@ -7,6 +7,25 @@ const classOf = cid => (db.classes || []).find(c => c.id === cid);
 const studentOf = sid => (db.students || []).find(s => s.id === sid);
 const fmt = iso => { try { return new Date(iso).toLocaleDateString("ar-DZ", { day: "numeric", month: "short", year: "numeric" }); } catch { return ""; } };
 
+
+const readAsDataURL = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error("تعذرت قراءة الملف.")); fr.readAsDataURL(file); });
+async function shrinkImage(file, maxBytes) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("تعذرت قراءة الصورة.")); im.src = url; });
+    let scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), q = 0.75, out = "";
+    for (let k = 0; k < 8; k++) {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      out = c.toDataURL("image/jpeg", q);
+      if (out.length * 0.75 <= maxBytes) break;
+      if (q > 0.5) q -= 0.1; else scale *= 0.8;
+    }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
 const baseReportsPage = window.reportsPage;
 window.reportsPage = function () {
   const html = typeof baseReportsPage === "function" ? baseReportsPage() : "";
@@ -56,14 +75,21 @@ window.midadParentReportSave = async function (e, upload) {
   const item = { id: id(), title: title || (stuName ? "تقرير " + stuName : "تقرير " + fmt(new Date().toISOString())), classId, studentId, text, created: new Date().toISOString(), file: null };
   try {
     if (file) {
-      let up = null;
-      try { up = await window.midadUploadToCloud?.(file, "reports"); } catch (err) { console.error("Midad report upload:", err); }
-      let data = "";
+      let up = null, cloudErr = "";
+      try { up = await window.midadUploadToCloud?.(file, "reports"); } catch (err) { cloudErr = (err && err.message) || ""; console.error("Midad report upload:", err); }
+      let data = "", name = file.name, type = file.type, size = file.size;
       if (!up) {
-        if (file.size > 1.5 * 1024 * 1024) throw new Error("تعذر رفع الملف إلى التخزين السحابي، والحد المحلي 1.5 ميغابايت.");
-        data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error("تعذرت قراءة الملف.")); fr.readAsDataURL(file); });
+        /* لا يوجد تخزين سحابي: نحفظ نسخة صغيرة داخل المتصفح (الصور تُضغط تلقائياً) */
+        if (/^image\//.test(file.type)) {
+          data = await shrinkImage(file, 220 * 1024);
+          type = "image/jpeg"; size = Math.round(data.length * 0.75);
+        } else if (file.size <= 250 * 1024) {
+          data = await readAsDataURL(file);
+        } else {
+          throw new Error("تعذر رفع الملف إلى التخزين السحابي" + (cloudErr ? " (" + cloudErr + ")" : "") + "، ولا يمكن حفظ ملف PDF/Word أكبر من 250 كيلوبايت داخل المتصفح. أنشئ حاوية midad-files في Supabase أو استخدم صورة.");
+        }
       }
-      item.file = { name: file.name, type: file.type, size: file.size, data, url: up?.url || "", path: up?.path || "" };
+      item.file = { name, type, size, data, url: up?.url || "", path: up?.path || "" };
     }
     arr().push(item);
     if (!save()) { arr().pop(); return; }
