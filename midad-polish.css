@@ -369,3 +369,12 @@ html:root body .modal-actions>.btn,html:root body .modal-actions>button{flex:1 1
 @media(max-width:560px){
   html:root body .modal-actions:has(>:nth-child(3))>.btn,html:root body .modal-actions:has(>:nth-child(3))>button{flex:1 1 100%;width:100%}
 }
+
+/* الاستجواب */
+html:root body .task-kind-card:last-child:nth-child(odd){grid-column:1/-1}
+.int-list{display:grid;gap:12px}
+.int-q{border:1px solid var(--line,#e2e8e3);border-radius:16px;padding:12px;background:#fff;display:grid;gap:8px}
+.int-q-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.int-q-tools{display:flex;align-items:center;gap:6px}
+.int-pts{width:70px;text-align:center}
+.int-q textarea{width:100%;box-sizing:border-box;border-radius:12px}

@@ -119,7 +119,7 @@ function postHtml(st,a){
 }
 function taskCard(st,t){
  const s=of("submission",t.id).find(x=>x.studentId===st.id),d=t.description||t.instructions||t.body||"",fb=of("feedback",t.id).find(x=>x.studentId===st.id);
- return '<article class="card" style="margin-bottom:14px"><span class="pill rose">واجب</span> <small class="muted">'+day(t.created)+'</small>'+(t.dueDate?' <span class="pill">آخر أجل: '+E(t.dueDate)+'</span>':"")+'<h3 style="margin:8px 0">'+E(t.title||t.category)+'</h3>'+(d?'<p style="white-space:pre-wrap;line-height:1.9">'+E(d)+'</p>':"")+(fb?'<div style="margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--line)"><b>ملاحظة الأستاذ'+(fb.data.score!=null?" · "+E(fb.data.score)+" / "+E(fb.data.max):"")+'</b>'+(fb.data.note?'<p style="margin:6px 0 0;white-space:pre-wrap;line-height:1.8">'+E(fb.data.note)+'</p>':"")+audioHtml(fb.data.audio)+'</div>':"")+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill '+(fb?"green":(s?"blue":""))+'">'+(fb?"أُرجع إليك":(s?"سُلّم":"لم يُسلَّم بعد"))+'</span><button class="btn secondary small" onclick="midadSubmitOpen(\''+t.id+'\')">'+(s?"إعادة التسليم":"تسليم")+'</button></div></article>';
+ return '<article class="card" style="margin-bottom:14px"><span class="pill rose">'+(t.category==="استجواب"?"استجواب":"واجب")+'</span> <small class="muted">'+day(t.created)+'</small>'+(t.dueDate?' <span class="pill">آخر أجل: '+E(t.dueDate)+'</span>':"")+'<h3 style="margin:8px 0">'+E(t.title||t.category)+'</h3>'+(d?'<p style="white-space:pre-wrap;line-height:1.9">'+E(d)+'</p>':"")+(fb?'<div style="margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--line)"><b>ملاحظة الأستاذ'+(fb.data.score!=null?" · "+E(fb.data.score)+" / "+E(fb.data.max):"")+'</b>'+(fb.data.note?'<p style="margin:6px 0 0;white-space:pre-wrap;line-height:1.8">'+E(fb.data.note)+'</p>':"")+audioHtml(fb.data.audio)+'</div>':"")+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill '+(fb?"green":(s?"blue":""))+'">'+(fb?"أُرجع إليك":(s?"سُلّم":"لم يُسلَّم بعد"))+'</span><button class="btn secondary small" onclick="midadSubmitOpen(\''+t.id+'\')">'+(t.category==="استجواب"?(s?"تعديل الإجابة":"أجب الآن"):(s?"إعادة التسليم":"تسليم"))+'</button></div></article>';
 }
 /* ساحة موحّدة: الإعلانات والمواد والأسئلة والتصويت والواجبات في خلاصة واحدة مرتبة بالزمن */
 /* ===== المطلوب مني + المستجدات ===== */
@@ -202,7 +202,7 @@ function markSubs(){
   const sub=of("submission",t.id).some(x=>x.studentId===st.id),fb=of("feedback",t.id).some(x=>x.studentId===st.id);
   let b=box.querySelector(".mdsub");
   if(!b){b=document.createElement("button");b.className="btn small mdsub";b.setAttribute("onclick","midadSubmitOpen('"+t.id+"')");box.appendChild(b)}
-  const label=fb?"✓ أُرجع إليك":sub?"✓ تم التسليم":"تسليم",cls="btn small mdsub "+(sub||fb?"light mddone":"secondary");
+  const q=t.category==="استجواب",label=fb?"✓ أُرجع إليك":sub?(q?"✓ تمت الإجابة":"✓ تم التسليم"):(q?"أجب الآن":"تسليم"),cls="btn small mdsub "+(sub||fb?"light mddone":"secondary");
   if(b.textContent!==label)b.textContent=label;if(b.className!==cls)b.className=cls;
  });
 }
@@ -365,6 +365,29 @@ window.midadSubmitGo=async function(tid){
  if(f){file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f)}).catch(()=>null);if(!file){toast("تعذرت قراءة الملف.");b.disabled=false;return}}
  const ok=await send({type:"submission",studentId:st.id,studentName:st.name,classId:st.classId,refId:tid,data:{text,file,audio},created:new Date().toISOString()});
  b.disabled=false;if(ok){closeModal();toast("تم تسليم النشاط.");markSubs()}
+};
+/* ===== الاستجواب: الطالب يجيب داخل المنصة ويرسل مباشرة ===== */
+const OSO=window.midadSubmitOpen;
+window.midadSubmitOpen=async function(tid){
+ const t=(db.activities||[]).find(x=>x.id===tid);
+ if(!t||t.category!=="استجواب")return OSO.apply(this,arguments);
+ const st=me();if(!st)return;await pull();
+ const old=of("submission",tid).find(s=>s.studentId===st.id),qs=(t.generatedData&&t.generatedData.questions)||[],prev=(old&&old.data&&old.data.answers)||[];
+ if(!qs.length){toast("لا توجد أسئلة في هذا الاستجواب بعد.");return}
+ openModal("استجواب: "+E(t.title||t.category),t.dueDate?"آخر أجل: "+E(t.dueDate):"أجب عن الأسئلة ثم اضغط إرسال",
+  (old?'<p class="pill green">أُرسلت إجابتك في '+day(old.created)+' — يمكنك تعديلها وإعادة الإرسال.</p>':"")+
+  qs.map((q,i)=>'<div class="form-field full"><label><b>'+(i+1)+'.</b> '+E(q.question)+' <small class="muted">('+E(q.points)+' ن)</small></label><textarea id="intA'+i+'" rows="4" maxlength="3000" placeholder="اكتب إجابتك هنا">'+E(prev[i]||"")+'</textarea></div>').join("")+
+  '<div class="modal-actions"><button class="btn primary" id="intGo" onclick="midadInterSend(\''+tid+'\')">إرسال الإجابات</button><button class="btn light" onclick="closeModal()">إلغاء</button></div>',true);
+};
+window.midadInterSend=async function(tid){
+ const st=me(),t=(db.activities||[]).find(x=>x.id===tid);if(!st||!t)return;
+ const qs=(t.generatedData&&t.generatedData.questions)||[],answers=qs.map((q,i)=>($("#intA"+i)?.value||"").trim());
+ if(!answers.some(Boolean)){toast("اكتب إجابتك عن سؤال واحد على الأقل.");return}
+ const empty=answers.filter(a=>!a).length;
+ if(empty&&window.ui&&ui.confirm&&!await ui.confirm("لم تجب عن "+empty+(empty===1?" سؤال":" أسئلة")+". هل تريد الإرسال هكذا؟",{title:"إرسال الإجابات",okText:"أرسل"}))return;
+ const text=qs.map((q,i)=>"س"+(i+1)+": "+q.question+"\nالإجابة: "+(answers[i]||"— لم يُجب —")).join("\n\n"),b=$("#intGo");if(b)b.disabled=true;
+ const ok=await send({type:"submission",studentId:st.id,studentName:st.name,classId:st.classId,refId:tid,data:{text,answers,file:null,interrogation:true},created:new Date().toISOString()});
+ if(b)b.disabled=false;if(ok){closeModal();toast("تم إرسال إجاباتك إلى الأستاذ.");markSubs()}
 };
 const SW=window.midadStudentTab;
 window.midadStudentTab=function(v){SW.apply(this,arguments);if(v==="announcements")annView()};
