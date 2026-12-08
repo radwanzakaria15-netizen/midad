@@ -81,6 +81,17 @@
       if (saved && saved.studentCode) { showDone(saved, cls.className); return; }
       body().innerHTML = '<span class="mj-chip">' + esc(cls.level || 'قسم دراسي') + '</span><h1>' + esc(cls.className) + '</h1><p>الأستاذ: ' + esc(cls.teacher) + (cls.school ? ' · ' + esc(cls.school) : '') + '<br>اكتب اسمك الكامل لتنضم إلى هذا القسم مباشرة.</p>' +
         '<form id="mj-form" novalidate><label for="mj-name">الاسم واللقب</label><input id="mj-name" autocomplete="name" maxlength="70" placeholder="مثال: أمين بن علي"><div class="mj-err" id="mj-err" role="alert"></div><button class="mj-btn" id="mj-go" type="submit">انضمام إلى القسم</button></form>';
+      body().insertAdjacentHTML('beforeend', '<form id="mj-have" novalidate style="margin-top:18px"><label for="mj-mine">لديك معرّف في مِداد؟ أضف القسم إليه</label><input id="mj-mine" inputmode="numeric" maxlength="6" placeholder="معرّفك (6 أرقام)"><div class="mj-err" id="mj-have-err" role="alert"></div><button class="mj-btn ghost" type="submit">انضمام بمعرّفي</button></form>');
+      $('mj-have').onsubmit = async ev => {
+        ev.preventDefault();
+        const code = $('mj-mine').value.replace(/\D/g, ''), err = $('mj-have-err');
+        err.classList.remove('show');
+        try {
+          await api('/api/student-classes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', code, token: JOIN_TOKEN }) });
+          sessionStorage.setItem('midad_account', code);
+          location.replace(location.pathname);
+        } catch (e) { err.textContent = e.message; err.classList.add('show'); }
+      };
       $('mj-form').onsubmit = async ev => {
         ev.preventDefault();
         const name = $('mj-name').value.replace(/\s+/g, ' ').trim(), err = $('mj-err'), go = $('mj-go');
@@ -109,7 +120,7 @@
     const url = joinUrl(c.joinToken);
     return { url, svg: window.midadQRSvg(url, { fg: '#1f3a2c', bg: '#ffffff' }) };
   }
-  function joinedCount(cid) { return (db.students || []).filter(s => s.classId === cid && s.joinedVia === 'qr').length; }
+  function joinedCount(cid) { return (db.students || []).filter(s => s.classId === cid && (s.joinedVia === 'qr' || s.joinedVia === 'code')).length; }
 
   window.midadClassQR = function (cid, fresh) {
     const c = getClass(cid); if (!c) return;
@@ -122,12 +133,17 @@
       fresh ? 'اعرض هذا الرمز على طلابك: عند مسحه ينضمون إلى «' + esc(c.name) + '» مباشرة بمعرّفاتهم.' : 'قسم «' + esc(c.name) + '» — يمسحه الطالب بكاميرا هاتفه فيُسجَّل ضمن القسم.',
       '<style>.midad-qr-box{display:grid;justify-items:center;gap:12px;margin:6px 0 12px}.midad-qr-frame{background:#fff;border:1px solid #dde5de;border-radius:18px;padding:12px;width:min(270px,72vw)}.midad-qr-frame svg{display:block;width:100%;height:auto}.midad-qr-frame.off{opacity:.25;filter:grayscale(1)}.midad-qr-link{direction:ltr;font-size:11px;color:#6f7d74;word-break:break-all;text-align:center;user-select:all;max-width:100%}.midad-qr-stat{font-weight:800;font-size:13px;color:#2f6f52}.midad-qr-warn{background:#f9f3e7;color:#8a6420;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8;margin-bottom:8px}.midad-qr-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}</style>' +
       guestNote + '<div class="midad-qr-box"><div class="midad-qr-frame' + (on ? '' : ' off') + '" id="midadQrFrame">' + q.svg + '</div>' +
-      '<div class="midad-qr-stat" id="midadQrStat">' + (on ? 'انضمّ عبر QR: ' + joinedCount(cid) + ' طالب' : 'الانضمام موقوف') + '</div><div class="midad-qr-link">' + esc(q.url) + '</div></div>' +
+      '<div style="text-align:center">رمز القسم<br><b id="midadClassCode" dir="ltr" style="font-size:28px;letter-spacing:4px;user-select:all">…</b></div><div class="midad-qr-stat" id="midadQrStat">' + (on ? 'انضمّ عبر QR: ' + joinedCount(cid) + ' طالب' : 'الانضمام موقوف') + '</div><div class="midad-qr-link">' + esc(q.url) + '</div></div>' +
       '<div class="midad-qr-row"><button class="btn primary small" onclick="midadQrCopy(\'' + cid + '\')">نسخ الرابط</button><button class="btn light small" onclick="midadQrPrint(\'' + cid + '\')">طباعة</button>' +
       (navigator.share ? '<button class="btn light small" onclick="midadQrShare(\'' + cid + '\')">مشاركة</button>' : '') +
       '<button class="btn light small" onclick="midadQrToggle(\'' + cid + '\')">' + (on ? 'إيقاف الانضمام' : 'تفعيل الانضمام') + '</button><button class="btn light small" onclick="midadQrRenew(\'' + cid + '\')">رمز جديد</button></div>' +
       '<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>');
     pull(); window.__midadQrCid = cid;
+    /* الرمز القصير مشتق من رمز QR، بالطريقة نفسها في الخادم. */
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode('class:' + c.joinToken)).then(hash => {
+      const el = $('midadClassCode');
+      if (el) el.textContent = Array.from(new Uint8Array(hash).slice(0, 7), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+    });
   };
   window.midadQrCopy = async cid => { const c = getClass(cid); try { await navigator.clipboard.writeText(joinUrl(c.joinToken)); say('تم نسخ رابط الانضمام'); } catch { say('انسخ الرابط يدويًا'); } };
   window.midadQrShare = cid => { const c = getClass(cid); navigator.share({ title: 'الانضمام إلى ' + c.name, text: 'انضم إلى قسم ' + c.name + ' على مِداد', url: joinUrl(c.joinToken) }).catch(() => {}); };

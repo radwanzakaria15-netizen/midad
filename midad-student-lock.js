@@ -42,7 +42,7 @@
     try{const b=JSON.parse(options?.body||'{}');return digits(b.code||b.passkey?.code||b.google?.code)}catch{return''}
   }
   window.fetch=async function(url,options){
-    if(typeof url!=='string'||!/^\/api\/student(-action|-auth)?([?]|$)/.test(url))return orig(url,options);
+    if(typeof url!=='string'||!/^\/api\/student(-action|-auth|-classes)?([?]|$)/.test(url))return orig(url,options);
     const code=codeOf(url,options);
     const send=()=>{
       const key=code&&sessionStorage.getItem(keyName(code));
@@ -50,9 +50,11 @@
     };
     let response=await send();
     if(code&&response.status===401&&(await response.clone().json().catch(()=>({}))).locked&&await unlock(code))response=await send();
-    if(response.ok&&/^\/api\/student([?]|$)/.test(url)){current=code;showButton()}
+    if(response.ok&&/^\/api\/student-classes/.test(url)){current=code;showButton()}
+    else if(response.ok&&/^\/api\/student([?]|$)/.test(url)){current=sessionStorage.getItem('midad_account')||code;showButton()}
     return response;
   };
+  window.midadRefreshLock=code=>{current=code;showButton()};
   function showButton(){
     let button=document.getElementById('midadLockBtn');
     if(!button){

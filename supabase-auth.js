@@ -31,6 +31,7 @@
       background:var(--a-bg);color:var(--a-text);font-family:Cairo,Tajawal,sans-serif;
       position:fixed;inset:0;z-index:9999;overflow:auto;direction:rtl;
     }
+    body.midad-at-welcome #midad-auth-gate{display:none!important}
     #midad-auth-gate *{box-sizing:border-box}
     .ma-wrap{width:min(400px,100%);display:grid;gap:18px}
     .ma-brand{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -212,6 +213,11 @@
     document.body.classList.remove('midad-guest');currentUser=null;document.body.classList.remove('midad-authenticated');
     gate.style.display='grid';window.midadAuthMode('login');
   }
+  /* عند اختيار «أستاذ»: يدخل صاحب الجلسة مباشرة، وغيره يرى تسجيل الدخول. */
+  window.midadRequireTeacher=async()=>{
+    const {data}=await client.auth.getSession();
+    if(data.session?.user)showWorkspace(data.session.user);else showGate();
+  };
   async function showSuccessThenWorkspace(user){
     const button=document.getElementById('midad-auth-submit');
     button.disabled=true;button.innerHTML='<span class="midad-auth-success"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></span> تم بنجاح';
