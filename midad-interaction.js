@@ -801,16 +801,61 @@ window.midadAnnDel=async function(aid){
  if(a.published!==false&&!await publish("delete",a)){return}
  db.announcements=db.announcements.filter(x=>x.id!==aid);save();render();
 };
+/* ===== تصحيح التسليمات بالذكاء الاصطناعي (مقترح يراجعه الأستاذ قبل الإرجاع) ===== */
+const aiDrafts={};
+const aiTaskQs=t=>((t.generatedData&&t.generatedData.questions)||[]).map(q=>({question:q.question||q.q||"",answer:q.answer||q.a||"",points:q.points}));
+const aiSubImg=x=>{const f=x&&x.data&&x.data.file;return f&&isImg(f)&&/^data:image\//.test(f.data||"")?f.data:""};
+async function aiGradeOne(t,sub){
+ const ep=String(db.aiEndpoint||"").trim();
+ if(!ep)throw Error("اربط خدمة الذكاء الاصطناعي من الإعدادات أولاً.");
+ const text=String((sub.data&&sub.data.text)||"").trim(),img=aiSubImg(sub);
+ if(!text&&!img)throw Error("لا يوجد في التسليم نص ولا صورة يمكن تصحيحها (الملفات غير الصور لا تُقرأ).");
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+ try{
+  const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({kind:"grade",taskTitle:t.title||t.category||"",subject:t.subject||"",level:t.level||"",maxScore:t.maxScore||20,instructions:t.description||t.instructions||t.body||(t.generatedData&&t.generatedData.instructions)||"",questions:aiTaskQs(t),studentText:text,studentImage:img})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.result)throw Error(j.error||"تعذر التصحيح بالذكاء الاصطناعي.");
+  return j.result;
+ }catch(e){throw e.name==="AbortError"?Error("انتهت مهلة التصحيح. أعد المحاولة."):e}
+ finally{clearTimeout(timer)}
+}
+window.midadAiOne=async function(tid,sid,force){
+ const t=(db.activities||[]).find(x=>x.id===tid),sub=of("submission",tid).find(x=>x.studentId===sid);
+ if(!t||!sub){toast("لا يوجد تسليم لهذا الطالب.");return}
+ const key=tid+":"+sid;if(force)delete aiDrafts[key];
+ if(!aiDrafts[key]){
+  const ev=window.event,b=ev&&ev.target&&ev.target.closest?ev.target.closest("button"):null,old=b?b.textContent:"";
+  if(b){b.disabled=true;b.textContent="جارٍ التصحيح…"}
+  try{aiDrafts[key]=await aiGradeOne(t,sub)}
+  catch(e){toast(e.message||"تعذر التصحيح.");if(b&&b.isConnected){b.disabled=false;b.textContent=old}return}
+ }
+ midadFb(tid,sid);
+};
+window.midadAiAll=async function(tid){
+ const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;
+ const a=t.assignment||{},sts=db.students.filter(s=>a.scope==="student"?s.id===a.studentId:s.classId===a.classId),subs=of("submission",tid),fbs=of("feedback",tid);
+ const todo=sts.filter(s=>subs.some(y=>y.studentId===s.id)&&!fbs.some(y=>y.studentId===s.id)&&!aiDrafts[tid+":"+s.id]);
+ if(!todo.length){toast("لا توجد تسليمات جديدة لم تُصحَّح بعد.");return}
+ if(!await ui.confirm("سيُصحَّح "+todo.length+" تسليماً بالذكاء الاصطناعي. تظهر النتائج مقترحات تراجعها بنفسك، ولا يصل شيء إلى الطلبة قبل أن تُرجعه.",{title:"تصحيح بالذكاء الاصطناعي",okText:"ابدأ التصحيح"}))return;
+ let ok=0,fail=0,last="";
+ for(let i=0;i<todo.length;i++){
+  toast("جارٍ تصحيح "+(i+1)+" من "+todo.length+"…");
+  try{aiDrafts[tid+":"+todo[i].id]=await aiGradeOne(t,subs.find(y=>y.studentId===todo[i].id));ok++}catch(e){fail++;last=e.message||""}
+ }
+ toast("اكتمل التصحيح: "+ok+" مقترح"+(fail?" · تعذّر "+fail+(last?" ("+last+")":""):"")+".");
+ midadSubs(tid);
+};
 window.midadSubs=async function(tid){
  const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;await pull();
  const a=t.assignment||{},sts=db.students.filter(s=>a.scope==="student"?s.id===a.studentId:s.classId===a.classId),subs=of("submission",tid),fbs=of("feedback",tid);
- const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id);return '<div class="list-row" style="align-items:flex-start"><div><b>'+E(s.name)+'</b><small class="muted" style="display:block">'+(x?"سُلّم "+day(x.created)+(x.data.late?" · متأخر":""):"لم يسلّم بعد")+'</small>'+(x&&x.data.text?'<p style="white-space:pre-wrap;margin:6px 0;font-size:12px;line-height:1.8">'+E(x.data.text)+'</p>':"")+(x&&x.data.audio?audioHtml(x.data.audio):"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+(x&&x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+(x?'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button>':"")+'</div></div>'}).join("");
- openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+ const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id);return '<div class="list-row" style="align-items:flex-start"><div><b>'+E(s.name)+'</b><small class="muted" style="display:block">'+(x?"سُلّم "+day(x.created)+(x.data.late?" · متأخر":""):"لم يسلّم بعد")+'</small>'+(x&&x.data.text?'<p style="white-space:pre-wrap;margin:6px 0;font-size:12px;line-height:1.8">'+E(x.data.text)+'</p>':"")+(x&&x.data.audio?audioHtml(x.data.audio):"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+(!f&&aiDrafts[tid+":"+s.id]?'<span class="pill blue">مقترح الذكاء · '+E(aiDrafts[tid+":"+s.id].score)+" / "+E(aiDrafts[tid+":"+s.id].max)+'</span>':"")+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+(x&&x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+(x?'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(aiDrafts[tid+":"+s.id]?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>':"")+(x?'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button>':"")+'</div></div>'}).join("");
+ openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
 window.midadFb=function(tid,sid){
- const s=(db.students||[]).find(x=>x.id===sid),f=of("feedback",tid).find(x=>x.studentId===sid),d=f?f.data:{};
- initRec("fb",d.audio);setTimeout(()=>renderRec("fb"),0);
- openModal("إرجاع التسليم: "+E(s?s.name:""),"تظهر النقطة والملاحظة للطالب في ساحة القسم.",'<div class="form-grid"><div class="form-field"><label>النقطة (اختيارية)</label><input id="fbScore" type="number" min="0" step="0.25" value="'+E(d.score==null?"":d.score)+'"></div><div class="form-field"><label>من</label><input id="fbMax" type="number" min="1" value="'+E(d.max||20)+'"></div><div class="form-field full"><label>ملاحظة للطالب</label><textarea id="fbNote" rows="4" maxlength="1000">'+E(d.note||"")+'</textarea></div><div class="form-field full"><label>أو ملاحظة صوتية</label><div id="rec_fb"></div></div></div><div class="modal-actions"><button class="btn primary" id="fbGo" onclick="midadFbSave(\''+tid+'\',\''+E(sid)+'\')">إرجاع</button><button class="btn light" onclick="midadSubs(\''+tid+'\')">رجوع</button></div>');
+ const s=(db.students||[]).find(x=>x.id===sid),f=of("feedback",tid).find(x=>x.studentId===sid),dr=aiDrafts[tid+":"+sid],d=dr?{score:dr.score,max:dr.max,note:dr.note}:(f?f.data:{});
+ const aiBox=dr?'<div style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--line)"><b>✦ مقترح الذكاء الاصطناعي — راجعه وعدّله قبل الإرجاع</b>'+(dr.confidence==="low"?' <span class="pill rose">ثقة منخفضة</span>':"")+(dr.review?'<p style="margin:6px 0 0;font-size:12px;line-height:1.8">'+E(dr.review)+'</p>':"")+((dr.breakdown||[]).length?'<div style="margin-top:6px;font-size:12px;line-height:1.9">'+dr.breakdown.map(b=>'<div>س'+E(b.n)+': <b>'+E(b.awarded)+' / '+E(b.max)+'</b>'+(b.comment?' — '+E(b.comment):"")+'</div>').join("")+'</div>':"")+'<button class="btn light small" style="margin-top:8px" onclick="midadAiOne(\''+tid+'\',\''+E(sid)+'\',true)">إعادة التصحيح</button></div>':"";
+ initRec("fb",(f?f.data:{}).audio);setTimeout(()=>renderRec("fb"),0);
+ openModal("إرجاع التسليم: "+E(s?s.name:""),"تظهر النقطة والملاحظة للطالب في ساحة القسم.",aiBox+'<div class="form-grid"><div class="form-field"><label>النقطة (اختيارية)</label><input id="fbScore" type="number" min="0" step="0.25" value="'+E(d.score==null?"":d.score)+'"></div><div class="form-field"><label>من</label><input id="fbMax" type="number" min="1" value="'+E(d.max||20)+'"></div><div class="form-field full"><label>ملاحظة للطالب</label><textarea id="fbNote" rows="4" maxlength="1000">'+E(d.note||"")+'</textarea></div><div class="form-field full"><label>أو ملاحظة صوتية</label><div id="rec_fb"></div></div></div><div class="modal-actions"><button class="btn primary" id="fbGo" onclick="midadFbSave(\''+tid+'\',\''+E(sid)+'\')">إرجاع</button><button class="btn light" onclick="midadSubs(\''+tid+'\')">رجوع</button></div>');
 };
 window.midadFbSave=async function(tid,sid){
  const score=$("#fbScore").value,max=$("#fbMax").value,note=$("#fbNote").value;
@@ -820,7 +865,7 @@ window.midadFbSave=async function(tid,sid){
  try{
   const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({feedback:{studentId:sid,refId:tid,score,max,note,audio}})});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.action){remote=remote.filter(y=>y.k!==j.action.k);remote.push(j.action);toast("أُرجع التسليم إلى الطالب.");midadSubs(tid);return}
+  if(r.ok&&j.action){remote=remote.filter(y=>y.k!==j.action.k);remote.push(j.action);delete aiDrafts[tid+":"+sid];toast("أُرجع التسليم إلى الطالب.");midadSubs(tid);return}
   toast(j.error||"تعذر الإرجاع.");
  }catch(e){toast("تعذر الاتصال بالخادم.")}
  b.disabled=false;
