@@ -113,9 +113,9 @@
   const setHidden=l=>{try{localStorage.setItem(hidKey(),JSON.stringify(l))}catch{}};
   const DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
   function classCard(c,i,hid){
-    const h=hash(c.className+c.teacher),t=L.themeOf(c.look,i);
+    const h=hash(c.className+c.teacher),t=L.themeOf(c.look,h);
     return '<div class="mc-class'+(hid?' is-hidden':'')+'" role="button" tabindex="0" data-code="'+E(c.code)+'" style="--a:'+t[0]+';--b:'+t[1]+'">'+
-      L.artHtml(c.look,h+i,'mc-art')+
+      L.artHtml(c.look,h,'mc-art')+
       '<button type="button" class="mc-dots" data-menu="'+E(c.code)+'" aria-label="خيارات القسم">'+DOTS+'</button>'+
       '<span class="mc-title" dir="auto">'+E(c.className)+'</span><span class="mc-level" dir="auto">'+E(c.level)+'</span>'+
       '<span class="mc-teacher"><i>'+initial(c.teacher)+'</i><bdi>'+E(c.teacher)+'</bdi></span></div>';

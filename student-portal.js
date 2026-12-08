@@ -42,8 +42,13 @@ function studentPortal(){
  };
  const names={lessons:"الدروس",revision:"المراجعة",activities:"الأنشطة",notifications:"الإشعارات",schedule:"البرنامج",grades:"النقاط"};
  const descriptions={lessons:"تصفّح دروس القسم",revision:"اختبر فهمك وتدرّب",activities:"واجباتك والبحوث",notifications:unread?unread+" إشعار جديد":"تنبيهات الأستاذ",schedule:"حصصك الدراسية والبرنامج الأسبوعي",grades:(db.grades||[]).filter(g=>g.studentId===st.id&&g.published).length+" نقطة مصححة"};
- const bell='<div class="student-home-bar"><button type="button" class="student-bell" aria-label="الإشعارات" onclick="window.midadStudentTab(\'notifications\')">'+icons.notifications+(unread?'<b class="student-tile-count">'+unread+'</b>':'')+'</button></div>';
- let out=pageHead("فضاء المتعلم","مرحباً، "+escP(st.name),"")+bell+
+ const cl=(db.classes||[]).find(x=>x.id===st.classId)||{},L=window.MIDAD_LOOK,cname=cl.name||"القسم",tname=db.teacher||"الأستاذ";
+ const seed=[...String(cname+tname)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7),th=L?L.themeOf({theme:cl.cardTheme},seed):["#0f766e","#2dd4bf"];
+ const banner='<section class="student-banner" style="--a:'+th[0]+';--b:'+th[1]+'">'+(L?L.artHtml({art:cl.cardArt},seed,"mc-art"):"")+
+  '<button type="button" class="student-bell" aria-label="الإشعارات" onclick="window.midadStudentTab(\'notifications\')">'+icons.notifications+(unread?'<b class="student-tile-count">'+unread+'</b>':'')+'</button>'+
+  '<small class="sb-hello">مرحباً، <bdi>'+escP(st.name)+'</bdi></small><h2 dir="auto">'+escP(cname)+'</h2>'+(cl.level?'<span class="sb-level" dir="auto">'+escP(cl.level)+'</span>':'')+
+  '<span class="sb-teacher"><i>'+escP([...String(tname).trim()][0]||"؟")+'</i><bdi>'+escP(tname)+'</bdi></span></section>';
+ let out=banner+
  /* الأعلى: الدروس والمراجعة والنقاط مصغّرة بنفس تصميم البطاقات */
  '<section class="student-home-grid mini">'+["lessons","revision","grades"].map(k=>'<button class="student-home-tile tile-'+k+'" onclick="window.midadStudentTab(\''+k+'\')"><span class="student-tile-icon">'+icons[k]+'</span><strong>'+names[k]+'</strong></button>').join("")+'</section>'+
  /* الوسط: مساحة إعلانات الأستاذ (الأحدث مميز) — تملؤها midad-interaction.js */
@@ -117,8 +122,16 @@ body.student-mode #personalSpaceButton{display:none!important}body.student-mode{
 .student-login-card{max-width:470px;margin:35px auto;text-align:center;padding:30px}.student-login-mark{font-size:34px;font-weight:900;color:var(--deep);margin-bottom:22px}.student-identity{display:flex;align-items:center;justify-content:space-between;gap:10px}.student-portal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.student-portal-nav button{border:1px solid var(--line);background:var(--white);border-radius:13px;padding:10px 14px;color:var(--deep);font-weight:800}.student-portal-nav button.active{background:var(--deep);color:white}.student-portal-nav button svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:4px}.notification-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b97870;color:#fff;font-size:10px}.student-task-card,.student-notice{display:flex;align-items:flex-start;gap:13px;padding:15px 4px;border-bottom:1px solid var(--line)}.student-task-icon,.student-notice-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#edf3ec;color:#54765b;font-size:20px}.student-task-main{flex:1;min-width:0}.student-task-main p,.student-notice p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.7}.student-notice small{font-size:10px;color:var(--muted)}
 `;document.head.appendChild(portalStyle);
 const homeStyle=document.createElement("style");homeStyle.textContent=`
-html body.student-mode .student-home-bar{max-width:850px;margin:-4px auto 6px;display:flex}
-html body.student-mode .student-bell{position:relative;margin-inline-start:auto;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;border:1px solid var(--line);background:var(--white);color:var(--deep)}
+html body.student-mode .student-banner{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;max-width:850px;min-height:196px;box-sizing:border-box;margin:4px auto 14px;padding:20px 22px;border-radius:28px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#ffffff2e,transparent 55%),linear-gradient(125deg,var(--a),var(--b));box-shadow:0 14px 28px -14px var(--a)}
+.student-banner>*{position:relative}
+.student-banner .mc-art{position:absolute;inset-inline-end:10px;bottom:8px;width:170px;opacity:.26;pointer-events:none}
+.student-banner .mc-art.full{inset:0;width:100%;height:100%;opacity:1}
+.student-banner .sb-hello{font-size:13px;font-weight:700;opacity:.92;max-width:calc(100% - 60px)}
+.student-banner h2{margin:4px 0 0;max-width:calc(100% - 60px);font-size:28px;line-height:1.4;font-weight:900;color:#fff;text-shadow:0 1px 8px #0002;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-banner .sb-level{font-size:14px;font-weight:700;opacity:.92}
+.student-banner .sb-teacher{margin-top:auto;padding-top:22px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+.student-banner .sb-teacher i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff38;font-style:normal;font-weight:900}
+html body.student-mode .student-banner .student-bell{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;border:0;background:#ffffff30;color:#fff;margin:0;padding:0}
 html body.student-mode .student-bell svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html body.student-mode .student-bell .student-tile-count{top:-6px;left:-6px}
 html body.student-mode .student-home-grid.mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px auto 14px}
