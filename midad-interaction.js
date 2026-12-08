@@ -648,7 +648,7 @@ function tNews(){
  return all().filter(a=>TL[a.type]&&(a.created||"")>s).map(a=>({id:a.k,type:a.type,who:a.studentName||"طالب"}));
 }
 function tBadge(n){
- document.querySelectorAll('.sidebar .nav button[data-page="announce"],.mobile-nav button[data-page="announce"]').forEach(b=>{let x=b.querySelector(".mdbadge2");if(!n){if(x)x.remove();return}if(!x){x=document.createElement("span");x.className="mdbadge2";x.style.cssText="margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d94a4a;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center";b.appendChild(x)}x.textContent=n>99?"99+":n});
+ document.querySelectorAll('.sidebar .nav button[data-page="announce"],.mobile-nav button[data-page="announce"]').forEach(b=>{let x=b.querySelector(".mdbadge2");if(!n){if(x)x.remove();return}if(!x){x=document.createElement("span");x.className="mdbadge2";const mob=!!b.closest(".mobile-nav");x.style.cssText=mob?"position:absolute;top:1px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d94a4a;color:#fff;font-size:10px;line-height:1;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2":"margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d94a4a;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center";b.appendChild(x)}x.textContent=n>99?"99+":n});
  document.title=(n?"("+n+") ":"")+document.title.replace(/^\(\d+\)\s*/,"");
 }
 function tText(list){
@@ -814,7 +814,7 @@ async function aiGradeOne(t,sub){
  try{
   const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({kind:"grade",taskTitle:t.title||t.category||"",subject:t.subject||"",level:t.level||"",maxScore:t.maxScore||20,instructions:t.description||t.instructions||t.body||(t.generatedData&&t.generatedData.instructions)||"",questions:aiTaskQs(t),studentText:text,studentImage:img})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.result)throw Error(j.error||"تعذر التصحيح بالذكاء الاصطناعي.");
+  if(!r.ok||!j.result){if(/تعذر تحديد نوع المخرج/.test(j.error||""))throw Error("خدمة الذكاء المرتبطة نسخة قديمة لا تدعم التصحيح. انسخ gemini-worker.js المحدّث إلى Cloudflare Worker واضغط Deploy.");throw Error(j.error||"تعذر التصحيح بالذكاء الاصطناعي.")}
   return j.result;
  }catch(e){throw e.name==="AbortError"?Error("انتهت مهلة التصحيح. أعد المحاولة."):e}
  finally{clearTimeout(timer)}

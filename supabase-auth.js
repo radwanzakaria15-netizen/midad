@@ -117,6 +117,11 @@
       </div>
     </div>`;
   document.body.insertBefore(gate, document.body.firstChild);
+  /* عند التحديث: إن كانت هناك جلسة محفوظة لأستاذ فلا تُظهر شاشة الدخول لحظةً قبل استعادة الجلسة. */
+  try{
+    const hasSaved=[localStorage,sessionStorage].some(s=>s.getItem('sb-titltzjtsxmlqadpmezr-auth-token'));
+    if(hasSaved&&localStorage.getItem('midad_role')==='teacher')gate.style.display='none';
+  }catch(e){}
 
   const byId=id=>document.getElementById(id);
   const INTRO='سجّل الدخول بحساب Google لمتابعة عملك.';

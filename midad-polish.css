@@ -362,3 +362,10 @@ html:root body .task-saved-body .item-actions .btn.light{
   color:#b4413f!important;box-shadow:none!important;
 }
 html:root body .task-saved-body .item-actions .btn.light:hover{background:#fdeeed!important}
+
+/* أزرار نوافذ الإجراءات: لا تنضغط ولا يلتف نصها عمودياً */
+html:root body .modal-actions{flex-wrap:wrap!important;align-items:stretch}
+html:root body .modal-actions>.btn,html:root body .modal-actions>button{flex:1 1 auto;white-space:nowrap;min-width:max-content;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:560px){
+  html:root body .modal-actions:has(>:nth-child(3))>.btn,html:root body .modal-actions:has(>:nth-child(3))>button{flex:1 1 100%;width:100%}
+}
