@@ -153,7 +153,9 @@ export async function onRequestPost({request,env}){
     if(type==="submission"){
       const t=(ws.activities||[]).find(x=>x.id===ref&&x.kind==="task"&&x.assignment&&(x.assignment.scope==="student"?x.assignment.studentId===s.id:x.assignment.classId===s.classId));
       if(!t)return J({error:"هذا النشاط غير موجّه إليك"},403);
-      data={text:String(data.text||"").slice(0,5000),file:data.file||null,audio:cleanAudio(data.audio),late:!!(t.dueDate&&new Date().toISOString().slice(0,10)>t.dueDate)};
+      const inter=t.category==="استجواب",rawAns=data.answers;
+      data={text:String(data.text||"").slice(0,inter?30000:5000),file:inter?null:(data.file||null),audio:inter?null:cleanAudio(data.audio),late:!!(t.dueDate&&new Date().toISOString().slice(0,10)>t.dueDate)};
+      if(inter&&Array.isArray(rawAns))data.answers=rawAns.slice(0,40).map(x=>String(x||"").slice(0,3000));
     }else if(type==="vote"||type==="comment"){
       const row=await Q(env,"SELECT * FROM midad_student_actions WHERE k=? AND type='announcement' AND class_id=?",ref,s.classId).first();
       if(!row)return J({error:"الإعلان غير موجود"},403);

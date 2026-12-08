@@ -15,6 +15,8 @@ function publicStudentWorkspace(w,student){
   const classId=safeStudent.classId||'';
   const klass=(w.classes||[]).find(x=>x.id===classId)||null;
   const tasks=(w.activities||[]).filter(x=>x.kind==='task'&&x.assignment&&((x.assignment.scope==='student'&&x.assignment.studentId===student.id)||(x.assignment.scope!=='student'&&x.assignment.classId===classId)));
+  /* الاستجواب: لا تصل الإجابات النموذجية إلى الطالب */
+  const hide=x=>x&&x.category==='استجواب'&&x.generatedData&&Array.isArray(x.generatedData.questions)?{...x,generatedData:{...x.generatedData,questions:x.generatedData.questions.map(q=>({question:q.question,points:q.points}))}}:x;
   const grades=(w.grades||[]).filter(x=>x.studentId===student.id&&x.published);
   const lessons=(w.lessons||[]).filter(x=>!x.classId||x.classId===classId);
   const classNotes=(w.classNotes||[]).filter(x=>x.classId===classId);
@@ -25,7 +27,7 @@ function publicStudentWorkspace(w,student){
     year:w.year||'',
     students:[safeStudent],
     classes:klass?[klass]:[],
-    lessons,activities:tasks,grades,classNotes,schedule,
+    lessons,activities:tasks.map(hide),grades,classNotes,schedule,
     attendance:(w.attendance||[]).filter(x=>x.studentId===student.id),
     notificationReads:[]
   };
