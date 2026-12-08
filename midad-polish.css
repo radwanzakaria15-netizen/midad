@@ -272,3 +272,93 @@ html:root body.midad-night .cc-actions .cc-qr{background:color-mix(in srgb,var(-
     transition-duration:.01ms!important;
   }
 }
+
+/* ---------- 5) بطاقات المنشورات / الإعلانات ---------------------------------- */
+
+html:root body .anc-card{
+  --anc-c:#0f766e;
+  position:relative;display:grid;gap:8px;align-content:start;
+  padding:12px 13px 11px!important;
+  overflow:hidden;
+}
+html:root body .anc-notice{--anc-c:#0f766e}
+html:root body .anc-poll{--anc-c:#2c6b8f}
+html:root body .anc-question{--anc-c:#b3414d}
+html:root body .anc-material{--anc-c:#1f7a5a}
+html:root body .anc-quiz{--anc-c:#4f46e5}
+
+/* شريط لون النوع على الحافة */
+html:root body .anc-card::before{
+  content:"";position:absolute;inset-block:12px;inset-inline-start:0;
+  width:3px;border-radius:0 3px 3px 0;background:var(--anc-c);opacity:.85;
+}
+html:root body .anc-card.is-pending::before{background:repeating-linear-gradient(180deg,var(--anc-c) 0 6px,transparent 6px 9px)}
+
+html:root body .anc-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+html:root body .anc-tags .pill{margin:0;font-size:10.5px;padding:2px 8px}
+html:root body .anc-tags .anc-kind{
+  background:color-mix(in srgb,var(--anc-c) 12%,white)!important;
+  color:var(--anc-c)!important;font-weight:800;
+}
+html:root body .anc-card h3{font-size:15.5px!important;margin:0!important;line-height:1.4}
+html:root body .anc-card .anc-text{
+  margin:0!important;color:var(--muted,#6f827c);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+html:root body .anc-card .item-meta{margin:0!important;gap:5px!important}
+html:root body .anc-card .item-meta .pill{font-size:10.5px;padding:2px 8px}
+html:root body .anc-card img{max-height:120px!important;border-radius:11px!important}
+
+/* الأزرار: رئيسي واضح + أزرار شبحية هادئة، والحذف في آخر السطر */
+html:root body .anc-actions{
+  display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;
+  padding-top:8px;border-top:1px solid var(--pl-line);
+}
+html:root body .anc-actions .anc-main{flex:1 1 100%!important;width:100%!important;min-height:36px!important;margin-bottom:2px}
+html:root body .anc-actions .anc-ghost{
+  flex:none!important;width:auto!important;
+  min-height:30px!important;padding:4px 10px!important;
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  color:#4a6a62!important;font-size:12px!important;font-weight:700!important;
+}
+html:root body .anc-actions .anc-ghost:hover{background:#eef4f2!important;transform:none!important}
+html:root body .anc-actions .anc-del{margin-inline-start:auto;color:#b4413f!important}
+html:root body .anc-actions .anc-del:hover{background:#fdeeed!important}
+
+html:root body.midad-night .anc-actions .anc-ghost{color:#b9cdc6!important}
+html:root body.midad-night .anc-actions .anc-ghost:hover{background:#31453b!important}
+html:root body.midad-night .anc-tags .anc-kind{background:color-mix(in srgb,var(--anc-c) 30%,#1f2f27)!important;color:#eafff8!important}
+
+/* ---------- 6) الأنشطة المحفوظة فقط ------------------------------------------ */
+
+html:root body .task-saved-grid{grid-template-columns:1fr!important;gap:8px!important}
+html:root body .task-saved-card{
+  border:1px solid var(--pl-line)!important;border-radius:15px!important;overflow:hidden;
+  box-shadow:var(--pl-sh-1)!important;background:var(--white,#fff)!important;
+  transition:transform .25s var(--pl-ease),box-shadow .25s ease;
+}
+html:root body .task-saved-card:hover{transform:translateY(-2px);box-shadow:var(--pl-sh-2)!important}
+html:root body .task-saved-head{
+  background:transparent!important;padding:10px 12px 0!important;gap:8px!important;
+  color:var(--task-accent)!important;font-size:12px!important;font-weight:700;
+}
+html:root body .task-saved-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--task-accent)!important;color:#fff}
+html:root body .task-saved-icon svg{width:13px;height:13px;stroke:#fff}
+html:root body .task-saved-head b{margin-inline-start:auto;background:transparent!important;color:var(--muted,#7b8f89)!important;padding:0!important;font-size:10.5px!important}
+html:root body .task-saved-body{padding:5px 12px 10px!important}
+html:root body .task-saved-body h3{font-size:15px!important;margin:0 0 3px!important;line-height:1.4}
+html:root body .task-saved-body p{display:inline!important;font-size:11.5px!important;line-height:1.7!important;margin:0!important;color:var(--muted,#6f827c)}
+html:root body .task-saved-body p+p::before{content:" · ";opacity:.5}
+html:root body .task-saved-body p b{display:none}
+html:root body .task-score-chip{display:inline-block;margin:6px 0 0!important;padding:3px 9px!important;border-radius:999px!important;font-size:10.5px!important}
+html:root body .task-saved-body .item-actions{display:flex!important;gap:6px!important;margin-top:9px;padding-top:0;border-top:0}
+html:root body .task-saved-body .item-actions .btn:first-child{
+  flex:1 1 auto!important;background:var(--white,#fff)!important;color:#25514a!important;
+  border:1px solid var(--pl-line)!important;box-shadow:none!important;
+}
+html:root body .task-saved-body .item-actions .btn:first-child:hover{background:#f1f7f5!important}
+html:root body .task-saved-body .item-actions .btn.light{
+  flex:none!important;background:transparent!important;border-color:transparent!important;
+  color:#b4413f!important;box-shadow:none!important;
+}
+html:root body .task-saved-body .item-actions .btn.light:hover{background:#fdeeed!important}
