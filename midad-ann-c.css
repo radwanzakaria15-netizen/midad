@@ -1,0 +1,73 @@
+/* تصميم ثالث لبطاقات المنشورات: أسلوب «منشور» مع دائرة النوع.
+   يحلّ محل midad-ann-alt.css (احذف رابط ذاك واترك رابط هذا). */
+
+html:root body .anc-card{
+  background:var(--white,#fff)!important;
+  border:1px solid var(--pl-line)!important;
+  box-shadow:var(--pl-sh-1)!important;
+  padding:12px 12px 8px!important;gap:8px;
+}
+html:root body .anc-card:hover{box-shadow:var(--pl-sh-2)!important}
+
+/* دائرة النوع: حرف مميز لكل نوع بلون النوع */
+html:root body .anc-card::before{
+  content:"إ";
+  position:absolute;inset-block:12px auto;inset-inline:auto;inset-inline-start:12px;
+  width:34px;height:34px;border-radius:50%;opacity:1;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--anc-c),color-mix(in srgb,var(--anc-c) 55%,white));
+  color:#fff;font:800 16px Cairo,Tajawal,sans-serif;
+  box-shadow:0 5px 10px -6px var(--anc-c);
+}
+html:root body .anc-poll::before{content:"ت"}
+html:root body .anc-question::before{content:"س"}
+html:root body .anc-material::before{content:"م"}
+html:root body .anc-quiz::before{content:"خ"}
+html:root body .anc-card.is-pending::before{
+  background:linear-gradient(135deg,var(--anc-c),color-mix(in srgb,var(--anc-c) 55%,white));
+  outline:2px dashed color-mix(in srgb,var(--anc-c) 55%,transparent);outline-offset:2px;
+}
+
+/* سطر الرأس بجانب الدائرة */
+html:root body .anc-tags{padding-inline-start:44px;min-height:34px;align-content:center;gap:4px 6px}
+html:root body .anc-tags .anc-kind{
+  background:transparent!important;color:var(--anc-c)!important;
+  padding:0!important;font-size:12.5px;font-weight:800;margin-inline-end:2px;
+}
+html:root body .anc-tags .pill:not(.anc-kind){
+  background:color-mix(in srgb,var(--anc-c) 8%,white)!important;
+  color:color-mix(in srgb,var(--anc-c) 70%,#2b4a43)!important;border:0;
+}
+html:root body .anc-card h3{font-size:16px!important;margin-top:2px!important;color:#17332e!important}
+html:root body .anc-card .anc-text{-webkit-line-clamp:3;color:#5b706a}
+html:root body .anc-card .item-meta{padding-top:2px}
+html:root body .anc-card .item-meta .pill{background:transparent!important;border:0;padding:0 0 0 8px;color:var(--muted,#7b8f89)!important}
+html:root body .anc-card .item-meta .pill+.pill::before{content:"•";margin-inline-end:6px;opacity:.5}
+
+/* الأزرار: سطر خفيف أسفل البطاقة، والحذف في الطرف */
+html:root body .anc-actions{
+  display:flex!important;flex-wrap:wrap;align-items:center;gap:2px!important;
+  background:transparent;border:0;border-top:1px solid var(--pl-line);border-radius:0;
+  padding:6px 0 0;margin:0;overflow:visible;
+}
+html:root body .anc-actions .anc-ghost{
+  flex:none!important;width:auto!important;min-height:30px!important;
+  padding:3px 9px!important;border-radius:9px!important;border:0!important;
+  font-size:12px!important;color:#4a6a62!important;background:transparent!important;
+}
+html:root body .anc-actions .anc-ghost+.anc-ghost{border-inline-start:0!important}
+html:root body .anc-actions .anc-ghost:hover{background:#eef4f2!important}
+html:root body .anc-actions .anc-del{margin-inline-start:auto!important;color:#b4413f!important}
+html:root body .anc-actions .anc-del:hover{background:#fdeeed!important}
+html:root body .anc-actions .anc-main{
+  flex:1 1 100%!important;width:100%!important;min-height:34px!important;margin:0 0 4px!important;
+  border-radius:11px!important;
+  background:color-mix(in srgb,var(--anc-c) 12%,white)!important;
+  color:var(--anc-c)!important;box-shadow:none!important;
+  border:1px solid color-mix(in srgb,var(--anc-c) 24%,white)!important;
+}
+html:root body .anc-actions .anc-main:hover{background:var(--anc-c)!important;color:#fff!important}
+
+html:root body.midad-night .anc-card{background:#22332b!important}
+html:root body.midad-night .anc-card h3{color:#eaf5f0!important}
+html:root body.midad-night .anc-actions .anc-ghost{color:#b9cdc6!important}
