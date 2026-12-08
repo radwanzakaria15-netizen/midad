@@ -378,3 +378,33 @@ html:root body .task-kind-card:last-child:nth-child(odd){grid-column:1/-1}
 .int-q-tools{display:flex;align-items:center;gap:6px}
 .int-pts{width:70px;text-align:center}
 .int-q textarea{width:100%;box-sizing:border-box;border-radius:12px}
+
+/* شارة الإعلانات في الشريط السفلي: دائرة صغيرة على زاوية الأيقونة */
+html body .mobile-nav i.mdbadge2{position:absolute!important;top:2px!important;left:calc(50% + 3px)!important;width:auto!important;min-width:17px!important;height:17px!important;margin:0!important;border-radius:9px!important}
+
+/* واجهة التسليمات */
+.sub-card{border:1px solid var(--line,#e2e8e3);border-radius:18px;background:#fff;padding:14px;margin:0 0 12px;display:grid;gap:12px}
+.sub-card.sub-empty{padding:11px 14px;background:#f7f9f7;opacity:.85}
+.sub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sub-head b{display:block;font-size:16px}
+.sub-head small{display:block;color:#78857d;font-size:12px;margin-top:2px}
+.sub-pills{display:flex;gap:6px;flex-wrap:wrap}
+.sub-qa-list{display:grid;gap:12px}
+.sub-qa{border:1px solid #dfe8e2;border-radius:14px;overflow:hidden}
+.sub-q{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#f1f4f2}
+.sub-q p{margin:0;flex:1;font-weight:800;font-size:14px;line-height:1.9;color:#1c332b}
+.sub-q small{flex:none;color:#6c7a72;font-size:11px;font-weight:700;padding-top:3px}
+.sub-n{flex:none;width:26px;height:26px;border-radius:50%;background:#17806f;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:2px}
+.sub-a{padding:10px 14px;background:#fff;border-right:4px solid #17998a}
+.sub-a-label{display:block;font-size:11px;font-weight:800;color:#17806f;margin-bottom:2px}
+.sub-a p{margin:0;font-size:14px;line-height:1.9;white-space:pre-wrap;color:#27403a;font-weight:400}
+.sub-a.none{background:#fbf5f4;border-right-color:#d49a96}
+.sub-a.none .sub-a-label{color:#a2514c}
+.sub-a.none p{color:#a2514c}
+.sub-plain{white-space:pre-wrap;margin:0;font-size:14px;line-height:1.9}
+.sub-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sub-actions .btn{flex:1 1 auto;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:560px){.sub-actions .btn{flex:1 1 100%}}
+body.midad-night .sub-card{background:#26362c;border-color:#3a4d3d}
+body.midad-night .sub-q{background:#1f2c24}body.midad-night .sub-q p,body.midad-night .sub-a p{color:#e4eee5}
+body.midad-night .sub-a{background:#26362c}body.midad-night .sub-qa{border-color:#3a4d3d}

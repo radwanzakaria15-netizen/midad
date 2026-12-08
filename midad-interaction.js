@@ -671,7 +671,7 @@ function tNews(){
  return all().filter(a=>TL[a.type]&&(a.created||"")>s).map(a=>({id:a.k,type:a.type,who:a.studentName||"طالب"}));
 }
 function tBadge(n){
- document.querySelectorAll('.sidebar .nav button[data-page="announce"],.mobile-nav button[data-page="announce"]').forEach(b=>{let x=b.querySelector(".mdbadge2");if(!n){if(x)x.remove();return}if(!x){x=document.createElement("span");x.className="mdbadge2";const mob=!!b.closest(".mobile-nav");x.style.cssText=mob?"position:absolute;top:1px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d94a4a;color:#fff;font-size:10px;line-height:1;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2":"margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d94a4a;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center";b.appendChild(x)}x.textContent=n>99?"99+":n});
+ document.querySelectorAll('.sidebar .nav button[data-page="announce"],.mobile-nav button[data-page="announce"]').forEach(b=>{let x=b.querySelector(".mdbadge2");if(!n){if(x)x.remove();return}if(!x){x=document.createElement("i");x.className="mdbadge2";const mob=!!b.closest(".mobile-nav");x.style.cssText=mob?"font-style:normal;position:absolute;top:1px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d94a4a;color:#fff;font-size:10px;line-height:1;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2":"margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d94a4a;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center";b.appendChild(x)}x.textContent=n>99?"99+":n});
  document.title=(n?"("+n+") ":"")+document.title.replace(/^\(\d+\)\s*/,"");
 }
 function tText(list){
@@ -868,10 +868,26 @@ window.midadAiAll=async function(tid){
  toast("اكتمل التصحيح: "+ok+" مقترح"+(fail?" · تعذّر "+fail+(last?" ("+last+")":""):"")+".");
  midadSubs(tid);
 };
+/* عرض تسليم الطالب: السؤال في كتلة والإجابة في كتلة مميزة */
+function subBody(x,t){
+ if(!x||!x.data)return"";
+ const txt=String(x.data.text||""),qs=(t&&t.generatedData&&t.generatedData.questions)||[];
+ let items=[];const re=/(?:^|\n\n)س(\d+):\s*([\s\S]*?)\nالإجابة:\s*([\s\S]*?)(?=\n\nس\d+:|$)/g;let m;
+ while((m=re.exec(txt)))items.push({n:+m[1],q:m[2].trim(),a:m[3].trim()});
+ if(!items.length&&Array.isArray(x.data.answers)&&qs.length)items=qs.map((q,i)=>({n:i+1,q:q.question||"",a:String(x.data.answers[i]||"").trim()}));
+ if(!items.length)return txt?'<p class="sub-plain">'+E(txt)+'</p>':"";
+ return '<div class="sub-qa-list">'+items.map(it=>{
+  const none=!it.a||/^[—–-]\s*لم يُجب\s*[—–-]$/.test(it.a),pt=qs[it.n-1]&&qs[it.n-1].points;
+  return '<section class="sub-qa"><div class="sub-q"><span class="sub-n">'+E(it.n)+'</span><p>'+E(it.q)+'</p>'+(pt!=null?'<small>'+E(pt)+' ن</small>':"")+'</div><div class="sub-a'+(none?" none":"")+'"><span class="sub-a-label">إجابة الطالب</span><p>'+E(none?"لم يُجب عن هذا السؤال":it.a)+'</p></div></section>';
+ }).join("")+'</div>';
+}
 window.midadSubs=async function(tid){
  const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;await pull();
  const a=t.assignment||{},sts=db.students.filter(s=>a.scope==="student"?s.id===a.studentId:s.classId===a.classId),subs=of("submission",tid),fbs=of("feedback",tid);
- const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id);return '<div class="list-row" style="align-items:flex-start"><div><b>'+E(s.name)+'</b><small class="muted" style="display:block">'+(x?"سُلّم "+day(x.created)+(x.data.late?" · متأخر":""):"لم يسلّم بعد")+'</small>'+(x&&x.data.text?'<p style="white-space:pre-wrap;margin:6px 0;font-size:12px;line-height:1.8">'+E(x.data.text)+'</p>':"")+(x&&x.data.audio?audioHtml(x.data.audio):"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+(!f&&aiDrafts[tid+":"+s.id]?'<span class="pill blue">مقترح الذكاء · '+E(aiDrafts[tid+":"+s.id].score)+" / "+E(aiDrafts[tid+":"+s.id].max)+'</span>':"")+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+(x&&x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+(x?'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(aiDrafts[tid+":"+s.id]?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>':"")+(x?'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button>':"")+'</div></div>'}).join("");
+ const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id),dr=aiDrafts[tid+":"+s.id];
+  if(!x)return '<article class="sub-card sub-empty"><div class="sub-head"><div><b>'+E(s.name)+'</b><small>لم يسلّم بعد</small></div></div></article>';
+  const pills=(x.data.late?'<span class="pill rose">متأخر</span>':"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+(!f&&dr?'<span class="pill blue">مقترح الذكاء · '+E(dr.score)+" / "+E(dr.max)+'</span>':"");
+  return '<article class="sub-card"><div class="sub-head"><div><b>'+E(s.name)+'</b><small>سُلّم '+day(x.created)+'</small></div><div class="sub-pills">'+pills+'</div></div>'+subBody(x,t)+(x.data.audio?audioHtml(x.data.audio):"")+'<div class="sub-actions">'+(x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(dr?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button><button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button></div></article>'}).join("");
  openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
 window.midadFb=function(tid,sid){
