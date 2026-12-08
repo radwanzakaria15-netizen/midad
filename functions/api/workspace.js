@@ -1,4 +1,10 @@
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+let joinReady=null;
+const ensureJoinTables=env=>joinReady||(joinReady=env.DB.batch([
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_class_joins(token TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, class_id TEXT NOT NULL, updated_at TEXT NOT NULL)'),
+  env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_midad_joins_owner ON midad_class_joins(owner_id)'),
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
+]).catch(e=>{joinReady=null;throw e}));
 async function teacherId(request,env){
   const auth=request.headers.get('Authorization')||'';
   const match=auth.match(/^Bearer\s+(.+)$/i);
@@ -59,15 +65,24 @@ export async function onRequest(context){
   const now=new Date().toISOString();
   try{
     await env.DB.prepare('INSERT INTO midad_workspaces(owner_id,workspace_json,updated_at) VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET workspace_json=excluded.workspace_json,updated_at=excluded.updated_at').bind(owner,serialized,now).run();
-    const statements=[env.DB.prepare('DELETE FROM midad_students WHERE owner_id=?').bind(owner)];
+    await ensureJoinTables(env);
+    /* لا نحذف الطلاب المنضمّين عبر QR الذين لم تستلمهم مساحة الأستاذ بعد */
+    const statements=[env.DB.prepare('DELETE FROM midad_students WHERE owner_id=? AND student_id NOT IN (SELECT student_id FROM midad_join_inbox WHERE owner_id=?)').bind(owner,owner)];
+    /* تسجيل رموز انضمام الأقسام (QR) */
+    statements.push(env.DB.prepare('DELETE FROM midad_class_joins WHERE owner_id=?').bind(owner));
+    for(const c of workspace.classes){
+      const tk=String(c?.joinToken||'');
+      if(c?.id&&/^[A-Za-z0-9]{16,40}$/.test(tk)&&c.joinEnabled!==false)statements.push(env.DB.prepare('INSERT INTO midad_class_joins(token,owner_id,class_id,updated_at) VALUES(?,?,?,?) ON CONFLICT(token) DO NOTHING').bind(tk,owner,String(c.id),now));
+    }
+    const baseCount=statements.length;
     for(const student of workspace.students){
       const code=String(student?.studentCode||'');
       if(!/^\d{6}$/.test(code)||!student?.id)continue;
       const payload=publicStudentWorkspace(workspace,student);
-      statements.push(env.DB.prepare('INSERT INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) VALUES(?,?,?,?,?)').bind(code,owner,String(student.id),JSON.stringify(payload),now));
+      statements.push(env.DB.prepare('INSERT OR REPLACE INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) VALUES(?,?,?,?,?)').bind(code,owner,String(student.id),JSON.stringify(payload),now));
     }
-    if(statements.length>1)await env.DB.batch(statements);
-    return json({ok:true,updatedAt:now,studentsPublished:statements.length-1});
+    await env.DB.batch(statements);
+    return json({ok:true,updatedAt:now,studentsPublished:statements.length-baseCount});
   }catch(error){
     if(String(error?.message||'').includes('UNIQUE'))return json({error:'يوجد تكرار في معرّف طالب من ستة أرقام. غيّر المعرّف المكرر ثم أعد الحفظ.'},409);
     return json({error:'تعذر حفظ مساحة العمل في قاعدة البيانات.'},500);
