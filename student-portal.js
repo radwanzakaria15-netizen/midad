@@ -51,7 +51,7 @@ function studentPortal(){
  '<div class="student-home-footer"><span>معرّف الطالب: <b>#'+escP(st.studentCode||"")+'</b></span><button class="btn light small" onclick="window.midadStudentSelect(\'\')">تسجيل الخروج</button></div>';
  if(tab!=="home"){
   out=pageHead("فضاء المتعلم",names[tab]||"فضاء المتعلم","مرحباً، "+escP(st.name))+
-  '<section class="card student-detail-shell"><div class="student-detail-actions"><button class="btn light small" onclick="window.midadStudentTab(\'home\')">← العودة إلى الرئيسية</button><span class="student-code">#'+escP(st.studentCode||"")+'</span></div>';
+  '<section class="card student-detail-shell"><div class="student-detail-actions"><button class="btn light small" onclick="window.midadStudentTab(\'home\')">← العودة إلى الرئيسية</button></div>';
   if(tab==="lessons"){
    let ls=(db.lessons||[]).filter(x=>!x.classId||x.classId===st.classId);
    out+='<h3>الدروس المتاحة</h3>'+(ls.length?ls.slice().reverse().map(x=>'<div class="schedule-entry"><div><b>'+escP(x.title)+'</b><small style="display:block">'+escP(x.subject||"")+'</small></div><button class="btn light small" onclick="viewLesson(\''+x.id+'\')">فتح الدرس</button></div>').join(""):empty("لا توجد دروس متاحة","ستظهر هنا الدروس التي يضيفها الأستاذ للقسم."));

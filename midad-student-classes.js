@@ -24,13 +24,25 @@
   .mc-head{display:flex;align-items:center;justify-content:space-between}.mc-head h2{margin:0;font-size:26px}
   .mc-me{position:relative}.mc-me summary{list-style:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1d4ed8,#38bdf8);color:#fff;font-weight:900;font-size:19px;cursor:pointer}.mc-me summary::-webkit-details-marker{display:none}
   .mc-me>div{position:absolute;inset-inline-end:0;top:52px;z-index:5;min-width:210px;display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--paper,#fff);box-shadow:0 12px 32px #0003;text-align:center}.mc-me>div button{border:0;border-radius:10px;padding:10px;background:#8882;color:inherit;font:inherit;font-weight:800}
-  html body .mc-home button.mc-class{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:158px;padding:18px 20px;border:0;border-radius:20px;background:linear-gradient(125deg,var(--a),var(--b))!important;color:#fff!important;text-align:start;font:inherit;cursor:pointer;box-shadow:0 8px 20px #1b2b4022}
+  .mc-home .mc-class{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:178px;box-sizing:border-box;padding:20px 22px;border-radius:26px;background:radial-gradient(120% 90% at 100% 0%,#ffffff2e,transparent 55%),linear-gradient(125deg,var(--a),var(--b));color:#fff;text-align:start;cursor:pointer;box-shadow:0 12px 26px -12px var(--a);-webkit-tap-highlight-color:transparent;outline:0}
+  .mc-class:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--a)}
   .mc-class:active{transform:scale(.985)}
-  .mc-class svg{position:absolute;inset-inline-end:8px;bottom:6px;width:150px;opacity:.24}
+  .mc-class.is-hidden{opacity:.55;filter:saturate(.6)}
+  .mc-class .mc-art{position:absolute;inset-inline-end:10px;bottom:8px;width:158px;opacity:.26;pointer-events:none}
   .mc-class span{position:relative;max-width:100%;color:#fff}
-  .mc-title{font-size:23px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-level{font-size:13px;opacity:.9}
-  .mc-teacher{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
-  .mc-teacher i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff38;font-style:normal}
+  .mc-title{max-width:calc(100% - 44px)!important;font-size:24px;line-height:1.5;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px #0002}
+  .mc-level{margin-top:2px;font-size:13px;font-weight:700;opacity:.92}
+  .mc-teacher{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+  .mc-teacher i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff38;font-style:normal;font-weight:900}
+  .mc-class .mc-dots{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer}
+  .mc-dots:active,.mc-dots:hover{background:#ffffff2e}
+  .mc-dots svg{width:22px;height:22px;fill:currentColor}
+  .mc-showhidden{justify-self:center;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:14px;padding:10px 16px;border-radius:12px;opacity:.75;cursor:pointer}
+  dialog.mc-menu{margin:auto auto 0;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:2px}
+  .mc-menu .mc-menu-title{display:block;padding:12px 14px 8px;font-size:15px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-menu button{width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:15px 14px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:start;cursor:pointer}
+  .mc-menu button:hover,.mc-menu button:active{background:#8881}
+  .mc-menu button.danger{color:#b42318}
   .mc-empty{text-align:center;padding:48px 20px;border:2px dashed #8885;border-radius:20px}
   html body .mc-home button.mc-fab{position:fixed;inset-inline-end:20px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:30;width:62px;height:62px;border:0;border-radius:20px;background:#1d4ed8!important;color:#fff!important;font-size:30px;box-shadow:0 10px 24px #1d4ed866;cursor:pointer}
   .mc-sheet{width:min(420px,calc(100% - 32px));box-sizing:border-box;border:0;border-radius:24px;padding:22px;background:var(--paper,#fff);color:var(--ink,#263a46);direction:rtl}.mc-sheet::backdrop{background:#0f172a99}
@@ -89,38 +101,71 @@
   }
 
   /* أغلفة الأقسام: لون ورسمة ثابتان لكل قسم. */
-  const THEMES=[['#0f766e','#2dd4bf'],['#4338ca','#818cf8'],['#c2410c','#fb923c'],['#9d174d','#f472b6'],['#1d4ed8','#38bdf8'],['#6d28d9','#c084fc']];
-  const ART=[
-    '<rect x="18" y="58" width="74" height="14" rx="4"/><rect x="26" y="42" width="62" height="14" rx="4"/><rect x="22" y="26" width="68" height="14" rx="4"/><path d="M104 72V30l9-14 9 14v42z"/>',
-    '<circle cx="70" cy="46" r="9"/><g fill="none" stroke="#fff" stroke-width="4"><ellipse cx="70" cy="46" rx="48" ry="17"/><ellipse cx="70" cy="46" rx="48" ry="17" transform="rotate(60 70 46)"/><ellipse cx="70" cy="46" rx="48" ry="17" transform="rotate(120 70 46)"/></g>',
-    '<path d="M16 22q27-10 52 6v50q-25-15-52-6zM124 22q-27-10-52 6v50q25-15 52-6z"/><circle cx="104" cy="8" r="5"/><circle cx="40" cy="6" r="3"/>',
-    '<path d="M20 76L64 12l44 64z" opacity=".7"/><circle cx="100" cy="30" r="20"/><rect x="8" y="30" width="30" height="30" rx="5" transform="rotate(14 23 45)"/>'
-  ];
+  const L=window.MIDAD_LOOK;
   const hash=t=>[...String(t)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
   const initial=t=>E([...String(t||'؟').trim()][0]||'؟');
 
+  let showHidden=false;
+  const hidKey=()=>'midad_hidden_classes_'+((read()||{}).code||'');
+  const hiddenList=()=>{try{return JSON.parse(localStorage.getItem(hidKey()))||[]}catch{return[]}};
+  const setHidden=l=>{try{localStorage.setItem(hidKey(),JSON.stringify(l))}catch{}};
+  const DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  function classCard(c,i,hid){
+    const h=hash(c.className+c.teacher),t=L.themeOf(c.look,i);
+    return '<div class="mc-class'+(hid?' is-hidden':'')+'" role="button" tabindex="0" data-code="'+E(c.code)+'" style="--a:'+t[0]+';--b:'+t[1]+'">'+
+      '<svg class="mc-art" viewBox="0 0 140 90" aria-hidden="true" fill="#fff">'+L.artOf(c.look,h+i)+'</svg>'+
+      '<button type="button" class="mc-dots" data-menu="'+E(c.code)+'" aria-label="خيارات القسم">'+DOTS+'</button>'+
+      '<span class="mc-title" dir="auto">'+E(c.className)+'</span><span class="mc-level" dir="auto">'+E(c.level)+'</span>'+
+      '<span class="mc-teacher"><i>'+initial(c.teacher)+'</i><bdi>'+E(c.teacher)+'</bdi></span></div>';
+  }
   function classList(main,data){
-    const name=data.account.name;
+    const name=data.account.name,all=data.classes,hid=hiddenList();
+    const shown=all.map((c,i)=>({c,i,h:hid.includes(c.code)})).filter(x=>showHidden||!x.h);
+    const hiddenCount=all.filter(c=>hid.includes(c.code)).length;
     main.innerHTML='<div class="mc-wrap mc-home" data-mc>'+
       '<header class="mc-head"><h2>أقسامي</h2><details class="mc-me"><summary aria-label="حسابي">'+initial(name)+'</summary><div><b dir="auto">'+E(name)+'</b><button type="button" onclick="midadStudentSignOut()">تسجيل الخروج</button></div></details></header>'+
-      (data.classes.length?data.classes.map((c,i)=>{
-        const h=hash(c.className+c.teacher),t=THEMES[i%THEMES.length];
-        return '<button type="button" class="mc-class" data-code="'+E(c.code)+'" style="--a:'+t[0]+';--b:'+t[1]+'">'+
-          '<svg viewBox="0 0 140 90" aria-hidden="true" fill="#fff">'+ART[(h+i)%ART.length]+'</svg>'+
-          '<span class="mc-title" dir="auto">'+E(c.className)+'</span><span class="mc-level" dir="auto">'+E(c.level)+'</span>'+
-          '<span class="mc-teacher"><i>'+initial(c.teacher)+'</i><bdi>'+E(c.teacher)+'</bdi></span></button>';
-      }).join(''):'<div class="mc-empty"><b>لا توجد أقسام بعد</b><p>اضغط زر ＋ وأدخل رمز القسم الذي أعطاك إياه أستاذك.</p></div>')+
+      (shown.length?shown.map(x=>classCard(x.c,x.i,x.h)).join(''):'<div class="mc-empty">'+(all.length?'<b>كل أقسامك مخفية</b><p>اضغط «الأقسام المخفية» لإظهارها.</p>':'<b>لا توجد أقسام بعد</b><p>اضغط زر ＋ وأدخل رمز القسم الذي أعطاك إياه أستاذك.</p>')+'</div>')+
+      (hiddenCount?'<button type="button" class="mc-showhidden">'+(showHidden?'إخفاء الأقسام المخفية':'الأقسام المخفية ('+hiddenCount+')')+'</button>':'')+
       '<button type="button" class="mc-fab" aria-label="الانضمام إلى قسم">＋</button>'+
       '<dialog class="mc-sheet"><form data-action="join"><h3>الانضمام إلى قسم</h3><p>اطلب رمز القسم من أستاذك ثم اكتبه هنا.</p>'+
-      '<input name="value" maxlength="7" placeholder="رمز القسم" autocomplete="off" autocapitalize="off" dir="ltr" required><p class="mc-err" role="alert"></p>'+
-      '<button class="btn primary">انضمام</button><button type="button" class="btn light" data-close>إلغاء</button></form></dialog></div>';
-    const sheet=main.querySelector('.mc-sheet'),form=sheet.querySelector('form'),err=sheet.querySelector('.mc-err');
-    main.querySelector('.mc-fab').onclick=()=>{err.textContent='';sheet.showModal()};
+      '<input name="value" maxlength="7" placeholder="رمز القسم" autocomplete="off" autocapitalize="off" dir="ltr" required readonly><p class="mc-err" role="alert"></p>'+
+      '<button class="btn primary">انضمام</button><button type="button" class="btn light" data-close>إلغاء</button></form></dialog>'+
+      '<dialog class="mc-sheet mc-menu"><b class="mc-menu-title" dir="auto"></b><button type="button" data-act="hide"></button><button type="button" class="danger" data-act="leave">إلغاء التسجيل</button><button type="button" data-act="cancel">إلغاء</button></dialog></div>';
+    const sheet=main.querySelector('.mc-sheet'),form=sheet.querySelector('form'),err=sheet.querySelector('.mc-err'),input=form.value,menu=main.querySelector('.mc-menu');
+    /* لوحة المفاتيح لا تظهر عند فتح النافذة، بل عند لمس الحقل فقط. */
+    const unlock=()=>input.removeAttribute('readonly');
+    input.addEventListener('pointerdown',unlock);input.addEventListener('touchstart',unlock,{passive:true});input.addEventListener('mousedown',unlock);
+    main.querySelector('.mc-fab').onclick=()=>{err.textContent='';input.value='';input.setAttribute('readonly','');sheet.showModal();input.blur();document.activeElement&&document.activeElement.blur&&document.activeElement.blur()};
     sheet.querySelector('[data-close]').onclick=()=>sheet.close();
-    main.querySelectorAll('.mc-class').forEach(card=>card.onclick=()=>{sessionStorage.setItem(OPEN,card.dataset.code);location.reload()});
+    main.querySelectorAll('.mc-class').forEach(card=>{
+      card.onclick=()=>{sessionStorage.setItem(OPEN,card.dataset.code);location.reload()};
+      card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card.click()}};
+    });
+    let menuCode='';
+    main.querySelectorAll('.mc-dots').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();menuCode=b.dataset.menu;const c=all.find(x=>x.code===menuCode);
+      menu.querySelector('.mc-menu-title').textContent=c?c.className:'';
+      menu.querySelector('[data-act=hide]').textContent=hid.includes(menuCode)?'إظهار':'إخفاء';
+      menu.showModal();
+    });
+    menu.addEventListener('click',e=>{if(e.target===menu)menu.close()});
+    menu.querySelector('[data-act=cancel]').onclick=()=>menu.close();
+    menu.querySelector('[data-act=hide]').onclick=()=>{
+      const was=hid.includes(menuCode);setHidden(was?hid.filter(x=>x!==menuCode):hid.concat(menuCode));
+      menu.close();classList(main,data);say(was?'تم إظهار القسم.':'تم إخفاء القسم.');
+    };
+    menu.querySelector('[data-act=leave]').onclick=async()=>{
+      const code=menuCode,c=all.find(x=>x.code===code);menu.close();
+      const msg='سيُحذف «'+(c?c.className:'القسم')+'» من قائمتك ويُزال اسمك من قسم الأستاذ. للعودة ستحتاج إلى رمز القسم.';
+      const ok=window.ui&&window.ui.confirm?await window.ui.confirm(msg,{title:'إلغاء التسجيل',icon:'!',okText:'إلغاء التسجيل',danger:true}):confirm(msg);
+      if(!ok)return;
+      try{const next=await classes({action:'leave',memberCode:code});setHidden(hiddenList().filter(x=>x!==code));remember(next);classList(main,next);say('تم إلغاء التسجيل.')}
+      catch(error){say(error.message)}
+    };
+    const more=main.querySelector('.mc-showhidden');if(more)more.onclick=()=>{showHidden=!showHidden;classList(main,data)};
     form.onsubmit=async e=>{
       e.preventDefault();
-      const value=form.value.value.trim(),button=form.querySelector('.primary');if(!value)return;
+      const value=input.value.trim(),button=form.querySelector('.primary');if(!value)return;
       button.disabled=true;
       try{const next=await classes({action:'join',classCode:value});remember(next);sheet.close();classList(main,next);say('تم الانضمام.')}
       catch(error){err.textContent=error.message;button.disabled=false}

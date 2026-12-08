@@ -166,6 +166,24 @@
     try {
       const { data } = await window.midadSupabase.auth.getSession();
       const access = data?.session?.access_token; if (!access) return;
+      /* طلاب ألغوا تسجيلهم من أقسامهم */
+      try {
+        const lr = await fetch('/api/join?leaves=1', { headers: { Authorization: 'Bearer ' + access }, cache: 'no-store' });
+        if (lr.ok) {
+          const ids = ((await lr.json()).ids || []).map(String);
+          const gone = db.students.filter(s => ids.includes(String(s.id)));
+          if (gone.length) {
+            db.students = db.students.filter(s => !ids.includes(String(s.id)));
+            if (save() !== false) {
+              await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access }, body: JSON.stringify({ ackLeaves: ids }) });
+              say(gone.length === 1 ? 'غادر القسم: ' + gone[0].name : 'غادر ' + gone.length + ' طلاب أقسامهم');
+              if (!document.getElementById('modal')?.classList.contains('wide')) render();
+            }
+          } else if (ids.length) {
+            await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access }, body: JSON.stringify({ ackLeaves: ids }) });
+          }
+        }
+      } catch (e) { console.warn('Midad leave pull:', e); }
       const r = await fetch('/api/join?inbox=1', { headers: { Authorization: 'Bearer ' + access }, cache: 'no-store' });
       if (!r.ok) return;
       const { students = [] } = await r.json();
