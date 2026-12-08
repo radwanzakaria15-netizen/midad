@@ -170,6 +170,7 @@ async function notify(list){
 async function tick(){
  if(!stu()||!getCode())return;
  await pull();const st=me();if(!st)return;
+ const ahl=$("#annHomeList");if(ahl){setHtml(ahl,homeAnn(st));markSeen()}
  if(!seenAt()){markSeen();return}
  const ab=$("#actBox");
  if(ab){const busyA=ab.contains(document.activeElement)||[...ab.querySelectorAll("input")].some(i=>(i.type==="radio"?i.checked:i.value));if(!busyA)setHtml(ab,actHtml(st));markSubs()}
@@ -207,6 +208,21 @@ function markSubs(){
 }
 const draw=redraw;
 window.midadView=function(m){viewMode=m;const h=$("#main .page-head h1");if(h)h.textContent="الإعلانات";redraw()};
+/* ===== إعلانات الأستاذ في الصفحة الرئيسية: الأحدث مميز ===== */
+function dayLabel(d){
+ if(!d)return"";const t=new Date(d);if(isNaN(t))return"";
+ const a=new Date();a.setHours(0,0,0,0);const b=new Date(t);b.setHours(0,0,0,0);
+ const n=Math.round((a-b)/864e5);
+ return n<=0?"اليوم":n===1?"أمس":day(d);
+}
+function homeAnn(st){
+ const list=annsFor(st).filter(a=>a.kind!=="quiz").slice(0,4);
+ if(!list.length)return'<p class="muted student-ann-empty">'+(srvErr&&!srvOk?"تعذر تحميل الإعلانات: "+E(srvErr):"لا توجد إعلانات بعد. ستظهر هنا إعلانات الأستاذ.")+'</p>';
+ return list.map((a,n)=>{
+  const body=String(a.body||"").trim()||(a.kind==="poll"?"تصويت جديد من الأستاذ.":a.kind==="question"?"سؤال من الأستاذ.":a.kind==="material"?"مادة جديدة.":"");
+  return '<button type="button" class="ann-item'+(n===0?" latest":"")+'" onclick="midadOpenAnn()"><span class="ann-top"><b>'+E(a.title||KL[a.kind]||"إعلان")+'</b><small>'+E(dayLabel(when(a)))+'</small></span>'+(body?'<span class="ann-body">'+E(body.slice(0,220))+'</span>':"")+'</button>';
+ }).join("");
+}
 window.midadOpenAnn=function(m){viewMode="stream";window.midadStudentTab("announcements")};
 const favKey=()=>"midad_fav_"+((me()||{}).id||"");
 const favs=()=>{try{return JSON.parse(localStorage.getItem(favKey())||"[]")}catch(e){return[]}};
@@ -832,8 +848,8 @@ setTimeout(boot,5000);
 try{window.midadSupabase&&window.midadSupabase.auth.onAuthStateChange((ev,ss)=>{if(ss)setTimeout(boot,4000)})}catch(e){}
 new MutationObserver(()=>{
  if(stu()){
-  const g=main.querySelector(".student-home-grid");
-  if(g&&!g.querySelector(".tile-announce")){g.insertAdjacentHTML("beforeend",tile);badge(lastBadge)}
+  const ah=main.querySelector("#annHomeList");
+  if(ah&&me()){setHtml(ah,homeAnn(me()));if(!ah.dataset.mdpull){ah.dataset.mdpull="1";pull().then(()=>{const c=$("#annHomeList"),s=me();if(c&&s){setHtml(c,homeAnn(s));markSeen()}})}}
   const st=me(),cards=main.querySelectorAll(".student-task-card");
   if(st&&cards.length){markSubs();const sh0=$(".student-detail-shell");if(sh0&&!sh0.dataset.mdsubpull){sh0.dataset.mdsubpull="1";pull().then(markSubs)}}
   if(getCode()&&!srvOk&&!pulling)pull(); /* تحميل مسبق حتى لا يتأخر التوقيت */

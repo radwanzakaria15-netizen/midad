@@ -24,6 +24,7 @@ function studentPortal(){
  document.querySelector(".topbar .profile")?.setAttribute("style","display:none");
  document.querySelectorAll(".role-switch").forEach(b=>b.style.display="none");
  if(!st){
+  removeStudentNav();
   window.midadStudentGate?.(m);
   return;
  }
@@ -35,12 +36,18 @@ function studentPortal(){
   activities:'<svg viewBox="0 0 48 48"><path d="M14 7h16l8 8v26H14a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path d="M30 7v9h8M18 23h14M18 29h14M18 35h8"/></svg>',
   notifications:'<svg viewBox="0 0 48 48"><path d="M37 32H11c3-4 4-7 4-14a9 9 0 0 1 18 0c0 7 1 10 4 14z"/><path d="M20 38a5 5 0 0 0 8 0"/></svg>',
   schedule:'<svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="29" rx="5"/><path d="M16 6v9M32 6v9M8 19h32M16 26h6M27 26h6M16 32h6"/></svg>',
+  announce:'<svg viewBox="0 0 48 48"><path d="M8 20v8a2 2 0 0 0 2 2h6l14 8V10l-14 8h-6a2 2 0 0 0-2 2z"/><path d="M37 17a9 9 0 0 1 0 14"/></svg>',
+  home:'<svg viewBox="0 0 48 48"><path d="M7 22 24 8l17 14v17a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M19 41V28h10v13"/></svg>',
   grades:'<svg viewBox="0 0 48 48"><rect x="8" y="5" width="32" height="38" rx="5"/><path d="M16 15h16M16 23h7M16 31h6"/><path d="m27 29 3 3 6-7"/></svg>'
  };
  const names={lessons:"الدروس",revision:"المراجعة",activities:"الأنشطة",notifications:"الإشعارات",schedule:"البرنامج",grades:"النقاط"};
  const descriptions={lessons:"تصفّح دروس القسم",revision:"اختبر فهمك وتدرّب",activities:"واجباتك والبحوث",notifications:unread?unread+" إشعار جديد":"تنبيهات الأستاذ",schedule:"حصصك الدراسية والبرنامج الأسبوعي",grades:(db.grades||[]).filter(g=>g.studentId===st.id&&g.published).length+" نقطة مصححة"};
- let out=pageHead("فضاء المتعلم","مرحباً، "+escP(st.name),"اختر ما تريد فتحه من فضائك الدراسي.")+
- '<section class="student-home-grid">'+["lessons","revision","activities","grades","notifications","schedule"].map(k=>'<button class="student-home-tile tile-'+k+'" onclick="window.midadStudentTab(\''+k+'\')"><span class="student-tile-icon">'+icons[k]+'</span><strong>'+names[k]+'</strong><small>'+descriptions[k]+'</small>'+(k==="notifications"&&unread?'<b class="student-tile-count">'+unread+'</b>':"")+'</button>').join("")+'</section>'+
+ const bell='<div class="student-home-bar"><button type="button" class="student-bell" aria-label="الإشعارات" onclick="window.midadStudentTab(\'notifications\')">'+icons.notifications+(unread?'<b class="student-tile-count">'+unread+'</b>':'')+'</button></div>';
+ let out=pageHead("فضاء المتعلم","مرحباً، "+escP(st.name),"")+bell+
+ /* الأعلى: الدروس والمراجعة والنقاط مصغّرة بنفس تصميم البطاقات */
+ '<section class="student-home-grid mini">'+["lessons","revision","grades"].map(k=>'<button class="student-home-tile tile-'+k+'" onclick="window.midadStudentTab(\''+k+'\')"><span class="student-tile-icon">'+icons[k]+'</span><strong>'+names[k]+'</strong></button>').join("")+'</section>'+
+ /* الوسط: مساحة إعلانات الأستاذ (الأحدث مميز) — تملؤها midad-interaction.js */
+ '<section class="card student-ann-home"><div class="student-ann-head"><h3>'+icons.announce+'<span>إعلانات الأستاذ</span></h3><button type="button" class="btn light small" onclick="window.midadOpenAnn&&window.midadOpenAnn()">عرض الكل</button></div><div id="annHomeList"><p class="muted student-ann-empty">جارٍ تحميل الإعلانات…</p></div></section>'+
  '<div class="student-home-footer"><span>معرّف الطالب: <b>#'+escP(st.studentCode||"")+'</b></span><button class="btn light small" onclick="window.midadStudentSelect(\'\')">تسجيل الخروج</button></div>';
  if(tab!=="home"){
   out=pageHead("فضاء المتعلم",names[tab]||"فضاء المتعلم","مرحباً، "+escP(st.name))+
@@ -75,6 +82,14 @@ function studentPortal(){
   out+=classNotesHtml(st)+"</section>";
  }
  m.innerHTML=out;
+ studentNav(icons);
+}
+function removeStudentNav(){document.getElementById("midadStudentNav")?.remove();document.body.classList.remove("has-student-nav")}
+function studentNav(icons){
+ let n=document.getElementById("midadStudentNav");
+ if(!n){n=document.createElement("nav");n.id="midadStudentNav";n.setAttribute("aria-label","التنقل الرئيسي");document.body.appendChild(n)}
+ n.innerHTML=[["home","الرئيسية"],["activities","الأنشطة"],["schedule","البرنامج"]].map(([k,l])=>'<button type="button"'+(tab===k?' class="active" aria-current="page"':'')+' onclick="window.midadStudentTab(\''+k+'\')"><span class="ico">'+icons[k]+'</span><span>'+l+'</span></button>').join("");
+ document.body.classList.add("has-student-nav");
 }
 window.midadStudentLogin=async function(member){const code=String(member||"").replace(/\D/g,"");if(!/^\d{6}$/.test(code)){toast("أدخل المعرّف المكوّن من ستة أرقام.");return}try{const response=await fetch("/api/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code}),cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"تعذر العثور على المعرّف.");if(!payload.student||!payload.workspace)throw new Error("بيانات المتعلم غير مكتملة.");Object.assign(db,payload.workspace);studentId=payload.student.id;tab="home";studentPortal();window.midadVibrate?.();return true}catch(error){toast(error.message||"تعذر الاتصال بفضاء المتعلم.");return false}};
 window.midadStudentTaskInfo=function(taskId){const x=(db.activities||[]).find(a=>a.id===taskId);if(!x)return;if(x.designHtml&&window.midadViewDesign)return window.midadViewDesign(taskId,true);const content=x.generatedData?.questions||x.generatedData?.suggestions||x.generatedData?.items||[];const ins=x.generatedData?.instructions?x.generatedData.instructions+"\n\n":"";openModal(x.title||x.category,"تفاصيل النشاط",'<div class="lesson-preview">'+escP(ins+content.map((q,i)=>(i+1)+". "+(typeof q==="string"?q:q.question||q.text||"")).join("\n"))+'</div>')};
@@ -88,9 +103,9 @@ window.midadRefreshNoteButton=function(sid){const button=document.querySelector(
 window.saveStudentNote=function(e,sid){e.preventDefault();const f=new FormData(e.target),value=window.midadParseNoteValue(f.get("value"),f.get("sign")),text=String(f.get("text")||"").trim();if(!Number.isFinite(value)||value===0){toast("أدخل رقماً صحيحاً غير صفري، ثم اختر موجب أو سالب.");return}db.attendanceNotes=db.attendanceNotes||[];const entry={id:id(),studentId:sid,classId:db.students.find(x=>x.id===sid)?.classId||"",value,text,date:new Date().toISOString()};db.attendanceNotes.push(entry);if(!save()){db.attendanceNotes.pop();return}window.midadRefreshNoteButton(sid);closeModal();toast("تم تسجيل ملاحظة المتابعة.")};
 window.midadDeleteStudentNote=function(sid){const list=(db.attendanceNotes||[]).filter(n=>n.studentId===sid).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=list[0];if(!last)return false;const old=db.attendanceNotes.slice();db.attendanceNotes=db.attendanceNotes.filter(n=>n.id!==last.id);if(!save()){db.attendanceNotes=old;return false}window.midadRefreshNoteButton(sid);toast("تم حذف الملاحظة.");return true};
 window.enterStudentMode=function(){mode="student";studentId="";tab="home";studentPortal();document.querySelector(".topbar .search")?.setAttribute("style","display:none");document.querySelector(".topbar .profile")?.setAttribute("style","display:none")};
-window.enterTeacherMode=function(){mode="teacher";studentId="";document.body.classList.remove("student-mode");document.querySelector(".sidebar")?.removeAttribute("style");document.querySelector(".mobile-nav")?.removeAttribute("style");document.querySelector(".shell")?.removeAttribute("style");document.querySelector(".topbar .search")?.removeAttribute("style");document.querySelector(".topbar .profile")?.removeAttribute("style");document.querySelectorAll(".role-switch").forEach(b=>b.style.display="");document.querySelectorAll(".role-switch").forEach(b=>b.classList.remove("active"));window.navigate("home")};
+window.enterTeacherMode=function(){removeStudentNav();mode="teacher";studentId="";document.body.classList.remove("student-mode");document.querySelector(".sidebar")?.removeAttribute("style");document.querySelector(".mobile-nav")?.removeAttribute("style");document.querySelector(".shell")?.removeAttribute("style");document.querySelector(".topbar .search")?.removeAttribute("style");document.querySelector(".topbar .profile")?.removeAttribute("style");document.querySelectorAll(".role-switch").forEach(b=>b.style.display="");document.querySelectorAll(".role-switch").forEach(b=>b.classList.remove("active"));window.navigate("home")};
 const oldRender=window.render,oldNavigate=window.navigate;
-window.render=function(){if(mode==="student"){if(page==="revision-result"){oldRender();return}studentPortal();return}document.querySelector(".sidebar")?.removeAttribute("style");document.querySelector(".shell")?.removeAttribute("style");oldRender()};
+window.render=function(){if(mode!=="student")removeStudentNav();if(mode==="student"){if(page==="revision-result"){oldRender();return}studentPortal();return}document.querySelector(".sidebar")?.removeAttribute("style");document.querySelector(".shell")?.removeAttribute("style");oldRender()};
 window.navigate=function(p){if(mode==="student")return;oldNavigate(p)};
 
 const portalStyle=document.createElement("style");portalStyle.textContent=`
@@ -101,6 +116,39 @@ body.student-mode #personalSpaceButton{display:none!important}body.student-mode{
 
 .student-login-card{max-width:470px;margin:35px auto;text-align:center;padding:30px}.student-login-mark{font-size:34px;font-weight:900;color:var(--deep);margin-bottom:22px}.student-identity{display:flex;align-items:center;justify-content:space-between;gap:10px}.student-portal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.student-portal-nav button{border:1px solid var(--line);background:var(--white);border-radius:13px;padding:10px 14px;color:var(--deep);font-weight:800}.student-portal-nav button.active{background:var(--deep);color:white}.student-portal-nav button svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:4px}.notification-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b97870;color:#fff;font-size:10px}.student-task-card,.student-notice{display:flex;align-items:flex-start;gap:13px;padding:15px 4px;border-bottom:1px solid var(--line)}.student-task-icon,.student-notice-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#edf3ec;color:#54765b;font-size:20px}.student-task-main{flex:1;min-width:0}.student-task-main p,.student-notice p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.7}.student-notice small{font-size:10px;color:var(--muted)}
 `;document.head.appendChild(portalStyle);
+const homeStyle=document.createElement("style");homeStyle.textContent=`
+html body.student-mode .student-home-bar{max-width:850px;margin:-4px auto 6px;display:flex}
+html body.student-mode .student-bell{position:relative;margin-inline-start:auto;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;border:1px solid var(--line);background:var(--white);color:var(--deep)}
+html body.student-mode .student-bell svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body.student-mode .student-bell .student-tile-count{top:-6px;left:-6px}
+html body.student-mode .student-home-grid.mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px auto 14px}
+html body.student-mode .student-home-grid.mini .student-home-tile{min-height:0;padding:13px 6px 11px;border-radius:20px;gap:7px}
+html body.student-mode .student-home-grid.mini .student-tile-icon{width:48px;height:48px;border-radius:15px}
+html body.student-mode .student-home-grid.mini .student-tile-icon svg{width:27px;height:27px}
+html body.student-mode .student-home-grid.mini .student-home-tile strong{font-size:14px}
+html body.student-mode .student-ann-home{max-width:850px;margin:0 auto 16px;padding:16px;border-radius:24px}
+.student-ann-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.student-ann-head h3{margin:0!important;display:flex;align-items:center;gap:8px;font-size:17px}
+.student-ann-head h3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#annHomeList{display:grid;gap:10px}
+.student-ann-empty{text-align:center;padding:22px 0;margin:0;font-size:13px}
+.ann-item{display:grid;gap:4px;width:100%;text-align:start;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--cocoa) 5%,transparent);color:var(--ink);font:inherit;cursor:pointer}
+.ann-item .ann-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ann-item .ann-top b{font-size:15px;color:var(--deep)}
+.ann-item .ann-top small{flex:none;font-size:11px;color:var(--muted)}
+.ann-item .ann-body{font-size:13px;line-height:1.8;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann-item.latest{background:color-mix(in srgb,var(--cocoa) 13%,transparent);border-inline-start:5px solid var(--cocoa);padding-block:14px}
+.ann-item.latest .ann-top b{font-size:16px}
+.ann-item.latest .ann-body{color:var(--ink);-webkit-line-clamp:3}
+body.has-student-nav #main{padding-bottom:104px}
+#midadStudentNav{position:fixed;inset:auto 0 0 0;z-index:20;display:none;justify-content:space-around;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--paper,#fff);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(36,63,80,.08)}
+body.student-mode #midadStudentNav{display:flex}
+#midadStudentNav button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;color:var(--muted);font:800 11px Cairo,Tajawal,sans-serif}
+#midadStudentNav .ico{display:grid;place-items:center;width:62px;height:32px;border-radius:16px;transition:background .2s,color .2s}
+#midadStudentNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#midadStudentNav button.active{color:var(--deep)}
+#midadStudentNav button.active .ico{background:color-mix(in srgb,var(--cocoa) 18%,transparent)}
+`;document.head.appendChild(homeStyle);
 
 
 function midadPrefs(){try{return Object.assign({theme:"day",notifications:true,vibration:false},JSON.parse(localStorage.getItem("midad_ui_prefs")||"{}"))}catch(e){return {theme:"day",notifications:true,vibration:false}}}
