@@ -70,8 +70,6 @@ export async function onRequestPost({request,env}){
       const target=await findClass(env,body);
       if(!target)return J({error:'رمز القسم غير صحيح أو أوقفه الأستاذ.'},404);
       if((await recordsOf(env,account.code)).some(r=>r.owner===target.owner&&r.classId===target.classId))return listing(env,account);
-      if((target.workspace.students||[]).some(s=>s.classId===target.classId&&norm(s.name)===norm(account.name)))
-        return J({error:'اسمك مسجّل في هذا القسم. اطلب معرّفك من الأستاذ ثم أضفه من «لدي معرّف آخر».'},409);
       const student={id:'s'+crypto.randomUUID().replace(/-/g,'').slice(0,16),name:account.name,classId:target.classId,studentCode:await freeCode(env),joinedVia:'code',joinedAt:new Date().toISOString()};
       const now=student.joinedAt;
       await env.DB.batch([
