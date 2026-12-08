@@ -6,10 +6,15 @@
   const say=m=>window.toast?.(m);
   const read=()=>{try{return JSON.parse(localStorage.getItem(SESSION))}catch{return null}};
   let opening=false,signup=false;
+  const CACHE='midad_my_classes';
+  const remember=data=>localStorage.setItem(CACHE,JSON.stringify(data));
+  const booted=()=>document.documentElement.classList.remove('midad-boot');
+  const loading=(main,text)=>{main.innerHTML='<div class="mc-wrap" data-mc><p class="muted" style="text-align:center">'+text+'</p></div>'};
 
   /* رابط QR (‎?join=‎) يمر أيضاً عبر تسجيل الدخول، ثم يتم الانضمام. */
   const url=new URL(location.href),token=url.searchParams.get('join');
   if(token){sessionStorage.setItem(PENDING,token);url.searchParams.delete('join');history.replaceState(null,'',url)}
+  const fromGoogle=sessionStorage.getItem(OAUTH)==='1'&&/access_token=|[?&]code=/.test(location.href);
   const saved=read();if(saved)sessionStorage.setItem('midad_skey_'+saved.code,saved.key);
 
   const css=document.createElement('style');
@@ -27,14 +32,18 @@
     data.classes.forEach(c=>sessionStorage.setItem('midad_skey_'+c.code,s.key));
     return data;
   }
-  function signIn(data){
+  function store(data){
+    localStorage.removeItem(CACHE);
     localStorage.setItem(SESSION,JSON.stringify({code:data.code,key:data.key}));
     sessionStorage.setItem('midad_skey_'+data.code,data.key);
     sessionStorage.setItem(ACTIVE,'1');
+  }
+  function signIn(data){
+    store(data);
     const main=document.getElementById('main');main.innerHTML='';window.midadStudentGate(main);
   }
   window.midadStudentSignOut=function(){
-    localStorage.removeItem(SESSION);
+    localStorage.removeItem(SESSION);localStorage.removeItem(CACHE);
     Object.keys(sessionStorage).filter(k=>k.startsWith('midad_skey_')||k===ACTIVE||k===OPEN).forEach(k=>sessionStorage.removeItem(k));
     location.reload();
   };
@@ -67,23 +76,26 @@
     main.innerHTML='<div class="mc-wrap" data-mc><h2>أقسامي</h2><p class="muted">'+E(data.account.name)+'</p>'+
       (data.classes.length?data.classes.map(c=>'<button class="mc-card" data-code="'+E(c.code)+'"><b>'+E(c.className)+'</b><span>الأستاذ: '+E(c.teacher)+'</span><small class="muted">'+E(c.level)+'</small></button>').join(''):'<p class="muted">لم تنضم إلى أي قسم بعد. اطلب رمز القسم من أستاذك.</p>')+
       '<form class="card" data-action="join"><b>الانضمام إلى قسم</b><input name="value" maxlength="7" placeholder="رمز القسم (7 خانات)" autocomplete="off" autocapitalize="off" dir="ltr"><button class="btn primary">＋ انضمام</button></form>'+
-      '<details><summary>لدي معرّف قديم من أستاذ (6 أرقام)</summary><form data-action="link" style="margin-top:8px"><input name="value" maxlength="6" inputmode="numeric" placeholder="المعرّف" autocomplete="off"><button class="btn light">ضمّه إلى حسابي</button></form></details>'+
       '<button type="button" class="btn light" onclick="midadStudentSignOut()">تسجيل الخروج</button></div>';
     main.querySelectorAll('.mc-card').forEach(card=>card.onclick=()=>{sessionStorage.setItem(OPEN,card.dataset.code);location.reload()});
     main.querySelectorAll('form[data-action]').forEach(form=>form.onsubmit=async e=>{
       e.preventDefault();
       const value=String(new FormData(form).get('value')).trim(),action=form.dataset.action;if(!value)return;
-      try{classList(main,await classes({action,[action==='join'?'classCode':'memberCode']:value}));say(action==='join'?'تم الانضمام.':'تم ضم القسم.')}
+      try{const data=await classes({action,classCode:value});remember(data);classList(main,data);say('تم الانضمام.')}
       catch(error){say(error.message)}
     });
   }
 
   /* تستدعيها studentPortal() عندما لا يكون هناك قسم مفتوح. */
   window.midadStudentGate=async function(main){
-    if(opening||main.querySelector('[data-mc]'))return;
+    if(main.querySelector('[data-mc]'))return;
+    /* أثناء فتح القسم نغطي محتوى الأستاذ فوراً. */
+    if(opening){loading(main,'جارٍ فتح القسم…');return}
     if(!read()){loginScreen(main);return}
     sessionStorage.setItem(ACTIVE,'1');
-    main.innerHTML='<div class="mc-wrap" data-mc><p class="muted">جارٍ تحميل أقسامك…</p></div>';
+    /* نعرض آخر قائمة محفوظة فوراً ثم نحدّثها. */
+    let cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE))}catch{}
+    if(cached)classList(main,cached);else loading(main,'جارٍ تحميل أقسامك…');
     try{
       let data=await classes({action:'list'});
       const pending=sessionStorage.getItem(PENDING);
@@ -91,9 +103,11 @@
         sessionStorage.removeItem(PENDING);
         try{data=await classes({action:'join',token:pending});say('تم الانضمام.')}catch(error){say(error.message)}
       }
-      classList(main,data);
+      remember(data);
+      if(JSON.stringify(data)!==JSON.stringify(cached))classList(main,data);
     }catch(error){
-      if([401,404].includes(error.status)){localStorage.removeItem(SESSION);loginScreen(main);return}
+      if([401,404].includes(error.status)){localStorage.removeItem(SESSION);localStorage.removeItem(CACHE);loginScreen(main);return}
+      if(cached){say(error.message);return}
       main.innerHTML='<div class="mc-wrap" data-mc><p>'+E(error.message)+'</p><button class="btn primary" onclick="location.reload()">إعادة المحاولة</button><button class="btn light" onclick="midadStudentSignOut()">تسجيل الخروج</button></div>';
     }
   };
@@ -102,9 +116,9 @@
   window.midadFinishStudentGoogle=async function(client,session){
     try{
       const data=await post('/api/student-account',{action:'google'},{Authorization:'Bearer '+session.access_token});
-      window.midadChooseRole('student');signIn(data);
+      store(data);window.midadChooseRole('student');
     }catch(error){window.midadChooseRole('student');say(error.message)}
-    finally{await client.auth.signOut({scope:'local'})}
+    finally{booted();await client.auth.signOut({scope:'local'})}
   };
 
   document.addEventListener('DOMContentLoaded',()=>{
@@ -114,12 +128,16 @@
     if(member&&read()){
       opening=true;window.midadChooseRole('student');
       window.midadStudentLogin(member).then(ok=>{
-        opening=false;
+        opening=false;booted();
         if(!ok){window.midadStudentGate(document.getElementById('main'));return}
         const back=document.createElement('button');back.id='midadBackClasses';back.className='btn light';back.textContent='→ أقسامي';
         back.onclick=()=>location.reload();
         document.querySelector('.topbar')?.appendChild(back);
       });
-    }else if(sessionStorage.getItem(PENDING)||sessionStorage.getItem(ACTIVE))window.midadChooseRole('student');
+    }else{
+      if(sessionStorage.getItem(PENDING)||sessionStorage.getItem(ACTIVE))window.midadChooseRole('student');
+      /* العائد من Google يبقى مغطى حتى يكتمل دخوله. */
+      if(!fromGoogle)booted();
+    }
   });
 })();

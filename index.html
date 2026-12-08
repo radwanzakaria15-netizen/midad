@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<script>document.documentElement.classList.add('midad-boot');setTimeout(function(){document.documentElement.classList.remove('midad-boot')},10000)</script>
+<style>html.midad-boot body::after{content:'مِداد…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#eef3f5;color:#243f50;font:900 28px Tajawal,Cairo,sans-serif}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5eee4"><title>مِداد — مساحة الأستاذ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -306,8 +308,8 @@ html body .mobile-nav button span{width:36px!important;height:26px!important}
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./api-base.js"></script>
-<script src="./midad-student-lock.js?v=20261208-login-1"></script>
-<script src="./midad-student-classes.js?v=20261208-login-1"></script>
+<script src="./midad-student-lock.js?v=20261208-login-2"></script>
+<script src="./midad-student-classes.js?v=20261208-login-2"></script>
 <script>
 let KEY='midad_workspace_v3';
 const defaults={teacher:'الأستاذ',school:'',year:'2026 / 2027',aiEndpoint:'https://hidden-boat-c81b.radwanzakaria15.workers.dev/',classes:[],students:[],lessons:[],activities:[],assessments:[],attendance:[],resources:[],grades:[]};
