@@ -1,0 +1,47 @@
+/* تصميم بديل لبطاقات المنشورات: بطاقة مُلوَّنة بلون النوع + شريط أزرار مقسَّم.
+   يُحمَّل بعد midad-polish.css. لإلغائه احذف رابطه من index.html. */
+
+html:root body .anc-card{
+  background:color-mix(in srgb,var(--anc-c) 6%,var(--white,#fff))!important;
+  border:1px solid color-mix(in srgb,var(--anc-c) 16%,transparent)!important;
+  box-shadow:none!important;
+  padding:13px 13px 10px!important;gap:9px;
+}
+html:root body .anc-card::before{display:none}
+html:root body .anc-card:hover{box-shadow:0 10px 22px -14px var(--anc-c)!important}
+
+/* النوع كشارة صلبة صغيرة، والبقية خفيفة */
+html:root body .anc-tags .anc-kind{
+  background:var(--anc-c)!important;color:#fff!important;
+  padding:3px 10px;font-size:10.5px;
+}
+html:root body .anc-tags .pill:not(.anc-kind){
+  background:transparent!important;color:var(--muted,#6f827c)!important;
+  border:1px solid color-mix(in srgb,var(--anc-c) 18%,transparent);
+}
+html:root body .anc-card h3{font-size:16.5px!important;color:color-mix(in srgb,var(--anc-c) 55%,#0d2b27)!important}
+html:root body .anc-card .anc-text{-webkit-line-clamp:2;color:color-mix(in srgb,var(--anc-c) 25%,#5d726c)}
+html:root body .anc-card .item-meta .pill{background:transparent!important;border:0;padding:0 8px 0 0;color:var(--muted,#6f827c)!important}
+html:root body .anc-card .item-meta .pill+.pill::before{content:"•";margin-inline-end:6px;opacity:.5}
+
+/* شريط الأزرار المقسَّم */
+html:root body .anc-actions{
+  display:flex!important;flex-wrap:wrap;gap:0!important;
+  padding:0;border-top:0;margin-top:2px;
+  background:var(--white,#fff);border:1px solid color-mix(in srgb,var(--anc-c) 14%,transparent);
+  border-radius:13px;overflow:hidden;
+}
+html:root body .anc-actions .anc-ghost{
+  flex:1 1 auto!important;border-radius:0!important;min-height:36px!important;padding:4px 5px!important;
+  font-size:11.5px!important;text-align:center;justify-content:center;white-space:nowrap;
+}
+html:root body .anc-actions .anc-ghost+.anc-ghost{border-inline-start:1px solid color-mix(in srgb,var(--anc-c) 12%,transparent)!important}
+html:root body .anc-actions .anc-del{margin-inline-start:0}
+/* الزر الرئيسي يأخذ صفاً كاملاً داخل الشريط */
+html:root body .anc-actions .anc-main{
+  flex:1 1 100%!important;width:100%!important;border-radius:0!important;margin:0!important;
+  background:var(--anc-c)!important;box-shadow:none!important;
+}
+html:root body .anc-actions .anc-main:hover{transform:none!important;filter:brightness(1.06)!important}
+html:root body.midad-night .anc-card{background:color-mix(in srgb,var(--anc-c) 14%,#1d2c25)!important}
+html:root body.midad-night .anc-actions{background:#22332b}
