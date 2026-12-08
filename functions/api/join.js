@@ -9,7 +9,7 @@ const J=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{'Conte
 const TOKEN_RE=/^[A-Za-z0-9]{16,40}$/;
 const MAX_PER_CLASS=300;
 let ready=null;
-const ensure=env=>ready||(ready=env.DB.batch([
+export const ensureJoin=env=>ready||(ready=env.DB.batch([
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_class_joins(token TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, class_id TEXT NOT NULL, updated_at TEXT NOT NULL)'),
   env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_midad_joins_owner ON midad_class_joins(owner_id)'),
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
@@ -35,7 +35,7 @@ const normName=n=>String(n||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\
 const cleanName=n=>String(n||'').normalize('NFKC').replace(/[\u0000-\u001F\u007F<>]/g,'').replace(/\s+/g,' ').trim();
 const rid=()=>'s'+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(5))).map(b=>b.toString(36).padStart(2,'0')).join('');
 
-function publicPayload(w,student){
+export function publicPayload(w,student){
   const classId=student.classId,klass=(w.classes||[]).find(x=>x.id===classId)||null;
   const tasks=(w.activities||[]).filter(x=>x.kind==='task'&&x.assignment&&((x.assignment.scope==='student'&&x.assignment.studentId===student.id)||(x.assignment.scope!=='student'&&x.assignment.classId===classId)));
   return{
@@ -52,7 +52,7 @@ async function loadWorkspace(env,owner){
   const row=await env.DB.prepare('SELECT workspace_json FROM midad_workspaces WHERE owner_id=?').bind(owner).first();
   if(!row)return null;try{return JSON.parse(row.workspace_json)}catch{return null}
 }
-async function resolveToken(env,token){
+export async function resolveToken(env,token){
   if(!TOKEN_RE.test(token||''))return null;
   const j=await env.DB.prepare('SELECT owner_id,class_id FROM midad_class_joins WHERE token=?').bind(token).first();
   if(!j)return null;
@@ -60,10 +60,10 @@ async function resolveToken(env,token){
   const klass=(w.classes||[]).find(c=>String(c.id)===j.class_id&&c.joinToken===token&&c.joinEnabled!==false);
   return klass?{owner:j.owner_id,classId:j.class_id,klass,workspace:w}:null;
 }
-async function freeCode(env){
+export async function freeCode(env){
   for(let i=0;i<30;i++){
     const n=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));
-    const hit=await env.DB.prepare('SELECT 1 x FROM midad_students WHERE student_code=?').bind(n).first();
+    const hit=await env.DB.prepare('SELECT 1 x FROM midad_students WHERE student_code=?').bind(n).first()||await env.DB.prepare('SELECT 1 x FROM midad_accounts WHERE code=?').bind(n).first().catch(()=>null);
     if(!hit)return n;
   }
   throw new Error('code');
@@ -71,7 +71,7 @@ async function freeCode(env){
 
 export async function onRequestGet({request,env}){
   try{
-    await ensure(env);
+    await ensureJoin(env);
     const u=new URL(request.url);
     if(u.searchParams.get('inbox')){
       const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);
@@ -87,7 +87,7 @@ export async function onRequestGet({request,env}){
 
 export async function onRequestPost({request,env}){
   try{
-    await ensure(env);
+    await ensureJoin(env);
     let b;try{b=await request.json()}catch{return J({error:'طلب غير صالح.'},400)}
     if(Array.isArray(b.ack)){
       const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);

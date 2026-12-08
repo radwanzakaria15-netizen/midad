@@ -2,7 +2,7 @@
    GET ?code=  → {locked}
    POST {action:'unlock'|'set'|'remove', code, password, current}
    POST {action:'reset', code} + Authorization (الأستاذ، عند نسيان الطالب كلمته) */
-import {ensureLocks,findStudent,findLock,sessionKey} from './_middleware.js';
+import {ensureLocks,findStudent,identity,findLock,sessionKey} from './_middleware.js';
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 const hex=bytes=>Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
 async function derive(password,salt){
@@ -29,7 +29,7 @@ async function checkPassword(env,s,lock,password){
 export async function onRequestGet({request,env}){
   try{
     await ensureLocks(env);
-    const s=await findStudent(env,new URL(request.url).searchParams.get('code'));
+    const s=await identity(env,new URL(request.url).searchParams.get('code'));
     if(!s)return J({error:'معرّف غير صالح'},401);
     return J({locked:!!await findLock(env,s)});
   }catch(e){console.error(e);return J({error:'تعذر تحميل البيانات'},500)}
@@ -37,11 +37,11 @@ export async function onRequestGet({request,env}){
 export async function onRequestPost({request,env}){
   try{
     await ensureLocks(env);
-    const b=await request.json().catch(()=>({})),s=await findStudent(env,b.code);
+    const b=await request.json().catch(()=>({})),s=await identity(env,b.code);
     if(!s)return J({error:'معرّف غير صالح'},401);
     const lock=await findLock(env,s),drop=()=>env.DB.prepare('DELETE FROM midad_student_locks WHERE owner_id=? AND student_id=?').bind(s.owner_id,s.student_id).run();
     if(b.action==='reset'){
-      if(await teacherId(request,env)!==s.owner_id)return J({error:'غير مصرّح'},401);
+      if(await teacherId(request,env)!==(await findStudent(env,b.code))?.owner_id)return J({error:'غير مصرّح'},401);
       await drop();return J({ok:true});
     }
     if(b.action==='unlock'){

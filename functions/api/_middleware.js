@@ -4,12 +4,26 @@ const cors={
   'Access-Control-Allow-Headers':'Content-Type,Authorization,X-Student-Key',
   'Access-Control-Max-Age':'86400'
 };
-const GUARDED=/^\/api\/(student|student-action|student-auth)\/?$/;
+const GUARDED=/^\/api\/(student|student-action|student-auth|student-classes)\/?$/;
 const digits=v=>String(v??'').replace(/\D/g,'');
 export const sha256=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(b=>b.toString(16).padStart(2,'0')).join('');
 export const sessionKey=hash=>sha256('session:'+hash);
 let ready=null;
-export const ensureLocks=env=>ready||(ready=env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_student_locks(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, blocked_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,student_id))').run().catch(e=>{ready=null;throw e}));
+export const ensureLocks=env=>ready||(ready=env.DB.batch([
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_student_locks(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, blocked_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,student_id))'),
+  /* حساب الطالب في المنصة، والأقسام (سجلات الأساتذة) المضمومة إليه. */
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_accounts(code TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL)'),
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_memberships(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, account_code TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
+]).catch(e=>{ready=null;throw e}));
+/* هوية القفل: الحساب إن وُجد، وإلا سجل الطالب نفسه. */
+export async function identity(env,code){
+  code=digits(code);if(!/^\d{6}$/.test(code))return null;
+  const account=a=>({owner_id:'@account',student_id:a});
+  if(await env.DB.prepare('SELECT 1 x FROM midad_accounts WHERE code=?').bind(code).first())return account(code);
+  const student=await findStudent(env,code);if(!student)return null;
+  const m=await env.DB.prepare('SELECT account_code FROM midad_memberships WHERE owner_id=? AND student_id=?').bind(student.owner_id,student.student_id).first();
+  return m?account(m.account_code):student;
+}
 export async function findStudent(env,code){
   code=digits(code);if(!/^\d{6}$/.test(code))return null;
   return env.DB.prepare('SELECT owner_id,student_id FROM midad_students WHERE student_code=?').bind(code).first();
@@ -27,7 +41,7 @@ async function guard(request,env){
   }
   for(const code of codes.filter(Boolean)){
     await ensureLocks(env);
-    const student=await findStudent(env,code);if(!student)continue;
+    const student=await identity(env,code);if(!student)continue;
     const lock=await findLock(env,student);
     if(lock&&request.headers.get('X-Student-Key')!==await sessionKey(lock.hash))
       return new Response(JSON.stringify({error:'هذا الحساب محمي بكلمة مرور.',locked:true}),{status:401,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
