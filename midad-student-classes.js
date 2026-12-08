@@ -29,6 +29,7 @@
   .mc-class:active{transform:scale(.985)}
   .mc-class.is-hidden{opacity:.55;filter:saturate(.6)}
   .mc-class .mc-art{position:absolute;inset-inline-end:10px;bottom:8px;width:158px;opacity:.26;pointer-events:none}
+  .mc-class .mc-art.full{inset:0;width:100%;height:100%;opacity:1}
   .mc-class span{position:relative;max-width:100%;color:#fff}
   .mc-title{max-width:calc(100% - 44px)!important;font-size:24px;line-height:1.5;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px #0002}
   .mc-level{margin-top:2px;font-size:13px;font-weight:700;opacity:.92}
@@ -114,7 +115,7 @@
   function classCard(c,i,hid){
     const h=hash(c.className+c.teacher),t=L.themeOf(c.look,i);
     return '<div class="mc-class'+(hid?' is-hidden':'')+'" role="button" tabindex="0" data-code="'+E(c.code)+'" style="--a:'+t[0]+';--b:'+t[1]+'">'+
-      '<svg class="mc-art" viewBox="0 0 140 90" aria-hidden="true" fill="#fff">'+L.artOf(c.look,h+i)+'</svg>'+
+      L.artHtml(c.look,h+i,'mc-art')+
       '<button type="button" class="mc-dots" data-menu="'+E(c.code)+'" aria-label="خيارات القسم">'+DOTS+'</button>'+
       '<span class="mc-title" dir="auto">'+E(c.className)+'</span><span class="mc-level" dir="auto">'+E(c.level)+'</span>'+
       '<span class="mc-teacher"><i>'+initial(c.teacher)+'</i><bdi>'+E(c.teacher)+'</bdi></span></div>';
