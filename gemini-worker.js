@@ -32,9 +32,21 @@ function repairTruncatedJson(s) {
   out = out.replace(/[,:]\s*$/, "").replace(/,\s*$/, "");
   return out + stack.reverse().join("");
 }
+// أسطر جديدة أو علامات جدولة خام داخل النصوص تُبطل JSON، فنرمّزها.
+function escapeControlsInStrings(s) {
+  let out = "", inStr = false, esc = false;
+  for (const ch of s) {
+    if (inStr && ch < " ") { out += JSON.stringify(ch).slice(1, -1); esc = false; continue; }
+    out += ch;
+    if (esc) esc = false;
+    else if (inStr && ch === "\\") esc = true;
+    else if (ch === '"') inStr = !inStr;
+  }
+  return out;
+}
 function parseModelJson(raw) {
   let s = String(raw || "").replace(/^\uFEFF/, "").trim();
-  s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  s = escapeControlsInStrings(s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim());
   const tries = [s];
   const a = s.indexOf("{"), b = s.lastIndexOf("}");
   if (a >= 0) { tries.push(b > a ? s.slice(a, b + 1) : s.slice(a)); }
@@ -390,7 +402,7 @@ Example: ${example}`;
       for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
         const text = await pollinationsChat(env, attempt ? prompt + "\nمهم: أعد كائن JSON واحداً صالحاً ومكتملاً فقط، بنص مختصر، دون أي نص خارجه." : prompt, {
           temperature: attempt ? 0.2 : 0.35,
-          max_tokens: maxTokens
+          max_tokens: attempt ? Math.round(maxTokens * 1.6) : maxTokens
         });
         try { parsed = parseModelJson(text); } catch { parsed = null; }
       }

@@ -309,9 +309,22 @@ html body .mobile-nav button span{width:36px!important;height:26px!important}
 <script>
 let KEY='midad_workspace_v3';
 const defaults={teacher:'الأستاذ',school:'',year:'2026 / 2027',aiEndpoint:'https://hidden-boat-c81b.radwanzakaria15.workers.dev/',classes:[],students:[],lessons:[],activities:[],assessments:[],attendance:[],resources:[],grades:[]};
+const BIG='midad_idb:';let pendingKey='',bigQueue=Promise.resolve();
 let db=load(),page='home',board=null,boardCtx=null,boardDrawing=false,boardTool='pen',boardColor='#563829',boardSize=4,boardHistory=[];
-function load(){try{const saved=Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'));if(!saved.aiEndpoint)saved.aiEndpoint=defaults.aiEndpoint;purgeAlphabetSong(saved);return saved}catch(e){return {...defaults}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));if(window.midadCloudQueueSave)window.midadCloudQueueSave(db);return true}catch(e){toast('مساحة التخزين في المتصفح ممتلئة. احذف بعض الملفات أو نزّل نسخة احتياطية.');return false}}
+function parseWorkspace(raw){try{const saved=Object.assign({},defaults,JSON.parse(raw||'{}'));if(!saved.aiEndpoint)saved.aiEndpoint=defaults.aiEndpoint;purgeAlphabetSong(saved);return saved}catch(e){return {...defaults}}}
+function load(){pendingKey=localStorage.getItem(BIG+KEY)?KEY:'';return parseWorkspace(pendingKey?'':localStorage.getItem(KEY))}
+// عند امتلاء localStorage تُحفظ المساحة في IndexedDB (سعته أكبر بكثير).
+function persist(key,data){
+ const text=JSON.stringify(data);
+ if(!localStorage.getItem(BIG+key)){try{localStorage.setItem(key,text);return}catch(e){if(!window.indexedDB)throw e;localStorage.setItem(BIG+key,'1')}}
+ bigQueue=bigQueue.then(()=>midadStoreFile(text,'ws:'+key)).then(()=>localStorage.removeItem(key)).catch(e=>{console.error('Midad storage:',e);toast('تعذر حفظ البيانات على هذا الجهاز. نزّل نسخة احتياطية الآن.')});
+}
+async function hydrate(){
+ const key=pendingKey;if(!key)return true;
+ try{await bigQueue;const text=await midadGetFile('ws:'+key)||localStorage.getItem(key);if(!text)throw new Error('missing');if(key!==KEY)return false;db=parseWorkspace(text);pendingKey='';return true}
+ catch(e){console.error('Midad storage:',e);toast('تعذرت قراءة البيانات المحفوظة. أعد تحميل الصفحة.');return false}
+}
+function save(){if(pendingKey){toast('جارٍ تحميل البيانات، أعد المحاولة بعد لحظة.');return false}try{persist(KEY,db);if(window.midadCloudQueueSave)window.midadCloudQueueSave(db);return true}catch(e){toast('مساحة التخزين في المتصفح ممتلئة. احذف بعض الملفات أو نزّل نسخة احتياطية.');return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove('show'),2600)}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -682,7 +695,7 @@ window.midadUseUserWorkspace=async function(user){
   const legacyKey='midad_workspace_v3';
   const scopedKey=legacyKey+'_'+user.id;
   let scoped=localStorage.getItem(scopedKey);
-  if(!scoped){
+  if(!scoped&&!localStorage.getItem(BIG+scopedKey)){
     const legacy=localStorage.getItem(legacyKey);
     if(legacy && await ui.confirm('وجدنا بيانات مِداد قديمة على هذا الجهاز. هل هذه بياناتك أنت وتريد نقل نسخة منها إلى مساحة حسابك؟ إذا كان الجهاز مشتركاً مع أستاذ آخر فاختر «إلغاء».',{title:'نقل البيانات القديمة',icon:'؟',okText:'نقل نسخة'})){
       try{JSON.parse(legacy);localStorage.setItem(scopedKey,legacy);scoped=legacy;}catch(e){}
@@ -690,13 +703,14 @@ window.midadUseUserWorkspace=async function(user){
   }
   KEY=scopedKey;
   db=load();
+  if(!await hydrate())return;
   if(user.user_metadata&&user.user_metadata.full_name&&(!db.teacher||db.teacher==='الأستاذ'))db.teacher=user.user_metadata.full_name;
   render();
   try{
     if(window.midadCloudLoadWorkspace){
       db=await window.midadCloudLoadWorkspace(user,db);
       purgeAlphabetSong(db);
-      localStorage.setItem(KEY,JSON.stringify(db));
+      persist(KEY,db);
       render();
     }
   }catch(error){
@@ -710,12 +724,12 @@ window.midadUseGuestWorkspace=function(){
   if(window.midadCloudStop)window.midadCloudStop();
   KEY='midad_workspace_guest_v1';
   db=load();
-  if(!db.teacher||db.teacher==='الأستاذ')db.teacher='زائر مِداد';
-  render();
+  hydrate().then(ok=>{if(!ok)return;if(!db.teacher||db.teacher==='الأستاذ')db.teacher='زائر مِداد';render()});
 };
 
-if(purgeAlphabetSong(db))save();
+if(!pendingKey&&purgeAlphabetSong(db))save();
 render();
+if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 </script>
 <script src="./midad-ui.js?v=20261114-dialogs-scroll-lock-3"></script>
 <script src="./midad-select.js?v=20261207-select-1"></script>
