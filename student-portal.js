@@ -24,7 +24,7 @@ function studentPortal(){
  document.querySelector(".topbar .profile")?.setAttribute("style","display:none");
  document.querySelectorAll(".role-switch").forEach(b=>b.style.display="none");
  if(!st){
-  m.innerHTML=pageHead("فضاء المتعلم","الدخول إلى حسابك","أدخل المعرّف الخاص بك الذي تسلّمته من الأستاذ.")+'<section class="card student-login-card"><div class="student-login-mark">مِداد</div><label class="form-field"><span>معرّف الطالب</span><input id="studentLoginCode" inputmode="numeric" maxlength="6" placeholder="مثال: 482615" autocomplete="off"></label><button class="btn primary" style="margin-top:14px;width:100%" onclick="window.midadStudentLogin()">دخول إلى فضائك</button><p class="muted" style="margin-top:12px">اكتب الأرقام الستة الموجودة بجانب اسمك لدى الأستاذ.</p></section>';
+  window.midadStudentGate?.(m);
   return;
  }
  const tasks=studentTasks(st),notices=studentNotices(st),reads=db.notificationReads||[];
@@ -76,7 +76,7 @@ function studentPortal(){
  }
  m.innerHTML=out;
 }
-window.midadStudentLogin=async function(){const code=(document.getElementById("studentLoginCode")?.value||"").replace(/\D/g,"");if(!/^\d{6}$/.test(code)){toast("أدخل المعرّف المكوّن من ستة أرقام.");return}const button=document.querySelector(".student-login-card .btn.primary");if(button){button.disabled=true;button.textContent="جارٍ التحقق..."}try{const response=await fetch("/api/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code}),cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"تعذر العثور على المعرّف.");if(!payload.student||!payload.workspace)throw new Error("بيانات المتعلم غير مكتملة.");Object.assign(db,payload.workspace);studentId=payload.student.id;tab="home";studentPortal();window.midadVibrate?.()}catch(error){toast(error.message||"تعذر الاتصال بفضاء المتعلم. افتح رابط Cloudflare Pages بعد إعداده.");if(button){button.disabled=false;button.textContent="دخول إلى فضائك"}}};
+window.midadStudentLogin=async function(member){const code=String(member||"").replace(/\D/g,"");if(!/^\d{6}$/.test(code)){toast("أدخل المعرّف المكوّن من ستة أرقام.");return}try{const response=await fetch("/api/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code}),cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"تعذر العثور على المعرّف.");if(!payload.student||!payload.workspace)throw new Error("بيانات المتعلم غير مكتملة.");Object.assign(db,payload.workspace);studentId=payload.student.id;tab="home";studentPortal();window.midadVibrate?.();return true}catch(error){toast(error.message||"تعذر الاتصال بفضاء المتعلم.");return false}};
 window.midadStudentTaskInfo=function(taskId){const x=(db.activities||[]).find(a=>a.id===taskId);if(!x)return;if(x.designHtml&&window.midadViewDesign)return window.midadViewDesign(taskId,true);const content=x.generatedData?.questions||x.generatedData?.suggestions||x.generatedData?.items||[];const ins=x.generatedData?.instructions?x.generatedData.instructions+"\n\n":"";openModal(x.title||x.category,"تفاصيل النشاط",'<div class="lesson-preview">'+escP(ins+content.map((q,i)=>(i+1)+". "+(typeof q==="string"?q:q.question||q.text||"")).join("\n"))+'</div>')};
 window.midadStudentSelect=function(v){studentId=v;tab="home";studentPortal()};
 window.midadStudentTab=function(v){tab=v;if(v==="revision")page="revision";studentPortal();window.midadVibrate?.()};

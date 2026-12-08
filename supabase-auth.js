@@ -8,11 +8,9 @@
     removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
   };
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  let mode = 'login';
   let busy = false;
   let currentUser = null;
   window.midadGetTeacherIdentity = () => currentUser?.id || ('guest-' + (document.getElementById('teacherName')?.textContent || 'teacher'));
-  let pendingConfirmationEmail = '';
 
   const css = document.createElement('style');
   css.textContent = `
@@ -104,175 +102,104 @@
     <div class="ma-wrap">
       <div class="ma-brand"><div class="ma-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.8-.9 5.4-.4 8 1.4v12c-2.6-1.8-5.2-2.3-8-1.4z"/><path d="M20 5.5c-2.8-.9-5.4-.4-8 1.4v12c2.6-1.8 5.2-2.3 8-1.4z"/></svg></div><div><strong>مِداد</strong><small>مساحة الأستاذ التعليمية</small></div></div>
       <div class="ma-card">
-        <div class="ma-tabs midad-auth-tabs" id="midad-auth-tabs"><button type="button" id="midad-login-tab" class="active" onclick="midadAuthMode('login')">تسجيل الدخول</button><button type="button" id="midad-signup-tab" onclick="midadAuthMode('signup')">إنشاء حساب</button></div>
-        <h2 class="ma-title" id="midad-auth-title">مرحباً بعودتك</h2>
-        <p class="ma-sub" id="midad-auth-sub">أدخل اسمك وكلمة السر لمتابعة عملك.</p>
-        <form id="midad-auth-form" novalidate>
-          <label class="midad-auth-field" id="midad-name-wrap"><span>الاسم الكامل</span><div class="midad-auth-input-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="midad-auth-name" autocomplete="username" maxlength="90" placeholder="اكتب اسمك الكامل"></div><small class="midad-auth-error" id="midad-name-error"></small></label>
-          <label class="midad-auth-field"><span>كلمة السر</span><div class="midad-auth-input-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="midad-auth-password" type="password" autocomplete="current-password" required placeholder="••••••••" dir="ltr"><button type="button" class="midad-auth-eye" id="midad-auth-eye" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><small class="midad-auth-error" id="midad-password-error"></small><div class="midad-auth-strength" id="midad-auth-strength" data-level="0" hidden><i></i><i></i><i></i><i></i></div></label>
-          <div class="midad-auth-row" id="midad-auth-row"><label class="midad-auth-remember"><input type="checkbox" id="midad-remember" checked><span class="midad-auth-switch"></span>تذكّرني</label></div>
-          <button class="midad-auth-submit" id="midad-auth-submit" type="submit">دخول إلى مِداد</button>
-        </form>
-        <div class="midad-auth-divider"><span>أو</span></div>
+        <h2 class="ma-title">دخول الأستاذ</h2>
+        <p class="ma-sub" id="midad-auth-sub"></p>
         <button type="button" class="midad-auth-google" id="midad-auth-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#4A90E2" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg>المتابعة باستخدام Google</button>
-        <button type="button" class="midad-auth-guest" id="midad-auth-resend" hidden onclick="midadResendConfirmation()">إعادة إرسال رسالة التأكيد</button>
         <div class="midad-auth-msg" id="midad-auth-msg" role="status" aria-live="polite"></div>
-        <p class="midad-auth-note" id="midad-auth-note">بياناتك محفوظة بأمان في مساحة مِداد.</p>
+        <details id="midad-legacy" style="margin-top:14px;font-size:12px">
+          <summary>لدي حساب قديم بالاسم وكلمة السر</summary>
+          <form id="midad-auth-form">
+            <label class="midad-auth-field"><span>الاسم الكامل</span><div class="midad-auth-input-wrap"><input id="midad-auth-name" autocomplete="username" maxlength="90" required></div></label>
+            <label class="midad-auth-field"><span>كلمة السر</span><div class="midad-auth-input-wrap"><input id="midad-auth-password" type="password" autocomplete="current-password" required dir="ltr"></div></label>
+            <button class="midad-auth-submit" id="midad-auth-submit" type="submit">متابعة لربط Google</button>
+          </form>
+        </details>
       </div>
     </div>`;
   document.body.insertBefore(gate, document.body.firstChild);
 
-  function message(text, type='ok') {
-    const el = document.getElementById('midad-auth-msg');
-    el.textContent = text;
-    el.className = 'midad-auth-msg show ' + type;
-    const resend = document.getElementById('midad-auth-resend');
-    if (resend) resend.hidden = !pendingConfirmationEmail;
-  }
-  function setBusy(value) {
-    busy = value;
-    const button = document.getElementById('midad-auth-submit');
-    button.disabled = value;
-    button.innerHTML = value ? '<span class="midad-auth-spinner"></span> جارٍ التنفيذ…' : (mode === 'login' ? 'دخول إلى مِداد' : 'إنشاء الحساب');
-    document.getElementById('midad-auth-google').disabled = value;
-  }
-  function validEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);}
-  function fieldError(id,text){const el=document.getElementById(id);el.textContent=text||'';el.classList.toggle('show',!!text);}
-  function validateForm(){
-    let ok=true;
-    const name=document.getElementById('midad-auth-name').value.trim();
-    const password=document.getElementById('midad-auth-password').value;
-    const min=mode==='login'?6:8;
-    fieldError('midad-name-error',name?'':'أدخل اسمك الكامل.');
-    fieldError('midad-password-error',password.length>=min?'':'كلمة السر يجب أن تتكون من '+min+' أحرف على الأقل.');
-    if(!name||password.length<min)ok=false;
-    return ok;
-  }
-  /* الدخول بالاسم الكامل: يُحوَّل الاسم إلى بريد داخلي ثابت لأن Supabase يشترط بريدًا */
-  const NAME_EMAIL_DOMAIN='users.midad.app';
-  function normalizeName(n){return String(n||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
+  const byId=id=>document.getElementById(id);
+  const INTRO='سجّل الدخول بحساب Google لمتابعة عملك.';
+  /* العودة من Google بعد ضغط الطالب على زر Google: لا تُعامل كجلسة أستاذ. */
+  const OAUTH='midad_student_oauth';
+  let studentReturn=sessionStorage.getItem(OAUTH)==='1'&&/access_token=|[?&]code=/.test(location.href);
+  sessionStorage.removeItem(OAUTH);
+  let linking=null; /* حساب قديم بانتظار ربط Google */
+  function message(text,type='ok'){const el=byId('midad-auth-msg');el.textContent=text;el.className='midad-auth-msg show '+type;}
+  const isGoogle=user=>{const m=user.app_metadata||{};return (m.providers||[m.provider]).includes('google');};
+  /* الأسماء القديمة كانت تُحوَّل إلى بريد داخلي لأن Supabase يشترط بريدًا. */
   async function nameToEmail(name){
-    const n=normalizeName(name);
+    const n=String(name||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
     if(n.includes('@'))return n;
-    let hex='';
-    try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40);}
-    catch(e){let h1=5381,h2=52711;for(const c of n){h1=(h1*33)^c.charCodeAt(0);h2=(h2*33)^c.charCodeAt(0);}hex=((h1>>>0).toString(16)+(h2>>>0).toString(16)).padStart(16,'0');}
-    return 'u'+hex+'@'+NAME_EMAIL_DOMAIN;
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));
+    return 'u'+Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)+'@users.midad.app';
   }
-  function strengthLevel(value){
-    let score=0;if(value.length>=8)score++;if(/[A-Z]/.test(value)&&/[a-z]/.test(value))score++;if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;return Math.min(4,score);
-  }
-  window.midadAuthMode = (next) => {
-    mode = next === 'signup' ? 'signup' : 'login';
-    document.getElementById('midad-login-tab').classList.toggle('active',mode==='login');
-    document.getElementById('midad-signup-tab').classList.toggle('active',mode==='signup');
-    document.getElementById('midad-auth-tabs').classList.toggle('signup',mode==='signup');
-    document.getElementById('midad-auth-password').autocomplete=mode==='login'?'current-password':'new-password';
-    document.getElementById('midad-auth-strength').hidden=mode!=='signup';
-    document.getElementById('midad-auth-row').hidden=mode==='signup';
-    document.getElementById('midad-auth-title').textContent=mode==='signup'?'أنشئ حسابك':'مرحباً بعودتك';
-    document.getElementById('midad-auth-sub').textContent=mode==='signup'?'ثوانٍ قليلة وتبدأ بتنظيم أقسامك وتلاميذك.':'أدخل اسمك وكلمة السر لمتابعة عملك.';
-    document.getElementById('midad-auth-note').textContent=mode==='signup'?'بإنشاء حسابك ستحفظ عملك وتتابع أقسامك من أي جهاز.':'بياناتك محفوظة بأمان في مساحة مِداد.';
-    document.getElementById('midad-auth-msg').className='midad-auth-msg';
-    ['midad-password-error','midad-name-error'].forEach(id=>fieldError(id,''));
-    pendingConfirmationEmail='';
-    document.getElementById('midad-auth-resend').hidden=true;
-    setBusy(false);
-  };
-  document.getElementById('midad-remember').checked=localStorage.getItem('midad_auth_remember')!=='false';
-  document.getElementById('midad-remember').addEventListener('change',e=>{
-    const key='sb-titltzjtsxmlqadpmezr-auth-token';
-    const token=localStorage.getItem(key)||sessionStorage.getItem(key);
-    localStorage.setItem('midad_auth_remember',e.target.checked?'true':'false');
-    if(token){if(e.target.checked){localStorage.setItem(key,token);sessionStorage.removeItem(key);}else{sessionStorage.setItem(key,token);localStorage.removeItem(key);}}
-  });
-  document.getElementById('midad-auth-eye').addEventListener('click',()=>{
-    const input=document.getElementById('midad-auth-password');const visible=input.type==='password';input.type=visible?'text':'password';
-    document.getElementById('midad-auth-eye').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');
-  });
-  document.getElementById('midad-auth-password').addEventListener('input',e=>{
-    const meter=document.getElementById('midad-auth-strength');meter.dataset.level=String(strengthLevel(e.target.value));
-  });
-  ['midad-auth-password','midad-auth-name'].forEach(id=>document.getElementById(id).addEventListener('input',()=>fieldError(id.replace('midad-auth-','midad-')+'-error','')));
   window.midadGuestMode = () => {
     currentUser=null;
     if(window.midadUseGuestWorkspace)window.midadUseGuestWorkspace();
     gate.style.display='none';
     document.body.classList.add('midad-authenticated','midad-guest');
-    if(typeof window.toast==='function')window.toast('وضع مؤقت: تُحفظ بياناتك على هذا الجهاز فقط.');
   };
-  function showWorkspace(user){
-    document.body.classList.remove('midad-guest');
-    const changedUser=!currentUser||currentUser.id!==user.id;currentUser=user;
-    if(changedUser&&typeof window.midadUseUserWorkspace==='function')window.midadUseUserWorkspace(user);
-    gate.style.display='none';document.body.classList.add('midad-authenticated');
+  function resetGate(){
+    linking=null;byId('midad-legacy').hidden=false;byId('midad-auth-sub').textContent=INTRO;
+    byId('midad-auth-msg').className='midad-auth-msg';byId('midad-auth-google').disabled=false;
   }
   function showGate(){
     if(window.midadJoinMode||document.body.classList.contains('student-mode'))return;
     if(typeof window.closeModal==='function')window.closeModal();
-    document.body.classList.remove('midad-guest');currentUser=null;document.body.classList.remove('midad-authenticated');
-    gate.style.display='grid';window.midadAuthMode('login');
+    document.body.classList.remove('midad-guest','midad-authenticated');currentUser=null;
+    resetGate();gate.style.display='grid';
+  }
+  function showWorkspace(user){
+    if(document.body.classList.contains('student-mode'))return;
+    if(!isGoogle(user)){
+      linking=user;currentUser=null;document.body.classList.remove('midad-authenticated','midad-guest');gate.style.display='grid';
+      byId('midad-legacy').hidden=true;
+      byId('midad-auth-sub').textContent='أصبح الدخول بحساب Google إلزامياً. اضغط الزر لربط حسابك، وستبقى بياناتك كما هي.';
+      return;
+    }
+    document.body.classList.remove('midad-guest');
+    const changedUser=!currentUser||currentUser.id!==user.id;currentUser=user;
+    if(changedUser&&typeof window.midadUseUserWorkspace==='function')window.midadUseUserWorkspace(user);
+    gate.style.display='none';document.body.classList.add('midad-authenticated');
   }
   /* عند اختيار «أستاذ»: يدخل صاحب الجلسة مباشرة، وغيره يرى تسجيل الدخول. */
   window.midadRequireTeacher=async()=>{
     const {data}=await client.auth.getSession();
     if(data.session?.user)showWorkspace(data.session.user);else showGate();
   };
-  async function showSuccessThenWorkspace(user){
-    const button=document.getElementById('midad-auth-submit');
-    button.disabled=true;button.innerHTML='<span class="midad-auth-success"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></span> تم بنجاح';
-    await new Promise(resolve=>setTimeout(resolve,550));showWorkspace(user);
-  }
-  document.getElementById('midad-auth-form').addEventListener('submit',async event=>{
-    event.preventDefault();if(busy)return;
-    if(!validateForm())return;
-    const typedName=document.getElementById('midad-auth-name').value.trim();
-    const password=document.getElementById('midad-auth-password').value;
-    setBusy(true);
+  byId('midad-auth-form').addEventListener('submit',async event=>{
+    event.preventDefault();if(busy)return;busy=true;
     try{
-      const email=await nameToEmail(typedName);
-      if(mode==='login'){
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error)throw error;
-        await showSuccessThenWorkspace(data.user);
-      }else{
-        const fullName=typedName.replace(/\s+/g,' ');
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
-        if(error)throw error;
-        if(data.session&&data.user){await showSuccessThenWorkspace(data.user);message('تم إنشاء الحساب وتسجيل الدخول بنجاح.');}
-        else{pendingConfirmationEmail=email;message('تم إنشاء الحساب. افتح رسالة تأكيد البريد واضغط رابط التأكيد. يمكنك إعادة إرسال الرسالة من الزر أدناه.','ok');}
-      }
-    }catch(error){
-      const raw=String(error.message||'');
-      if(/invalid login credentials/i.test(raw))message('الاسم الكامل أو كلمة السر غير صحيحة.','error');
-      else if(/already registered|already been registered|user_already_exists/i.test(raw))message('هذا الاسم مسجّل مسبقًا. استخدم تبويب «دخول» أو أضف اسمًا مميزًا.','error');
-      else if(/email_address_not_authorized|not authorized/i.test(raw))message('خدمة البريد الافتراضية في Supabase لا ترسل إلى هذا العنوان. يلزم إعداد SMTP مخصص حتى تصل رسائل التأكيد.','error');
-      else if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(raw))message('تجاوز المشروع حد إرسال رسائل البريد مؤقتًا. انتظر قبل المحاولة مجددًا.','error');
-      else if(/email not confirmed/i.test(raw)){pendingConfirmationEmail=email;message('حسابك موجود لكنه ينتظر تأكيد البريد. أعد إرسال رسالة التأكيد أدناه.','error');}
-      else message(raw||'تعذّر إكمال العملية. تحقق من البيانات وحاول مجددًا.','error');
-    }finally{setBusy(false);}
-  });
-  document.getElementById('midad-auth-google').addEventListener('click',async()=>{
-    if(busy)return;setBusy(true);
-    try{
-      const redirectTo=window.location.origin+window.location.pathname;
-      const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+      const email=await nameToEmail(byId('midad-auth-name').value);
+      const {error}=await client.auth.signInWithPassword({email,password:byId('midad-auth-password').value});
       if(error)throw error;
-    }catch(error){message(error.message||'تعذّر بدء تسجيل الدخول عبر Google.','error');setBusy(false);}
+    }catch(error){message(/invalid login/i.test(error.message)?'الاسم أو كلمة السر غير صحيحة.':error.message,'error');}
+    finally{busy=false;}
   });
-  window.midadResendConfirmation=async()=>{
-    if(busy||!pendingConfirmationEmail)return;setBusy(true);
-    try{const {error}=await client.auth.resend({type:'signup',email:pendingConfirmationEmail});if(error)throw error;message('طلبنا إعادة إرسال رسالة التأكيد. افحص الوارد والرسائل غير المرغوب فيها.','ok');}
-    catch(error){const raw=String(error.message||'');if(/rate|too many|frequency/i.test(raw))message('وصلت إلى حد إعادة الإرسال مؤقتًا. انتظر قليلًا.','error');else if(/not authorized|email address/i.test(raw))message('Supabase لا يسمح بإرسال البريد إلى هذا العنوان عبر خادم البريد الافتراضي. يلزم إعداد SMTP مخصص.','error');else message(raw||'تعذرت إعادة إرسال رسالة التأكيد.','error');}
-    finally{setBusy(false);}
-  };
+  byId('midad-auth-google').addEventListener('click',async()=>{
+    if(busy)return;busy=true;sessionStorage.removeItem(OAUTH);
+    try{
+      const options={redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:'select_account'}};
+      const {error}=linking?await client.auth.linkIdentity({provider:'google',options}):await client.auth.signInWithOAuth({provider:'google',options});
+      if(error)throw error;
+    }catch(error){message(error.message||'تعذّر بدء تسجيل الدخول عبر Google.','error');}
+    finally{busy=false;}
+  });
   window.midadSignOut=async()=>{if(typeof window.closeModal==='function')window.closeModal();const {error}=await client.auth.signOut();if(error)toast(error.message);};
   window.midadSupabase=client;
+  const domReady=new Promise(done=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',done):done());
   client.auth.onAuthStateChange((event,session)=>{
+    if(studentReturn)return;
     if(session?.user){showWorkspace(session.user);}
     else if(event==='SIGNED_OUT'){if(window.midadCloudStop)window.midadCloudStop();showGate();}
   });
-  client.auth.getSession().then(({data,error})=>{
+  client.auth.getSession().then(async({data,error})=>{
+    if(studentReturn){
+      await domReady;studentReturn=false;
+      if(data.session)await window.midadFinishStudentGoogle(client,data.session);
+      return;
+    }
     if(error)message(error.message,'error');
     if(data.session?.user)showWorkspace(data.session.user);else showGate();
   });

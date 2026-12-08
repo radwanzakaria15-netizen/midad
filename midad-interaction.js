@@ -353,7 +353,7 @@ window.midadSubmitGo=async function(tid){
 const SW=window.midadStudentTab;
 window.midadStudentTab=function(v){SW.apply(this,arguments);if(v==="announcements")annView()};
 const LG=window.midadStudentLogin;
-window.midadStudentLogin=function(){code=($("#studentLoginCode")?.value||"").replace(/\D/g,"");srvOk=false;return LG.apply(this,arguments)};
+window.midadStudentLogin=function(member){code=String(member||"").replace(/\D/g,"");srvOk=false;return LG.apply(this,arguments)};
 const SS=window.midadStudentSelect;
 window.midadStudentSelect=function(v){if(!v){code="";remote=[];srvAnn=[];srvOk=false}return SS.apply(this,arguments)};
 
