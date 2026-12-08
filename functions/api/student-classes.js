@@ -1,7 +1,8 @@
 /* أقسام الطالب (مثل Classroom).
    POST {action:'list', code}
    POST {action:'join', code, classCode | token}
-   POST {action:'link', code, memberCode}   ← ضم معرّف قديم أعطاه أستاذ */
+   POST {action:'link', code, memberCode}   ← ضم معرّف قديم أعطاه أستاذ
+   POST {action:'leave', code, memberCode}  ← إلغاء التسجيل من قسم */
 import {ensureLocks,findStudent,findLock,sha256} from './_middleware.js';
 import {ensureJoin,resolveToken,publicPayload,freeCode} from './join.js';
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
@@ -24,7 +25,7 @@ async function recordsOf(env,account){
   return rows.map(r=>{
     const w=parse(r),student=w?.students?.find(x=>String(x.id)===r.student_id);if(!student)return null;
     const klass=(w.classes||[]).find(c=>c.id===student.classId)||{};
-    return{owner:r.owner_id,classId:String(student.classId),code:r.student_code,className:klass.name||'القسم',level:klass.level||'',teacher:w.teacher||'الأستاذ'};
+    return{owner:r.owner_id,studentId:r.student_id,classId:String(student.classId),code:r.student_code,className:klass.name||'القسم',level:klass.level||'',teacher:w.teacher||'الأستاذ',look:{theme:klass.cardTheme??'',art:klass.cardArt??''}};
   }).filter(Boolean);
 }
 /* يعيد الحساب، وينشئه عند أول دخول بمعرّف قديم. */
@@ -46,7 +47,7 @@ async function openAccount(env,code){
   return{account:{code,name}};
 }
 async function listing(env,account){
-  const classes=(await recordsOf(env,account.code)).map(({code,className,level,teacher})=>({code,className,level,teacher}));
+  const classes=(await recordsOf(env,account.code)).map(({code,className,level,teacher,look})=>({code,className,level,teacher,look}));
   return J({account,classes});
 }
 async function findClass(env,body){
@@ -76,6 +77,16 @@ export async function onRequestPost({request,env}){
         Q(env,'INSERT INTO midad_join_inbox(owner_id,student_id,class_id,student_json,created_at) VALUES(?,?,?,?,?)',target.owner,student.id,target.classId,JSON.stringify(student),now),
         Q(env,'INSERT INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) VALUES(?,?,?,?,?)',student.studentCode,target.owner,student.id,JSON.stringify(publicPayload(target.workspace,student)),now),
         Q(env,'INSERT INTO midad_memberships(owner_id,student_id,account_code) VALUES(?,?,?)',target.owner,student.id,account.code)
+      ]);
+      return listing(env,account);
+    }
+    if(body.action==='leave'){
+      const rec=(await recordsOf(env,account.code)).find(r=>r.code===digits(body.memberCode));
+      if(!rec)return listing(env,account);
+      await env.DB.batch([
+        Q(env,'DELETE FROM midad_memberships WHERE owner_id=? AND student_id=? AND account_code=?',rec.owner,rec.studentId,account.code),
+        Q(env,'DELETE FROM midad_students WHERE owner_id=? AND student_id=?',rec.owner,rec.studentId),
+        Q(env,'INSERT OR REPLACE INTO midad_leave_inbox(owner_id,student_id,class_id,created_at) VALUES(?,?,?,?)',rec.owner,rec.studentId,rec.classId,new Date().toISOString())
       ]);
       return listing(env,account);
     }

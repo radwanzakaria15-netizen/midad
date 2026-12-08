@@ -4,6 +4,8 @@ import {googleUser} from './_middleware.js';
    • POST /api/join {token,name}   → ينشئ الطالب داخل القسم ويعيد معرّفه (6 أرقام)
    • GET  /api/join?inbox=1        → (أستاذ) الطلاب الجدد المنضمّين عبر QR
    • POST /api/join {ack:[ids]}    → (أستاذ) تأكيد استلام الطلاب في مساحته
+   • GET  /api/join?leaves=1       → (أستاذ) الطلاب الذين ألغوا تسجيلهم
+   • POST /api/join {ackLeaves:[ids]} → (أستاذ) تأكيد حذفهم من مساحته
    لا يعدّل هذا الملف مساحة الأستاذ مباشرةً (تفاديًا للتعارض مع حفظه)،
    بل يضع الطالب في صندوق وارد تسحبه مساحة الأستاذ تلقائيًا. */
 const J=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...h}});
@@ -13,7 +15,8 @@ let ready=null;
 export const ensureJoin=env=>ready||(ready=env.DB.batch([
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_class_joins(token TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, class_id TEXT NOT NULL, updated_at TEXT NOT NULL)'),
   env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_midad_joins_owner ON midad_class_joins(owner_id)'),
-  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))'),
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_leave_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
 ]).catch(e=>{ready=null;throw e}));
 
 /* حدّ محاولات بسيط لكل عنوان IP (على مستوى النسخة) */
@@ -68,6 +71,11 @@ export async function onRequestGet({request,env}){
   try{
     await ensureJoin(env);
     const u=new URL(request.url);
+    if(u.searchParams.get('leaves')){
+      const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);
+      const rs=await env.DB.prepare('SELECT student_id FROM midad_leave_inbox WHERE owner_id=? LIMIT 200').bind(owner).all();
+      return J({ids:(rs.results||[]).map(r=>r.student_id)});
+    }
     if(u.searchParams.get('inbox')){
       const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);
       const rs=await env.DB.prepare('SELECT student_json FROM midad_join_inbox WHERE owner_id=? ORDER BY created_at LIMIT 200').bind(owner).all();
@@ -84,6 +92,12 @@ export async function onRequestPost({request,env}){
   try{
     await ensureJoin(env);
     let b;try{b=await request.json()}catch{return J({error:'طلب غير صالح.'},400)}
+    if(Array.isArray(b.ackLeaves)){
+      const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);
+      const ids=b.ackLeaves.map(String).slice(0,200);
+      if(ids.length)await env.DB.batch(ids.map(id=>env.DB.prepare('DELETE FROM midad_leave_inbox WHERE owner_id=? AND student_id=?').bind(owner,id)));
+      return J({ok:true});
+    }
     if(Array.isArray(b.ack)){
       const owner=await teacherId(request,env);if(!owner)return J({error:'يلزم تسجيل دخول الأستاذ.'},401);
       const ids=b.ack.map(String).slice(0,200);
