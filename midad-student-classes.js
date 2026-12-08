@@ -38,7 +38,8 @@
   .mc-dots:active,.mc-dots:hover{background:#ffffff2e}
   .mc-dots svg{width:22px;height:22px;fill:currentColor}
   .mc-showhidden{justify-self:center;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:14px;padding:10px 16px;border-radius:12px;opacity:.75;cursor:pointer}
-  dialog.mc-menu{margin:auto auto 0;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:2px}
+  dialog.mc-menu{margin:auto auto 0;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:2px}
+  dialog.mc-menu[open]{display:grid}
   .mc-menu .mc-menu-title{display:block;padding:12px 14px 8px;font-size:15px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mc-menu button{width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:15px 14px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:start;cursor:pointer}
   .mc-menu button:hover,.mc-menu button:active{background:#8881}
