@@ -71,3 +71,15 @@ html:root body .anc-actions .anc-main:hover{background:var(--anc-c)!important;co
 html:root body.midad-night .anc-card{background:#22332b!important}
 html:root body.midad-night .anc-card h3{color:#eaf5f0!important}
 html:root body.midad-night .anc-actions .anc-ghost{color:#b9cdc6!important}
+
+/* التعليقات داخل البطاقة: صندوق هادئ باسم الطالب ونصه */
+html:root body .anc-comments{
+  display:grid;gap:6px;max-height:130px;overflow:auto;
+  background:color-mix(in srgb,var(--anc-c) 7%,white);
+  border-radius:12px;padding:9px 12px;
+}
+html:root body .anc-comment{display:grid;gap:1px;font-size:12.5px}
+html:root body .anc-comment b{color:var(--anc-c);font-size:12.5px}
+html:root body .anc-comment span{color:#4d625c;white-space:pre-wrap}
+html:root body.midad-night .anc-comments{background:color-mix(in srgb,var(--anc-c) 16%,#1d2c25)}
+html:root body.midad-night .anc-comment span{color:#c9dbd4}
