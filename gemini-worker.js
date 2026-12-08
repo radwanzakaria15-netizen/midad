@@ -414,7 +414,7 @@ Example: ${example}`;
     const mode = ["board","interactive","summary","slides","video","audio","chart","lessonpdf"].includes(input.mode) ? input.mode : ["board","interactive","summary"].includes(rawKind) ? rawKind : kind === "experience" ? "board" : "";
     const generationMode = ({slides:"summary",video:"interactive",audio:"summary",chart:"summary",lessonpdf:"summary"})[mode] || mode;
     if (!kind) return json({ error: "تعذر تحديد نوع المخرج. أعد فتح أداة التوليد وحاول مجدداً." }, 400, origin);
-    if (rawContent.length > 18000) return json({ error: "المصدر أطول من الحد الآمن (18 ألف حرف). قسّمه أو استخدم التلخيص المرحلي قبل إرساله حتى لا يُحذف أي جزء." }, 413, origin);
+    if (rawContent.length > 18000) return json({ error: "المصدر أطول من الحد الآمن (18 ألف حرف). قسّمه أو استخدم التلخيص المرحلي قبل إرساله حتى لا يُحذف أي جزء.", code: "SOURCE_TOO_LARGE", sourceLength: rawContent.length, maxLength: 18000, nextStep: "قسّم المصدر إلى أجزاء أو اعتمد ملخصاً مرحلياً ثم أعد الإرسال." }, 413, origin);
     if (!lessonTitle) return json({ error: "اكتب عنوان الدرس أولاً ثم اضغط إنشاء." }, 400, origin);
     if (["assessment", "activity", "task"].includes(kind) && !subject) return json({ error: "حدد المادة الدراسية أولاً." }, 400, origin);
     if (["assessment", "activity", "task"].includes(kind) && !level) return json({ error: "حدد المستوى الدراسي أولاً." }, 400, origin);
