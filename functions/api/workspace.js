@@ -1,3 +1,4 @@
+import {googleUser} from './_middleware.js';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 let joinReady=null;
 const ensureJoinTables=env=>joinReady||(joinReady=env.DB.batch([
@@ -5,16 +6,7 @@ const ensureJoinTables=env=>joinReady||(joinReady=env.DB.batch([
   env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_midad_joins_owner ON midad_class_joins(owner_id)'),
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
 ]).catch(e=>{joinReady=null;throw e}));
-async function teacherId(request,env){
-  const auth=request.headers.get('Authorization')||'';
-  const match=auth.match(/^Bearer\s+(.+)$/i);
-  if(!match) return null;
-  if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY) throw new Error('إعدادات التحقق من حساب الأستاذ غير مكتملة في Cloudflare.');
-  const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:'Bearer '+match[1]}});
-  if(!r.ok)return null;
-  const user=await r.json();
-  return user?.id||null;
-}
+const teacherId=async(request,env)=>(await googleUser(request,env))?.id||null;
 function publicStudentRecord(student){
   return {id:String(student?.id||''),name:String(student?.name||''),studentCode:String(student?.studentCode||''),classId:String(student?.classId||'')};
 }

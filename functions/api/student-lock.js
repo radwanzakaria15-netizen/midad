@@ -2,19 +2,14 @@
    GET ?code=  → {locked}
    POST {action:'unlock'|'set'|'remove', code, password, current}
    POST {action:'reset', code} + Authorization (الأستاذ، عند نسيان الطالب كلمته) */
-import {ensureLocks,findStudent,identity,findLock,sessionKey} from './_middleware.js';
+import {ensureLocks,findStudent,identity,findLock,sessionKey,googleUser} from './_middleware.js';
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 const hex=bytes=>Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
 async function derive(password,salt){
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},key,256));
 }
-async function teacherId(request,env){
-  const m=(request.headers.get('Authorization')||'').match(/^Bearer\s+(.+)$/i);
-  if(!m||!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY)return null;
-  const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:'Bearer '+m[1]}});
-  return r.ok?(await r.json())?.id||null:null;
-}
+const teacherId=async(request,env)=>(await googleUser(request,env))?.id||null;
 /* خمس محاولات خاطئة توقف الحساب 15 دقيقة. */
 async function checkPassword(env,s,lock,password){
   if(lock.blocked_until>Date.now())return J({error:'محاولات خاطئة كثيرة. انتظر 15 دقيقة.'},429);
@@ -40,9 +35,13 @@ export async function onRequestPost({request,env}){
     const b=await request.json().catch(()=>({})),s=await identity(env,b.code);
     if(!s)return J({error:'معرّف غير صالح'},401);
     const lock=await findLock(env,s),drop=()=>env.DB.prepare('DELETE FROM midad_student_locks WHERE owner_id=? AND student_id=?').bind(s.owner_id,s.student_id).run();
+    const registered=s.owner_id==='@account'&&await env.DB.prepare('SELECT 1 x FROM midad_logins WHERE account_code=?').bind(s.student_id).first();
+    if(registered&&b.action!=='reset')return J({error:'هذا الحساب يُدار من شاشة دخول الطالب.'},403);
     if(b.action==='reset'){
       if(await teacherId(request,env)!==(await findStudent(env,b.code))?.owner_id)return J({error:'غير مصرّح'},401);
-      await drop();return J({ok:true});
+      await drop();
+      if(registered)await env.DB.prepare('DELETE FROM midad_logins WHERE account_code=?').bind(s.student_id).run();
+      return J({ok:true});
     }
     if(b.action==='unlock'){
       if(!lock)return J({ok:true,key:''});

@@ -1,3 +1,4 @@
+import {googleUser} from './_middleware.js';
 /* functions/api/join.js — انضمام الطلاب إلى قسم عبر رمز QR
    • GET  /api/join?t=TOKEN        → معلومات القسم (عامة): اسم القسم والأستاذ
    • POST /api/join {token,name}   → ينشئ الطالب داخل القسم ويعيد معرّفه (6 أرقام)
@@ -24,13 +25,7 @@ function limited(request,max=15,win=10*60*1000){
   if(hits.size>3000)for(const[k,v]of hits)if(now-v.start>=win)hits.delete(k);
   return e.count>max;
 }
-async function teacherId(request,env){
-  const m=(request.headers.get('Authorization')||'').match(/^Bearer\s+(.+)$/i);
-  if(!m)return null;
-  if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY)throw new Error('إعدادات التحقق من حساب الأستاذ غير مكتملة.');
-  const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:'Bearer '+m[1]}});
-  if(!r.ok)return null;return(await r.json())?.id||null;
-}
+const teacherId=async(request,env)=>(await googleUser(request,env))?.id||null;
 const normName=n=>String(n||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const cleanName=n=>String(n||'').normalize('NFKC').replace(/[\u0000-\u001F\u007F<>]/g,'').replace(/\s+/g,' ').trim();
 const rid=()=>'s'+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(5))).map(b=>b.toString(36).padStart(2,'0')).join('');

@@ -87,7 +87,7 @@ export async function onRequestPost({request,env}){
       const m=await Q(env,'SELECT account_code FROM midad_memberships WHERE owner_id=? AND student_id=?',record.owner_id,record.student_id).first();
       if(m?.account_code===account.code)return listing(env,account);
       const lockId=m?{owner_id:'@account',student_id:m.account_code}:record;
-      if(await findLock(env,lockId))return J({error:'المعرّف الآخر محمي بكلمة مرور. أزلها منه أولاً.'},403);
+      if(await findLock(env,lockId))return J({error:'هذا المعرّف مرتبط بحساب آخر. اطلب من الأستاذ إعادة تعيينه.'},403);
       if(m){
         await env.DB.batch([Q(env,'UPDATE midad_memberships SET account_code=? WHERE account_code=?',account.code,m.account_code),Q(env,'DELETE FROM midad_accounts WHERE code=?',m.account_code)]);
       }else await Q(env,'INSERT INTO midad_memberships(owner_id,student_id,account_code) VALUES(?,?,?)',record.owner_id,record.student_id,account.code).run();

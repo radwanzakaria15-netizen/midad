@@ -13,8 +13,20 @@ export const ensureLocks=env=>ready||(ready=env.DB.batch([
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_student_locks(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, blocked_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,student_id))'),
   /* حساب الطالب في المنصة، والأقسام (سجلات الأساتذة) المضمومة إليه. */
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_accounts(code TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL)'),
-  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_memberships(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, account_code TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_memberships(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, account_code TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))'),
+  /* وسائل دخول الطالب: u:اسم_أو_بريد (بكلمة مرور) أو g:معرّف_حساب_Google */
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_logins(login TEXT PRIMARY KEY NOT NULL, account_code TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, blocked_until INTEGER NOT NULL DEFAULT 0)')
 ]).catch(e=>{ready=null;throw e}));
+/* مستخدم Supabase بشرط أن يكون حسابه مرتبطاً بـ Google، وإلا null. */
+export async function googleUser(request,env){
+  const t=(request.headers.get('Authorization')||'').match(/^Bearer\s+(.+)$/i);
+  if(!t)return null;
+  if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY)throw new Error('إعدادات التحقق من الحساب غير مكتملة في Cloudflare.');
+  const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:'Bearer '+t[1]}});
+  if(!r.ok)return null;
+  const u=await r.json(),meta=u?.app_metadata||{};
+  return u?.id&&(meta.providers||[meta.provider]).includes('google')?u:null;
+}
 /* هوية القفل: الحساب إن وُجد، وإلا سجل الطالب نفسه. */
 export async function identity(env,code){
   code=digits(code);if(!/^\d{6}$/.test(code))return null;
