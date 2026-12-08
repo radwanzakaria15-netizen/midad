@@ -109,7 +109,7 @@ window.midadDesignStrip=function(){
 };
 window.openDesignForm=function(i,mode){
  const D=DZ_DESIGNS[i],d=dzDefaults(i),gen=mode==="gen",f=(id,l,v,full)=>'<div class="form-field'+(full?' full':'')+'"><label>'+l+'</label><input id="dzf_'+id+'" value="'+escTask(v)+'"'+(gen&&(id==="subject"||id==="level")?' required maxlength="120"':'')+'></div>';
- const genFields=gen?'<div class="form-field full"><label>عنوان الدرس</label><input id="dzf_lesson" placeholder="مثال: دورة الماء في الطبيعة"></div><div class="form-field"><label>عدد الأسئلة</label><input id="dzf_count" type="number" min="3" max="30" value="8"></div><div class="form-field"><label>العلامة الكلية</label><input id="dzf_max" type="number" min="1" max="100" step="0.5" value="'+(D.kind==="واجب منزلي"?10:20)+'"></div><div class="form-field full"><label>نص الدرس (المصدر)</label><textarea id="dzf_source" rows="6" placeholder="الصق نص الدرس هنا، وسيُبنى النشاط عليه (80 حرفاً على الأقل)..."></textarea></div>':'';
+ const genFields=gen?'<div class="form-field full"><label>عنوان الدرس</label><input id="dzf_lesson" placeholder="مثال: دورة الماء في الطبيعة"></div><div class="form-field"><label>عدد الأسئلة</label><input id="dzf_count" type="number" min="3" max="30" value="8"></div><div class="form-field"><label>العلامة الكلية</label><input id="dzf_max" type="number" min="1" max="100" step="0.5" value="'+(D.kind==="واجب منزلي"?10:20)+'"></div><div class="form-field full"><label>مصدر النشاط</label><select id="dzf_srcType" onchange="dzSourceTypeChanged()"><option value="text">نص مكتوب أو ملصق</option><option value="pdf">ملف PDF</option><option value="word">ملف Word</option><option value="image">صورة</option></select></div><div class="form-field full" id="dzf_fileWrap" style="display:none"><label>رفع ملف الدرس</label><input id="dzf_file" type="file" onchange="dzReadSourceFile(this)"><small class="muted" id="dzf_status"></small></div><div class="form-field full"><label>نص الدرس (المصدر)</label><textarea id="dzf_source" rows="6" placeholder="الصق نص الدرس هنا، وسيُبنى النشاط عليه (80 حرفاً على الأقل)..."></textarea></div>':'';
  openModal(D.name+(gen?" — توليد نشاط":" — فتح في المحرّر"),gen?"سيُولَّد النشاط بالذكاء الاصطناعي ويُوضَع داخل هذا التصميم، ثم يمكنك تعديله.":"أدخل بيانات الورقة، وستظهر في المحرّر قابلة للتعديل.",'<div class="form-grid">'+f("title","عنوان الورقة",d.title,true)+f("institution","المؤسسة",d.institution)+f("directorate","مديرية التربية لولاية",d.directorate)+f("level","المستوى",d.level)+f("subject","المادة",d.subject)+f("year","السنة الدراسية",d.year)+f("duration","المدة",d.duration)+'<div class="form-field"><label>النوع</label><select id="dzf_kind">'+taskKinds.map(k=>'<option'+(k===D.kind?' selected':'')+'>'+k+'</option>').join("")+'</select></div>'+genFields+'</div><div class="modal-actions">'+(gen?'<button class="btn primary" id="dzGenBtn" onclick="dzGenerate('+i+')">✦ توليد النشاط</button>':'<button class="btn primary" onclick="dzOpenFromForm('+i+')">فتح في المحرّر</button>')+'<button class="btn light" onclick="closeModal()">إلغاء</button></div>');
 };
 function dzCollect(){
@@ -128,6 +128,29 @@ function dzBuildExercises(i,questions){
  }
  return out;
 }
+const DZ_ACCEPT={pdf:".pdf,application/pdf",word:".docx",image:"image/*"};
+window.dzSourceTypeChanged=function(){
+ const type=$("dzf_srcType").value,file=$("dzf_file");
+ $("dzf_fileWrap").style.display=type==="text"?"none":"";
+ file.accept=DZ_ACCEPT[type]||"";file.value="";$("dzf_status").textContent="";$("dzf_source").value="";
+};
+async function dzReadImage(file,onProgress){
+ if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>{s.remove();no(Error("تعذر تحميل قارئ الصور. تحقق من الإنترنت."))};document.head.appendChild(s)});
+ const subject=$("dzf_subject")?.value||"",lang=/فرنس/.test(subject)?"fra":/[إا]نجليز/.test(subject)?"eng":"ara";
+ const worker=await window.Tesseract.createWorker(lang,1,{logger:m=>{if(m.status==="recognizing text")onProgress("جارٍ قراءة الصورة "+Math.round(m.progress*100)+"%")}});
+ try{return (await worker.recognize(file)).data.text.trim()}finally{await worker.terminate()}
+}
+window.dzReadSourceFile=async function(input){
+ const file=input.files?.[0],out=$("dzf_source"),status=$("dzf_status"),type=$("dzf_srcType"),btn=$("dzGenBtn");if(!file)return;
+ input.disabled=type.disabled=btn.disabled=true;out.value="";status.textContent="جارٍ قراءة الملف...";
+ const progress=message=>{status.textContent=message};
+ try{
+  const text=type.value==="image"?await dzReadImage(file,progress):await window.midadExtractDocumentText(file,p=>{if(p?.message)progress(p.message)});
+  if(!text)throw Error("لم يُعثر على نص في الملف.");
+  out.value=text;status.textContent="تمت القراءة. راجع النص وصحّحه قبل التوليد.";
+ }catch(e){console.error(e);status.textContent=e?.message||"تعذرت قراءة الملف."}
+ finally{input.disabled=type.disabled=btn.disabled=false}
+};
 window.dzGenerate=async function(i){
  const c=dzCollect(),kind=c.kind,research=kind==="بحث";
  const lesson=($("dzf_lesson")?.value||"").trim(),content=$("dzf_source")?.value||"";
@@ -135,7 +158,7 @@ window.dzGenerate=async function(i){
  if(!lesson){toast("اكتب عنوان الدرس.");$("dzf_lesson")?.focus();return}
  if(!c.raw.subject||/^\.+$/.test(c.raw.subject)){toast("حدد المادة الدراسية.");$("dzf_subject")?.focus();return}
  if(!c.raw.level||/^\.+$/.test(c.raw.level)){toast("حدد المستوى الدراسي.");$("dzf_level")?.focus();return}
- if(content.trim().length<80){toast("ألصق نص الدرس (80 حرفاً على الأقل).");return}
+ if(content.trim().length<80){toast("أضف نص الدرس أو ارفع ملفه (80 حرفاً على الأقل).");return}
  if(!research&&(maxScore<=0||maxScore>100)){toast("اختر علامة كلية بين 1 و100.");return}
  if(!db?.aiEndpoint){toast("لم يُضبط رابط الذكاء الاصطناعي من الإعدادات.");return}
  const btn=$("dzGenBtn"),old=btn?.textContent;if(btn){btn.disabled=true;btn.textContent="يجري تحليل الدرس..."}
@@ -143,7 +166,7 @@ window.dzGenerate=async function(i){
  try{
   const prepared=await summarizeTaskSource(content,{lessonTitle:lesson,subject:c.raw.subject,level:c.raw.level},controller.signal,(done,total,pass)=>{if(btn)btn.textContent="تلخيص المصدر — المرحلة "+pass+" ("+done+"/"+total+")"});
   if(btn)btn.textContent="يجري توليد النشاط...";
-  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle:lesson,title:lesson,subject:c.raw.subject,level:c.raw.level,maxScore,questionCount:count,content:prepared.content,sourceUrl:"",sourceType:"text"})});
+  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle:lesson,title:lesson,subject:c.raw.subject,level:c.raw.level,maxScore,questionCount:count,content:prepared.content,sourceUrl:"",sourceType:$("dzf_srcType")?.value||"text"})});
   const rawText=await response.text();let payload={};
   try{payload=rawText?JSON.parse(rawText):{}}catch(_){throw Error("استجابة غير مفهومة من محرك الذكاء الاصطناعي. أعد المحاولة.")}
   if(!response.ok)throw Error(payload.error||"تعذر توليد النشاط.");
@@ -364,14 +387,29 @@ window.downloadTaskPdf=async function(id,part){
   if(!window.jspdf?.jsPDF)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   const d=t.generatedData||{},research=t.category==="بحث",answers=part==="answers",heading=research?"عناوين بحوث مقترحة":answers?"الإجابات النموذجية وسلم التنقيط":"أسئلة "+t.category+" رقم "+t.number,color=research?"#806aa0":answers?"#5579a8":"#537d68";
   const source=research?(d.suggestions||[]):(d.questions||[]);
-  const perPage=research?6:3,groups=[];for(let i=0;i<source.length;i+=perPage)groups.push(source.slice(i,i+perPage));if(!groups.length)groups.push([]);
   const PDF=window.jspdf.jsPDF,pdf=new PDF({orientation:"portrait",unit:"pt",format:"a4",compress:true});
-  for(let pageIndex=0;pageIndex<groups.length;pageIndex++){
-   const rows=groups[pageIndex].map((item,j)=>{const index=pageIndex*perPage+j;return research?'<li style="margin:0 0 24px;padding:0 5px 8px;break-inside:avoid">'+escTask(item)+'</li>':'<li style="margin:0 0 28px;padding:0 5px 12px;break-inside:avoid"><div style="font-weight:700">'+(index+1)+'. '+escTask(item.question)+'</div><div style="margin-top:10px;color:'+color+';font-size:18px;font-weight:700">العلامة: '+escTask(item.points)+' نقطة</div>'+(answers?'<div style="margin-top:12px;line-height:1.8;white-space:pre-wrap">'+escTask(item.answer)+'</div>':'')+'</li>'}).join("");
-   const page='<article dir="rtl" style="width:794px;height:1123px;box-sizing:border-box;padding:54px 64px 42px;background:#fff;color:#263b30;font-family:Tajawal,Arial,sans-serif;display:flex;flex-direction:column"><header style="border-bottom:3px solid '+color+';padding-bottom:18px;margin-bottom:24px;flex-shrink:0"><div style="font-size:16px;color:#718174;font-weight:700">مِداد · وثيقة تعليمية</div><h1 style="font-size:30px;line-height:1.45;margin:10px 0;color:#294b39">'+escTask(heading)+'</h1><div style="font-size:17px;color:#65786a"><b>المادة:</b> '+escTask(t.subject)+'　 <b>المستوى:</b> '+escTask(t.level)+'</div>'+(!research?'<div style="margin-top:9px;font-size:17px;color:'+color+';font-weight:700">العلامة الكلية: '+escTask(t.maxScore)+' / '+escTask(t.maxScore)+'</div>':'')+'</header><ol style="padding-right:28px;margin:0;font-size:21px;line-height:1.8;flex:1">'+rows+'</ol><footer style="margin-top:auto;border-top:1px solid #e1e9e0;padding-top:12px;font-size:13px;color:#879589;display:flex;justify-content:space-between"><span>مِداد — وثيقة معدّة للطباعة</span><span>صفحة '+(pageIndex+1)+' من '+groups.length+'</span></footer></article>';
-   const host=document.createElement("div");host.style.cssText="position:fixed;left:-20000px;top:0;z-index:-1";host.innerHTML=page;document.body.appendChild(host);
-   try{const canvas=await window.html2canvas(host.firstElementChild,{scale:1.5,backgroundColor:"#fff",useCORS:true});if(pageIndex>0)pdf.addPage();pdf.addImage(canvas.toDataURL("JPEG",.96),"JPEG",0,0,595.28,841.89)}finally{host.remove()}
-  }
+  const rows=source.map((item,i)=>research?'<li style="margin:0 0 24px;padding:0 5px 8px">'+(i+1)+'. '+escTask(item)+'</li>':'<li style="margin:0 0 28px;padding:0 5px 12px"><div style="font-weight:700">'+(i+1)+'. '+escTask(item.question)+'</div><div style="margin-top:10px;color:'+color+';font-size:18px;font-weight:700">العلامة: '+escTask(item.points)+' نقطة</div>'+(answers?'<div style="margin-top:12px;line-height:1.8;white-space:pre-wrap">'+escTask(item.answer)+'</div>':'')+'</li>');
+  const header='<header style="border-bottom:3px solid '+color+';padding-bottom:18px;margin-bottom:24px;flex-shrink:0"><div style="font-size:16px;color:#718174;font-weight:700">مِداد · وثيقة تعليمية</div><h1 style="font-size:30px;line-height:1.45;margin:10px 0;color:#294b39">'+escTask(heading)+'</h1><div style="font-size:17px;color:#65786a"><b>المادة:</b> '+escTask(t.subject)+'　 <b>المستوى:</b> '+escTask(t.level)+'</div>'+(!research?'<div style="margin-top:9px;font-size:17px;color:'+color+';font-weight:700">العلامة الكلية: '+escTask(t.maxScore)+' / '+escTask(t.maxScore)+'</div>':'')+'</header>';
+  // الترقيم داخل النص فقط (list-style:none)، والترويسة في الصفحة الأولى فقط.
+  const build=(items,first,label)=>'<article dir="rtl" style="width:794px;min-height:1123px;box-sizing:border-box;padding:54px 64px 42px;background:#fff;color:#263b30;font-family:Tajawal,Arial,sans-serif;display:flex;flex-direction:column">'+(first?header:'')+'<ol style="list-style:none;padding:0;margin:0;font-size:21px;line-height:1.8;flex:1">'+items.join("")+'</ol><footer style="margin-top:auto;border-top:1px solid #e1e9e0;padding-top:12px;font-size:13px;color:#879589;display:flex;justify-content:space-between"><span>مِداد — وثيقة معدّة للطباعة</span><span>'+label+'</span></footer></article>';
+  const host=document.createElement("div");host.style.cssText="position:fixed;left:-20000px;top:0;z-index:-1";document.body.appendChild(host);
+  try{
+   if(document.fonts?.ready)await document.fonts.ready;
+   // نملأ كل صفحة بقدر ما تتسع له حسب الارتفاع الفعلي للأسئلة.
+   const groups=[[]];
+   for(const row of rows){
+    const current=groups[groups.length-1];
+    host.innerHTML=build([...current,row],groups.length===1,"صفحة");
+    if(current.length&&host.firstElementChild.offsetHeight>1123)groups.push([row]);else current.push(row);
+   }
+   for(let pageIndex=0;pageIndex<groups.length;pageIndex++){
+    host.innerHTML=build(groups[pageIndex],pageIndex===0,"صفحة "+(pageIndex+1)+" من "+groups.length);
+    const canvas=await window.html2canvas(host.firstElementChild,{scale:1.5,backgroundColor:"#fff",useCORS:true});
+    if(pageIndex>0)pdf.addPage();
+    const fit=Math.min(595.28/canvas.width,841.89/canvas.height),w=canvas.width*fit;
+    pdf.addImage(canvas.toDataURL("JPEG",.96),"JPEG",(595.28-w)/2,0,w,canvas.height*fit);
+   }
+  }finally{host.remove()}
   pdf.save((research?"عناوين-بحوث":answers?"الإجابات-النموذجية":"الأسئلة")+"-"+(t.number||"")+".pdf");
  }catch(e){console.error(e);toast("تعذر تجهيز PDF. تحقق من الاتصال ثم أعد المحاولة.")}
 };
