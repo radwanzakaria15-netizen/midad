@@ -261,7 +261,7 @@ html body .quick{padding:12px!important}
 html body .mobile-nav button{font-size:11px!important}
 html body .mobile-nav button span{width:36px!important;height:26px!important}
 }
-</style><link rel="stylesheet" href="./midad-polish.css?v=20261208-polish-5"><link rel="stylesheet" href="./midad-ann-c.css?v=2"><link rel="stylesheet" href="./midad-mockup.css?v=20261208-mockup-1"></head>
+</style><link rel="stylesheet" href="./midad-polish.css?v=20261208-polish-5"><link rel="stylesheet" href="./midad-ann-c.css?v=2"></head>
 <body>
 <div class="app">
 <header class="topbar">
@@ -297,11 +297,11 @@ html body .mobile-nav button span{width:36px!important;height:26px!important}
 <main id="main"></main>
 </div>
 <nav class="mobile-nav">
- <button data-page="settings" onclick="midadOpenMore()"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>إعدادات</button>
- <button data-page="activities" onclick="navigate('activities')"><span><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/><path d="m19 16 .9 2.1L22 19l-.9-2.1L16 19l2.1-.9z"/></svg></span>الأنشطة</button>
+ <button data-page="classes" onclick="navigate('classes')"><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></span>الأقسام</button>
+ <button data-page="students" onclick="navigate('students')"><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20z"/><path d="M16 6a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2"/></svg></span>التلاميذ</button>
  <button class="active" data-page="home" onclick="navigate('home')"><span><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</button>
  <button data-page="lessons" onclick="navigate('lessons')"><span><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg></span>الدروس</button>
- <button data-page="classes" onclick="navigate('classes')"><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></span>الأقسام</button>
+ <button data-page="activities" onclick="navigate('activities')"><span><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/><path d="m19 16 .9 2.1L22 19l-.9-2.1L16 19l2.1-.9z"/></svg></span>الأنشطة</button>
 </nav>
 </div>
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><section class="modal" id="modal"></section></div>
@@ -336,7 +336,7 @@ function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,
 function dateNow(){return new Date().toISOString().slice(0,10)}
 function dateLabel(d){if(!d)return '—';try{return new Date(d+'T12:00:00').toLocaleDateString('ar-DZ',{year:'numeric',month:'short',day:'numeric'})}catch(e){return d}}
 function count(arr){const n=typeof arr==='number'?arr:(arr&&arr.length)||0;return n.toLocaleString('ar-DZ')}
-function pageHead(kicker,title,desc,action){return '<div class="page-head'+(kicker==='مساحة العمل'?' ph-home':kicker==='ساحة القسم'?' ph-posts':'')+'"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(action||'')+'</div>'}
+function pageHead(kicker,title,desc,action){return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(action||'')+'</div>'}
 function empty(title,desc,button){return '<div class="empty"><strong>'+title+'</strong><span>'+desc+'</span>'+(button?'<div style="margin-top:14px">'+button+'</div>':'')+'</div>'}
 function btn(label,fn,kind='primary',icon=''){return '<button class="btn '+kind+'" onclick="'+fn+'">'+(icon?icon+' ':'')+label+'</button>'}
 function uiIcon(name){return ({classes:"<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"7\" rx=\"2\"/></svg>",students:"<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20v-1.5a6 6 0 0 1 12 0V20z\"/><path d=\"M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2\"/></svg>",lessons:"<svg viewBox=\"0 0 24 24\"><path d=\"M5 3h10l4 4v14H5z\"/><path d=\"M14 3v5h5M8 12h8M8 16h8\"/></svg>",activities:"<svg viewBox=\"0 0 24 24\"><path d=\"m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z\"/><path d=\"m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z\"/></svg>"}[name]||'')}
