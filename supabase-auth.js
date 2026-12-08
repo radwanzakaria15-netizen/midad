@@ -207,7 +207,7 @@
     gate.style.display='none';document.body.classList.add('midad-authenticated');
   }
   function showGate(){
-    if(window.midadJoinMode)return;
+    if(window.midadJoinMode||document.body.classList.contains('student-mode'))return;
     if(typeof window.closeModal==='function')window.closeModal();
     document.body.classList.remove('midad-guest');currentUser=null;document.body.classList.remove('midad-authenticated');
     gate.style.display='grid';window.midadAuthMode('login');
