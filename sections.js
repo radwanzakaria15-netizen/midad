@@ -151,6 +151,17 @@ window.dzReadSourceFile=async function(input){
  }catch(e){console.error(e);status.textContent=e?.message||"تعذرت قراءة الملف."}
  finally{input.disabled=type.disabled=btn.disabled=false}
 };
+// ذاكرة قصيرة للأسئلة المولدة لكل (مادة + درس) حتى لا تتكرر.
+const historyKey=(subject,lesson)=>(String(subject).trim()+"|"+String(lesson).trim()).replace(/\s+/g," ");
+function previousQuestions(subject,lesson){
+ const key=historyKey(subject,lesson),saved=(db.activities||[]).filter(a=>a.kind==="task"&&historyKey(a.subject,a.lessonTitle)===key).flatMap(a=>[...(a.generatedData?.questions||[]).map(q=>q.question),...(a.generatedData?.suggestions||[])]);
+ return [...new Set([...saved,...(db.aiHistory?.[key]||[])].filter(Boolean).map(x=>String(x).slice(0,200)))].slice(-30);
+}
+function rememberQuestions(subject,lesson,result){
+ const key=historyKey(subject,lesson),fresh=[...(result.questions||[]).map(q=>q.question),...(result.suggestions||[])].filter(Boolean).map(x=>String(x).slice(0,200));
+ const all={...(db.aiHistory||{})},list=[...(all[key]||[]),...fresh].slice(-30);delete all[key];all[key]=list;
+ db.aiHistory=Object.fromEntries(Object.entries(all).slice(-20));save();
+}
 window.dzGenerate=async function(i){
  const c=dzCollect(),kind=c.kind,research=kind==="بحث";
  const lesson=($("dzf_lesson")?.value||"").trim(),content=$("dzf_source")?.value||"";
@@ -166,11 +177,12 @@ window.dzGenerate=async function(i){
  try{
   const prepared=await summarizeTaskSource(content,{lessonTitle:lesson,subject:c.raw.subject,level:c.raw.level},controller.signal,(done,total,pass)=>{if(btn)btn.textContent="تلخيص المصدر — المرحلة "+pass+" ("+done+"/"+total+")"});
   if(btn)btn.textContent="يجري توليد النشاط...";
-  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle:lesson,title:lesson,subject:c.raw.subject,level:c.raw.level,maxScore,questionCount:count,content:prepared.content,sourceUrl:"",sourceType:$("dzf_srcType")?.value||"text"})});
+  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle:lesson,title:lesson,subject:c.raw.subject,level:c.raw.level,maxScore,questionCount:count,content:prepared.content,sourceUrl:"",sourceType:$("dzf_srcType")?.value||"text",avoidQuestions:previousQuestions(c.raw.subject,lesson)})});
   const rawText=await response.text();let payload={};
   try{payload=rawText?JSON.parse(rawText):{}}catch(_){throw Error("استجابة غير مفهومة من محرك الذكاء الاصطناعي. أعد المحاولة.")}
   if(!response.ok)throw Error(payload.error||"تعذر توليد النشاط.");
   const result=payload.result||payload,d=c.d;
+  rememberQuestions(c.raw.subject,lesson,result);
   if(research){
    if(!Array.isArray(result.suggestions)||!result.suggestions.length)throw Error("لم تُستخرج عناوين بحث. أعد المحاولة.");
    d.suggestions=result.suggestions.map(x=>escTask(x));
@@ -353,13 +365,14 @@ window.generateTaskFromSource=async function(e){
    prepared={...prepared,content:approvedSummary,summaryLength:approvedSummary.length};
   }
   if(button)button.textContent="يجري إنشاء "+kind+"...";
-  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle,title:lessonTitle,subject,level,maxScore,questionCount,content:prepared.content,sourceUrl,sourceType:type})});
+  const response=await fetch(db.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({kind:"task",taskCategory:kind,category:kind,lessonTitle,title:lessonTitle,subject,level,maxScore,questionCount,content:prepared.content,sourceUrl,sourceType:type,avoidQuestions:previousQuestions(subject,lessonTitle)})});
   const raw=await response.text();let payload={};
   try{payload=raw?JSON.parse(raw):{}}catch(_){throw Error("أعاد محرك الذكاء الاصطناعي استجابة غير مفهومة. أعد المحاولة.")}
   if(!response.ok)throw Error(payload.error||"تعذر إنشاء النشاط.");
   const result=payload.result||payload;
   if(kind==="بحث"&&(!Array.isArray(result.suggestions)||!result.suggestions.length))throw Error("لم يتم استخراج عناوين بحث. أعد المحاولة.");
   if(kind!=="بحث"&&(!Array.isArray(result.questions)||!result.questions.length))throw Error("لم يتم إنشاء أسئلة صالحة.");
+  rememberQuestions(subject,lessonTitle,result);
   const number=numberFor(kind),title=kind==="بحث"?"عناوين بحوث مقترحة — "+subject:kind+" رقم "+number;
   const item={id:taskId(),kind:"task",category:kind,number,title,lessonTitle,subject,level,maxScore:kind==="بحث"?null:maxScore,dueDate:kind==="واجب منزلي"?dueDate:"",assignment:{scope:targetType,classId:targetClassId,studentId:targetStudentId},generatedData:result,sourceType:type,sourceUrl,sourceOriginalLength:prepared.sourceLength,sourceSummarized:prepared.summarized,sourceSummaryPasses:prepared.passes,sourceSummary:prepared.summarized?prepared.content:"",sourceSummaryLength:prepared.summaryLength,sourceSummaryChunksProcessed:prepared.chunksProcessed,sourceSummaryLastPassChunks:prepared.lastPassChunks,created:new Date().toISOString()};
   db.activities=db.activities||[];db.activities.push(item);save();closeModal();render();toast(prepared.summarized?"تم تلخيص المصدر الطويل مرحلياً ثم إنشاء النشاط.":kind==="بحث"?"تم استخراج عناوين البحوث.":"تم إنشاء النشاط وملفا الأسئلة والإجابات.");

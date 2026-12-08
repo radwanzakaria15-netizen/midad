@@ -75,6 +75,8 @@ async function pollinationsChat(env, prompt, options = {}) {
         { role: "user", content: prompt }
       ],
       temperature: options.temperature ?? 0.35,
+      // بذرة عشوائية حتى لا يتكرر الرد نفسه للطلب نفسه.
+      seed: Math.floor(Math.random() * 2147483647),
       max_tokens: options.max_tokens ?? 3000,
       response_format: { type: "json_object" }
     })
@@ -83,6 +85,7 @@ async function pollinationsChat(env, prompt, options = {}) {
   if (!response.ok) {
     throw new Error(clean(data?.error?.message || data?.message || ("Pollinations HTTP " + response.status), 400));
   }
+  if (options.meta) options.meta.finish = data?.choices?.[0]?.finish_reason || "";
   const text = data?.choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim()) throw new Error("لم تُرجع Pollinations محتوى نصياً.");
   return text.trim();
@@ -380,6 +383,7 @@ Example: ${example}`;
         : "أنشئ تقويماً قصيراً من خمسة أسئلة واضحة ومتنوعة مرتبطة بالدرس، مع إجابة نموذجية دقيقة لكل سؤال. اجعل الأسئلة مستقلة وقابلة للطباعة، ولا تحوّل التقويم إلى لعبة.";
     }
 
+    const avoid = Array.isArray(input.avoidQuestions) ? input.avoidQuestions.slice(-30).map(q => clean(q, 200)).filter(Boolean) : [];
     const prompt = [
       "أنت مصمم تعلم ومساعد تربوي متخصص. أخرج محتوى عربياً سليماً مناسباً للمستوى.",
       "المادة: " + (subject || "غير محددة"),
@@ -388,25 +392,31 @@ Example: ${example}`;
       kind === "task" ? "نوع المهمة المطلوب: " + taskCategory + (taskCategory === "بحث" ? " — المطلوب عناوين فقط" : " — العلامة الكلية: " + maxScore + " نقطة") : "",
       content ? "المصدر الذي يجب تحليله والالتزام به:\n" + content : "لم يرفق الأستاذ نص الدرس. استخدم المعرفة الدراسية العامة الموثوقة، وتجنب الادعاءات الدقيقة غير المؤكدة.",
       sourceUrl ? "رابط المصدر الذي أرفقه الأستاذ (لا تدّع أنك شاهدت الفيديو أو استخرجت تفريغه ما لم يكن نصه مرفقاً): " + sourceUrl : "",
+      content ? "قد يحتوي المصدر على تشوهات من استخراج PDF (حروف مقلوبة مثل «األول» بدل «الأول» أو كلمات مقطعة). صحّحها في ما تكتبه ولا تنقلها كما هي." : "",
       content ? "تعليمات إلزامية: استخرج الأفكار الأساسية من المصدر، لا تحذف فكرة جوهرية، لا تضف معلومة تناقضه، ولا تختلق حقائق. إذا كان المصدر لا يكفي لإثبات معلومة فلا تقدمها كحقيقة." : "",
       templateRequest ? "نوع القالب المطلوب: " + docTypeLabel + " (" + docType + ") — عدد البنود: " + questionCount : "",
       "النمط المطلوب: " + (kind === "task" ? "تكليف تعليمي من نوع " + taskCategory : mode === "lessonpdf" ? "درس تعليمي متكامل بصياغة تربوية جاهزة للطباعة في PDF" : mode === "slides" ? "ملخص إبداعي على هيئة شرائح عرض متتابعة" : mode === "video" ? "سيناريو ملخص فيديو بمشاهد متتابعة" : mode === "audio" ? "نص ملخص صوتي مترابط صالح للقراءة بصوت عربي" : mode === "chart" ? "مخطط بياني أو مفاهيمي واضح" : generationMode === "board" ? "الشرح بالسبورة" : generationMode === "interactive" ? "الشرح التفاعلي" : "الملخص الممتع"),
       task,
+      "رقم النسخة: " + Math.floor(Math.random() * 1000000) + ". نوّع في اختيار الأفكار وصيغ الأسئلة وترتيبها.",
+      avoid.length ? "هذه أسئلة استُعملت سابقاً. لا تكررها ولا تُعد صياغتها، وتناول جوانب أخرى من الدرس:\n- " + avoid.join("\n- ") : "",
       "أعد JSON صالحاً فقط، دون Markdown أو مقدمة أو نص خارجه، ووفق البنية التالية حرفياً:",
       format
     ].filter(Boolean).join("\n");
 
     try {
       const maxTokens = kind === "activity" ? 1800 : kind === "revision" ? 6000 : kind === "task" || templateRequest ? 6000 : mode === "lessonpdf" ? 6500 : 4500;
-      let parsed = null;
+      let parsed = null, lastText = "";
+      const meta = {};
       for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
         const text = await pollinationsChat(env, attempt ? prompt + "\nمهم: أعد كائن JSON واحداً صالحاً ومكتملاً فقط، بنص مختصر، دون أي نص خارجه." : prompt, {
           temperature: attempt ? 0.2 : 0.35,
-          max_tokens: attempt ? Math.round(maxTokens * 1.6) : maxTokens
+          max_tokens: attempt ? Math.round(maxTokens * 1.6) : maxTokens,
+          meta
         });
+        lastText = text;
         try { parsed = parseModelJson(text); } catch { parsed = null; }
       }
-      if (!parsed) return json({ error: "تعذر قراءة صيغة النتيجة. أعد المحاولة." }, 502, origin);
+      if (!parsed) return json({ error: "تعذر قراءة صيغة النتيجة. أعد المحاولة. [v2 " + (meta.finish || "?") + " " + lastText.length + "]" }, 502, origin);
 
       if (kind === "experience") {
         if (!Array.isArray(parsed.sections) || !parsed.sections.length) return json({ error: "نتيجة الدرس غير مكتملة." }, 502, origin);
