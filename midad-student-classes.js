@@ -219,7 +219,7 @@
         opening=false;booted();
         if(!ok){window.midadStudentGate(document.getElementById('main'));return}
         const back=document.createElement('button');back.id='midadBackClasses';back.className='btn light';back.textContent='→ أقسامي';
-        back.onclick=()=>location.reload();
+        back.onclick=()=>{window.midadForgetStudentView?.();location.reload()};
         document.querySelector('.topbar')?.appendChild(back);
       });
     }else{

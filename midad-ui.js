@@ -78,7 +78,8 @@ function unlockBackgroundScroll() {
   document.body.style.width = previous.width || "";
   document.body.style.overflow = previous.overflow || "";
   savedBodyStyles = null;
-  window.scrollTo(0, backgroundScrollY);
+  // "instant" ضرورية: html{scroll-behavior:smooth} كانت تجعل الصفحة تصعد ثم تنزل.
+  window.scrollTo({ top: backgroundScrollY, behavior: "instant" });
 }
 
 function show(kind, message, options = {}) {
