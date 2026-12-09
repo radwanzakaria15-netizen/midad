@@ -39,7 +39,7 @@ export function studentTask(t){
     return{...t,generatedData:{...d,questions}};
   }
   if(t.category==='استجواب')return{...t,generatedData:{...d,questions:d.questions.map(q=>({question:q.question,points:q.points}))}};
-  return t;
+  return{...t,generatedData:{...d,questions:d.questions.map(q=>{if(!q||typeof q!=='object')return q;const{answer,a,...rest}=q;return rest})}};
 }
 export function tasksForStudent(w,student){
   const classId=String(student&&student.classId||'');

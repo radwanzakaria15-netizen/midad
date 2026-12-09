@@ -5,6 +5,12 @@
 import {isTyped,isPublished,gradeAnswers} from "./_activities.js";
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const out=r=>({k:r.k,id:r.id,type:r.type,studentId:r.student_id,studentName:r.student_name,classId:r.class_id,refId:r.ref_id,data:JSON.parse(r.data||"{}"),created:r.created});
+/* نتيجة التصحيح الآلي لا تغادر الخادم نحو الطالب قبل أن يُرسلها الأستاذ (صف feedback) */
+const hideResult=x=>{
+  if(x.type!=="submission"||!x.data.interactive)return x;
+  const{text,file,audio,answers,late}=x.data;
+  return{...x,data:{text,file,audio,answers,late,interactive:true,pending:true}};
+};
 const outAnn=r=>({id:r.id,classId:r.class_id,created:r.created,...JSON.parse(r.data||"{}")});
 const Q=(env,sql,...a)=>env.DB.prepare(sql).bind(...a);
 /* إنشاء الجدول تلقائياً (سبب شائع لعدم ظهور الإعلانات: الجدول غير موجود فيفشل كل طلب) */
@@ -68,7 +74,9 @@ export async function onRequestGet({request,env}){
         Q(env,"SELECT data,created FROM midad_student_actions WHERE k=? AND type='schedule'","schedule:"+s.classId).first(),
         Q(env,"SELECT COUNT(*) n FROM midad_student_actions WHERE class_id=? AND type IN ('submission','quiz') AND created>=?",s.classId,wk).first()]);
       const anns=an.results.map(outAnn).filter(n=>visible(n,s.id,now)).map(n=>n.kind==="quiz"?{...n,questions:(n.questions||[]).map(x=>({q:x.q,options:x.options}))}:n),okIds=new Set(anns.map(n=>n.id));
-      return J({announcements:anns,actions:[...a.results.filter(r=>okIds.has(r.ref_id)),...b.results].map(out),schedule:sc?{...JSON.parse(sc.data||"{}"),updated:sc.created}:null,garden:{week:(gd&&gd.n)||0,students:(p.workspace.students||[]).filter(x=>x.classId===s.classId).length}});
+      const sent=new Set(b.results.filter(r=>r.type==="feedback").map(r=>r.ref_id));
+      const mine=b.results.map(out).map(x=>sent.has(x.refId)?x:hideResult(x));
+      return J({announcements:anns,actions:[...a.results.filter(r=>okIds.has(r.ref_id)).map(out),...mine],schedule:sc?{...JSON.parse(sc.data||"{}"),updated:sc.created}:null,garden:{week:(gd&&gd.n)||0,students:(p.workspace.students||[]).filter(x=>x.classId===s.classId).length}});
     }
     const ids=await teacherClasses(request);if(!ids)return J({error:"غير مصرّح"},401);
     if(!ids.length)return J({actions:[]});
@@ -200,6 +208,6 @@ export async function onRequestPost({request,env}){
     const id=type==="comment"?"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6):"";
     const k=type==="comment"?id:`${type}:${s.id}:${ref}`,created=new Date().toISOString();
     await Q(env,"INSERT INTO midad_student_actions(k,id,type,student_id,student_name,class_id,ref_id,data,created) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(k) DO UPDATE SET data=excluded.data,created=excluded.created,student_name=excluded.student_name",k,id||k,type,s.id,s.name,s.classId,ref,json,created).run();
-    return J({ok:true,action:out({k,id:id||k,type,student_id:s.id,student_name:s.name,class_id:s.classId,ref_id:ref,data:json,created})});
+    return J({ok:true,action:hideResult(out({k,id:id||k,type,student_id:s.id,student_name:s.name,class_id:s.classId,ref_id:ref,data:json,created}))});
   }catch(e){console.error(e);return J({error:"تعذر الحفظ"},500)}
 }
