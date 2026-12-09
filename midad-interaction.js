@@ -202,7 +202,7 @@ function markSubs(){
   const sub=of("submission",t.id).some(x=>x.studentId===st.id),fb=of("feedback",t.id).some(x=>x.studentId===st.id);
   let b=box.querySelector(".mdsub");
   if(!b){b=document.createElement("button");b.className="btn small mdsub";b.setAttribute("onclick","midadSubmitOpen('"+t.id+"')");box.appendChild(b)}
-  const q=t.category==="استجواب",ty=isTyped(t),label=fb?"✓ أُرجع إليك":sub?(ty?"✓ عرض نتيجتي":q?"✓ تمت الإجابة":"✓ تم التسليم"):(ty?"ابدأ الإجابة":q?"أجب الآن":"تسليم"),cls="btn small mdsub "+(sub||fb?"light mddone":"secondary");
+  const q=t.category==="استجواب",ty=isTyped(t),label=fb?(ty?"✓ عرض نتيجتي":"✓ أُرجع إليك"):sub?(ty?"✓ تم التسليم":q?"✓ تمت الإجابة":"✓ تم التسليم"):(ty?"ابدأ الإجابة":q?"أجب الآن":"تسليم"),cls="btn small mdsub "+(sub||fb?"light mddone":"secondary");
   if(b.textContent!==label)b.textContent=label;if(b.className!==cls)b.className=cls;
  });
 }
@@ -466,7 +466,16 @@ window.midadActSend=async function(tid){
  if(b&&b.isConnected)b.disabled=false;
  if(ok){ACT=null;markSubs();window.midadActResult(tid)}
 };
-/* عرض نتيجة نشاط تفاعلي (للطالب بعد التسليم وللأستاذ في التسليمات) */
+/* قبل إرسال الأستاذ للنتيجة: الطالب يرى إجاباته فقط */
+function actAnswersOnly(t,x){
+ const A=(x.data||{}).answers||[],qs=(t.generatedData&&t.generatedData.questions)||[];
+ return '<div class="sub-qa-list">'+qs.map((q,i)=>{
+  const ty=qTy(t,q),a=A[i];
+  const s=ty==="tf"?(a===true?"صحيحة":a===false?"خاطئة":""):ty==="mc"?(a>=0?(q.options||[])[a]:""):ty==="match"?(q.left||[]).map((l,j)=>l+" ← "+((a||[])[j]||"—")).join("\n"):String(a||"").trim();
+  return '<section class="sub-qa"><div class="sub-q"><span class="sub-n">'+(i+1)+'</span><p>'+E(q.question)+'</p><small>'+E(q.points)+' ن</small></div><div class="sub-a'+(s?"":" none")+'"><span class="sub-a-label">إجابتك</span><p style="white-space:pre-wrap">'+E(s||"لم يُجب عن هذا السؤال")+'</p></div></section>';
+ }).join("")+'</div>';
+}
+/* عرض نتيجة نشاط تفاعلي (للطالب بعد إرسال الأستاذ لها وللأستاذ في التسليمات) */
 function actReview(t,x,who){
  const d=x.data||{},qs=(t.generatedData&&t.generatedData.questions)||[],R=d.result||[],A=d.answers||[],lbl=who==="teacher"?"إجابة الطالب":"إجابتك";
  return '<div class="sub-qa-list">'+qs.map((q,i)=>{
@@ -483,8 +492,10 @@ window.midadActResult=function(tid){
  const st=me(),t=(db.activities||[]).find(x=>x.id===tid),x=st&&of("submission",tid).find(s=>s.studentId===st.id);
  if(!t||!x)return;const d=x.data||{};
  if(!d.interactive){toast("حُفظت إجابتك لكن لم تصل نتيجة التصحيح بعد. أعد فتح النشاط بعد قليل.");return}
- const fb=of("feedback",tid).find(s=>s.studentId===st.id);
- openModal("نتيجتي: "+E(t.title||t.category),"سُلّم "+day(x.created),'<div class="act-score"><b>'+E(d.score)+' / '+E(d.autoTotal)+'</b><span>'+(d.hasOpen?"نتيجة الأسئلة المصحَّحة آلياً. الأسئلة المفتوحة يصحّحها الأستاذ.":"نتيجتك في هذا النشاط")+'</span></div>'+(fb?'<div style="margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--line)"><b>ملاحظة الأستاذ'+(fb.data.score!=null?" · "+E(fb.data.score)+" / "+E(fb.data.max):"")+'</b>'+(fb.data.note?'<p style="margin:6px 0 0;white-space:pre-wrap;line-height:1.8">'+E(fb.data.note)+'</p>':"")+'</div>':"")+actReview(t,x,"student")+'<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+ const fb=of("feedback",tid).find(s=>s.studentId===st.id),close='<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>';
+ if(!fb||!d.result){openModal("إجاباتي: "+E(t.title||t.category),"سُلّم "+day(x.created),'<p class="pill blue">تم التسليم. تظهر النتيجة والتصحيح بعد أن يرسلها الأستاذ.</p>'+actAnswersOnly(t,x)+close,true);return}
+ const given=fb.data.score!=null;
+ openModal("نتيجتي: "+E(t.title||t.category),"سُلّم "+day(x.created),'<div class="act-score"><b>'+E(given?fb.data.score:d.score)+' / '+E(given?fb.data.max:d.autoTotal)+'</b><span>'+(!given&&d.hasOpen?"نتيجة الأسئلة المصحَّحة آلياً.":"نتيجتك في هذا النشاط")+'</span></div>'+((fb.data.note||fb.data.audio)?'<div style="margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--line)"><b>ملاحظة الأستاذ</b>'+(fb.data.note?'<p style="margin:6px 0 0;white-space:pre-wrap;line-height:1.8">'+E(fb.data.note)+'</p>':"")+audioHtml(fb.data.audio)+'</div>':"")+actReview(t,x,"student")+close,true);
 };
 const SW=window.midadStudentTab;
 window.midadStudentTab=function(v){SW.apply(this,arguments);if(v==="announcements")annView()};
@@ -1012,7 +1023,24 @@ window.midadSubs=async function(tid){
   if(!x)return '<article class="sub-card sub-empty"><div class="sub-head"><div>'+nameBtn(s,tid)+'<small>لم يسلّم بعد</small></div></div></article>';
   const pills=(x.data.late?'<span class="pill rose">متأخر</span>':"")+(x.data.interactive?'<span class="pill blue">تصحيح آلي · '+E(x.data.score)+' / '+E(x.data.autoTotal)+'</span>':"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+(!f&&dr?'<span class="pill blue">مقترح الذكاء · '+E(dr.score)+" / "+E(dr.max)+'</span>':"");
   return '<article class="sub-card"><div class="sub-head"><div>'+nameBtn(s,tid)+'<small>سُلّم '+day(x.created)+'</small></div><div class="sub-pills">'+pills+'</div></div>'+subBody(x,t)+(x.data.audio?audioHtml(x.data.audio):"")+'<div class="sub-actions">'+(x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+((x.data.interactive&&!x.data.hasOpen)?"":'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(dr?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>')+'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button></div></article>'}).join("");
- openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+ openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(unsent(tid).length?'<button class="btn primary" id="sendAllGo" onclick="midadSendAll(\''+tid+'\')">إرسال النتائج للطلبة ('+unsent(tid).length+')</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+};
+/* تسليمات مصحَّحة آلياً بالكامل ولم تُرسل نتيجتها بعد */
+function unsent(tid){const f=of("feedback",tid);return of("submission",tid).filter(x=>x.data.interactive&&!x.data.hasOpen&&!f.some(y=>y.studentId===x.studentId))}
+window.midadSendAll=async function(tid){
+ const list=unsent(tid);if(!list.length)return;
+ if(!await ui.confirm("ستصل النتيجة والتصحيح إلى "+list.length+" من الطلبة. هل تريد الإرسال؟",{title:"إرسال النتائج",okText:"أرسل"}))return;
+ const b=$("#sendAllGo");if(b)b.disabled=true;
+ let fail=0;
+ for(const x of list){
+  try{
+   const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({feedback:{studentId:x.studentId,refId:tid,score:x.data.score,max:x.data.total,note:""}})});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.action){remote=remote.filter(y=>y.k!==j.action.k);remote.push(j.action)}else fail++;
+  }catch(e){fail++}
+ }
+ toast(fail?"أُرسلت "+(list.length-fail)+" وتعذّر إرسال "+fail+". أعد المحاولة.":"أُرسلت النتائج إلى الطلبة.");
+ midadSubs(tid);
 };
 window.midadFb=function(tid,sid){
  const s=(db.students||[]).find(x=>x.id===sid),f=of("feedback",tid).find(x=>x.studentId===sid),dr=aiDrafts[tid+":"+sid],sub0=of("submission",tid).find(x=>x.studentId===sid),d=dr?{score:dr.score,max:dr.max,note:dr.note}:(f?f.data:(sub0&&sub0.data&&sub0.data.interactive&&!sub0.data.hasOpen?{score:sub0.data.score,max:sub0.data.total,note:""}:{}));
