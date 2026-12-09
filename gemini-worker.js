@@ -60,6 +60,12 @@ function parseModelJson(raw) {
   throw new Error("invalid json");
 }
 
+const LOW_BALANCE_RE = /balance|top[\s-]?up|quest|insufficient|payment required|pollen/i;
+const LOW_BALANCE_MESSAGE = "رصيد حساب Pollinations غير كافٍ لإتمام الطلب. اشحن الرصيد أو أكمل مهمة (Quest) من enter.pollinations.ai ثم أعد المحاولة.";
+function isLowBalance(status, message) {
+  return status === 402 || (status >= 400 && LOW_BALANCE_RE.test(String(message || "")));
+}
+
 async function pollinationsChat(env, prompt, options = {}) {
   if (!env.POLLINATIONS_API_KEY) throw new Error("مفتاح Pollinations غير مضبوط في إعدادات الخادم.");
   const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
@@ -69,7 +75,7 @@ async function pollinationsChat(env, prompt, options = {}) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: "openai/gpt-5.4-nano",
+      model: env.POLLINATIONS_MODEL || "openai/gpt-5.4-nano",
       messages: [
         { role: "system", content: options.system || "أنت مصمم تعلم متخصص في التعليم باللغة العربية. أجب بالعربية الفصحى السليمة، والتزم بالمصدر والمستوى. أخرج كائن JSON صالحاً فقط دون Markdown أو نص خارجه." },
         { role: "user", content: Array.isArray(options.images) && options.images.length
@@ -85,7 +91,9 @@ async function pollinationsChat(env, prompt, options = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(clean(data?.error?.message || data?.message || ("Pollinations HTTP " + response.status), 400));
+    const detail = data?.error?.message || data?.message || ("Pollinations HTTP " + response.status);
+    if (isLowBalance(response.status, detail)) throw new Error(LOW_BALANCE_MESSAGE);
+    throw new Error(clean(detail, 400));
   }
   if (options.meta) options.meta.finish = data?.choices?.[0]?.finish_reason || "";
   const text = data?.choices?.[0]?.message?.content;
@@ -376,6 +384,7 @@ Example: ${example}`;
         });
         if (!imageResponse.ok) {
           const detail = await imageResponse.text().catch(() => "");
+          if (isLowBalance(imageResponse.status, detail)) throw new Error(LOW_BALANCE_MESSAGE);
           throw new Error(clean(detail || ("Pollinations HTTP " + imageResponse.status), 240));
         }
         const contentType = imageResponse.headers.get("Content-Type") || "image/jpeg";
