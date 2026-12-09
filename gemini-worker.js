@@ -103,13 +103,13 @@ async function pollinationsOnly(env, prompt, options = {}) {
 
 const GEMINI_SYSTEM_DEFAULT = "أنت مصمم تعلم متخصص في التعليم باللغة العربية. أجب بالعربية الفصحى السليمة، والتزم بالمصدر والمستوى. أخرج كائن JSON صالحاً فقط دون Markdown أو نص خارجه.";
 
-async function geminiChat(env, prompt, options = {}) {
+async function geminiChatModel(env, model, prompt, options = {}) {
   const parts = [{ text: prompt }];
   for (const url of Array.isArray(options.images) ? options.images : []) {
     const m = /^data:([^;,]+);base64,(.+)$/s.exec(String(url || ""));
     if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
   }
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (env.GEMINI_MODEL || MODEL) + ":generateContent", {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
     method: "POST",
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -135,13 +135,34 @@ async function geminiChat(env, prompt, options = {}) {
   return text.trim();
 }
 
+
+// لكل نموذج حصة مجانية مستقلة: عند نفاد حصة نموذج ننتقل تلقائياً إلى التالي.
+// يمكن تغيير القائمة بمتغير GEMINI_MODELS في Cloudflare (أسماء مفصولة بفاصلة).
+const DEFAULT_MODEL_CHAIN = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+async function geminiChat(env, prompt, options = {}) {
+  const chain = String(env.GEMINI_MODELS || env.GEMINI_MODEL || "").split(",").map(x => x.trim()).filter(Boolean);
+  const models = chain.length ? chain : DEFAULT_MODEL_CHAIN;
+  let lastError;
+  for (const model of models) {
+    try { return await geminiChatModel(env, model, prompt, options); }
+    catch (error) {
+      lastError = error;
+      // نجرّب النموذج التالي عند نفاد الحصة أو ازدحام الخدمة أو عدم وجود النموذج
+      if (![404, 429, 500, 502, 503, 504].includes(error && error.status)) throw error;
+    }
+  }
+  throw lastError;
+}
+
 // يستعمل Gemini (الطبقة المجانية) إن وُجد مفتاحه، ويرجع إلى Pollinations عند فشله.
 async function pollinationsChat(env, prompt, options = {}) {
   if (env.GEMINI_API_KEY) {
     try { return await geminiChat(env, prompt, options); }
     catch (error) {
-      if (!env.POLLINATIONS_API_KEY) {
-        if (error && error.status === 429) throw new Error("تم تجاوز الحد المجاني لـ Gemini مؤقتاً. انتظر قليلاً ثم أعد المحاولة.");
+      // لا نلجأ إلى Pollinations (المدفوعة بالرصيد) إلا إذا فُعّل صراحةً ENABLE_POLLINATIONS_FALLBACK=1
+      if (!env.POLLINATIONS_API_KEY || env.ENABLE_POLLINATIONS_FALLBACK !== "1") {
+        if (error && error.status === 429) throw new Error("تم تجاوز الحد المجاني لـ Gemini مؤقتاً. انتظر دقيقة ثم أعد المحاولة.");
+        if (error && (error.status === 400 || error.status === 403 || error.status === 404)) throw new Error("Gemini رفض الطلب (" + error.status + "): " + error.message);
         throw error;
       }
     }
