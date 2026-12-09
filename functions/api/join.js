@@ -1,4 +1,5 @@
 import {googleUser} from './_middleware.js';
+import {tasksForStudent} from './_activities.js';
 /* functions/api/join.js — انضمام الطلاب إلى قسم عبر رمز QR
    • GET  /api/join?t=TOKEN        → معلومات القسم (عامة): اسم القسم والأستاذ
    • POST /api/join {token,name}   → ينشئ الطالب داخل القسم ويعيد معرّفه (6 أرقام)
@@ -35,7 +36,7 @@ const rid=()=>'s'+Date.now().toString(36)+Array.from(crypto.getRandomValues(new 
 
 export function publicPayload(w,student){
   const classId=student.classId,klass=(w.classes||[]).find(x=>x.id===classId)||null;
-  const tasks=(w.activities||[]).filter(x=>x.kind==='task'&&x.assignment&&((x.assignment.scope==='student'&&x.assignment.studentId===student.id)||(x.assignment.scope!=='student'&&x.assignment.classId===classId)));
+  const tasks=tasksForStudent(w,student);
   return{
     teacher:w.teacher||'الأستاذ',school:w.school||'',year:w.year||'',
     students:[student],classes:klass?[klass]:[],

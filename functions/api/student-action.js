@@ -2,6 +2,7 @@
    الجدول (مرة واحدة، وإن أنشأته سابقاً فلا حاجة لإعادة إنشائه):
    wrangler d1 execute <اسم-القاعدة> --remote --command "CREATE TABLE IF NOT EXISTS midad_student_actions(k TEXT PRIMARY KEY, id TEXT, type TEXT, student_id TEXT, student_name TEXT, class_id TEXT, ref_id TEXT, data TEXT, created TEXT); CREATE INDEX IF NOT EXISTS idx_msa_class ON midad_student_actions(class_id);"
    أنواع الصفوف: announcement (من الأستاذ؛ kind = notice|poll|question|material، مع topic وscheduledAt وaudience) · submission · vote · comment (من الطلبة) */
+import {isTyped,isPublished,gradeAnswers} from "./_activities.js";
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const out=r=>({k:r.k,id:r.id,type:r.type,studentId:r.student_id,studentName:r.student_name,classId:r.class_id,refId:r.ref_id,data:JSON.parse(r.data||"{}"),created:r.created});
 const outAnn=r=>({id:r.id,classId:r.class_id,created:r.created,...JSON.parse(r.data||"{}")});
@@ -11,7 +12,8 @@ let ready=null;
 function ensure(env){
   return ready||(ready=env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS midad_student_actions(k TEXT PRIMARY KEY, id TEXT, type TEXT, student_id TEXT, student_name TEXT, class_id TEXT, ref_id TEXT, data TEXT, created TEXT)"),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_msa_class ON midad_student_actions(class_id)")
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_msa_class ON midad_student_actions(class_id)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS midad_activity_keys(owner_id TEXT NOT NULL, task_id TEXT NOT NULL, key_json TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(owner_id,task_id))")
   ]).catch(e=>{ready=null;throw e}));
 }
 /* ظهور المنشور للطالب: لا يظهر قبل موعد النشر، ولا يظهر لغير المستهدفين */
@@ -37,10 +39,10 @@ function cleanAudio(a){
 async function who(env,code){
   code=String(code||"").replace(/\D/g,"");
   if(!/^\d{6}$/.test(code))return null;
-  const row=await Q(env,"SELECT payload_json FROM midad_students WHERE student_code=?",code).first();
+  const row=await Q(env,"SELECT owner_id,payload_json FROM midad_students WHERE student_code=?",code).first();
   if(!row)return null;
   const ws=JSON.parse(row.payload_json),st=(ws.students||[]).find(x=>String(x.studentCode||"")===code);
-  return st?{student:st,workspace:ws}:null;
+  return st?{student:st,workspace:ws,owner:row.owner_id}:null;
 }
 // الأستاذ: نتحقق عبر /api/workspace ونأخذ أقسامه الفعلية
 async function teacherClasses(request){
@@ -152,10 +154,26 @@ export async function onRequestPost({request,env}){
     let data=a.data||{};
     if(type==="submission"){
       const t=(ws.activities||[]).find(x=>x.id===ref&&x.kind==="task"&&x.assignment&&(x.assignment.scope==="student"?x.assignment.studentId===s.id:x.assignment.classId===s.classId));
-      if(!t)return J({error:"هذا النشاط غير موجّه إليك"},403);
-      const inter=t.category==="استجواب",rawAns=data.answers;
-      data={text:String(data.text||"").slice(0,inter?30000:5000),file:inter?null:(data.file||null),audio:inter?null:cleanAudio(data.audio),late:!!(t.dueDate&&new Date().toISOString().slice(0,10)>t.dueDate)};
-      if(inter&&Array.isArray(rawAns))data.answers=rawAns.slice(0,40).map(x=>String(x||"").slice(0,3000));
+      if(!t||!isPublished(t))return J({error:"هذا النشاط غير موجّه إليك"},403);
+      const late=!!(t.dueDate&&new Date().toISOString().slice(0,10)>t.dueDate);
+      if(isTyped(t)){
+        /* نشاط تفاعلي: يُصحَّح آلياً على الخادم بمفتاح لا يراه الطالب، ومحاولة واحدة */
+        if(await Q(env,"SELECT 1 AS x FROM midad_student_actions WHERE k=?",`submission:${s.id}:${ref}`).first())return J({error:"سبق أن سلّمت هذا النشاط."},403);
+        const kr=await Q(env,"SELECT key_json FROM midad_activity_keys WHERE owner_id=? AND task_id=?",p.owner,ref).first();
+        if(!kr)return J({error:"لم يكتمل نشر هذا النشاط بعد. أخبر الأستاذ ليعيد حفظه ثم حاول مجدداً."},409);
+        const g=gradeAnswers(JSON.parse(kr.key_json),data.answers);
+        const qs=(t.generatedData&&t.generatedData.questions)||[];
+        const show=(q,i)=>{const a=g.answers[i],r=g.result[i];
+          if(r.type==="tf")return a===null?"— لم يُجب —":a?"صح":"خطأ";
+          if(r.type==="mc")return a<0?"— لم يُجب —":String((q.options||[])[a]||"");
+          if(r.type==="match")return(q.left||[]).map((l,j)=>l+" ← "+(a[j]||"؟")).join("؛ ");
+          return a||"— لم يُجب —"};
+        data={text:qs.map((q,i)=>"س"+(i+1)+": "+q.question+"\nالإجابة: "+show(q,i)).join("\n\n").slice(0,30000),file:null,audio:null,interactive:true,answers:g.answers,result:g.result,score:g.score,autoTotal:g.autoTotal,total:g.total,hasOpen:g.hasOpen,late};
+      }else{
+        const inter=t.category==="استجواب",rawAns=data.answers;
+        data={text:String(data.text||"").slice(0,inter?30000:5000),file:inter?null:(data.file||null),audio:inter?null:cleanAudio(data.audio),late};
+        if(inter&&Array.isArray(rawAns))data.answers=rawAns.slice(0,40).map(x=>String(x||"").slice(0,3000));
+      }
     }else if(type==="vote"||type==="comment"){
       const row=await Q(env,"SELECT * FROM midad_student_actions WHERE k=? AND type='announcement' AND class_id=?",ref,s.classId).first();
       if(!row)return J({error:"الإعلان غير موجود"},403);

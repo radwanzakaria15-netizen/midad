@@ -1,10 +1,12 @@
 import {googleUser} from './_middleware.js';
+import {tasksForStudent,answerKey} from './_activities.js';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 let joinReady=null;
 const ensureJoinTables=env=>joinReady||(joinReady=env.DB.batch([
   env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_class_joins(token TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, class_id TEXT NOT NULL, updated_at TEXT NOT NULL)'),
   env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_midad_joins_owner ON midad_class_joins(owner_id)'),
-  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))')
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_join_inbox(owner_id TEXT NOT NULL, student_id TEXT NOT NULL, class_id TEXT NOT NULL, student_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,student_id))'),
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS midad_activity_keys(owner_id TEXT NOT NULL, task_id TEXT NOT NULL, key_json TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(owner_id,task_id))')
 ]).catch(e=>{joinReady=null;throw e}));
 const teacherId=async(request,env)=>(await googleUser(request,env))?.id||null;
 function publicStudentRecord(student){
@@ -14,9 +16,8 @@ function publicStudentWorkspace(w,student){
   const safeStudent=publicStudentRecord(student);
   const classId=safeStudent.classId||'';
   const klass=(w.classes||[]).find(x=>x.id===classId)||null;
-  const tasks=(w.activities||[]).filter(x=>x.kind==='task'&&x.assignment&&((x.assignment.scope==='student'&&x.assignment.studentId===student.id)||(x.assignment.scope!=='student'&&x.assignment.classId===classId)));
-  /* الاستجواب: لا تصل الإجابات النموذجية إلى الطالب */
-  const hide=x=>x&&x.category==='استجواب'&&x.generatedData&&Array.isArray(x.generatedData.questions)?{...x,generatedData:{...x.generatedData,questions:x.generatedData.questions.map(q=>({question:q.question,points:q.points}))}}:x;
+  /* المنشور فقط يصل إلى الطالب، وبلا الإجابات النموذجية */
+  const tasks=tasksForStudent(w,student);
   const grades=(w.grades||[]).filter(x=>x.studentId===student.id&&x.published);
   const lessons=(w.lessons||[]).filter(x=>!x.classId||x.classId===classId);
   const classNotes=(w.classNotes||[]).filter(x=>x.classId===classId);
@@ -27,7 +28,7 @@ function publicStudentWorkspace(w,student){
     year:w.year||'',
     students:[safeStudent],
     classes:klass?[klass]:[],
-    lessons,activities:tasks.map(hide),grades,classNotes,schedule,
+    lessons,activities:tasks,grades,classNotes,schedule,
     attendance:(w.attendance||[]).filter(x=>x.studentId===student.id),
     notificationReads:[]
   };
@@ -67,6 +68,13 @@ export async function onRequest(context){
     for(const c of workspace.classes){
       const tk=String(c?.joinToken||'');
       if(c?.id&&/^[A-Za-z0-9]{16,40}$/.test(tk)&&c.joinEnabled!==false)statements.push(env.DB.prepare('INSERT INTO midad_class_joins(token,owner_id,class_id,updated_at) VALUES(?,?,?,?) ON CONFLICT(token) DO NOTHING').bind(tk,owner,String(c.id),now));
+    }
+    /* مفاتيح التصحيح الآلي للأنشطة التفاعلية: على الخادم فقط */
+    statements.push(env.DB.prepare('DELETE FROM midad_activity_keys WHERE owner_id=?').bind(owner));
+    for(const t of (workspace.activities||[])){
+      if(!t||t.kind!=='task'||!t.id)continue;
+      const key=answerKey(t);
+      if(key)statements.push(env.DB.prepare('INSERT OR REPLACE INTO midad_activity_keys(owner_id,task_id,key_json,updated_at) VALUES(?,?,?,?)').bind(owner,String(t.id),JSON.stringify(key),now));
     }
     const baseCount=statements.length;
     for(const student of workspace.students){
