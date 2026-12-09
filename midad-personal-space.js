@@ -70,6 +70,7 @@ function refreshPersonalView(){
  if(remindersNode)remindersNode.innerHTML=reminders(d);
  const tasksNode=document.querySelector(".px-tasks-panel .px-panel-body");
  if(tasksNode)tasksNode.innerHTML=tasks(d);
+ if(typeof window.midadPersonalEnhance==="function")window.midadPersonalEnhance();
 }
 window.midadPersonalToggleSchedule=function(button){
  const body=document.getElementById("pxScheduleContent");if(!body)return;
@@ -185,12 +186,6 @@ document.head.appendChild(css);
     .px-event:hover { background:#f5f8ff;border-color:#dce6f5; }
     .px-note { border:1px solid rgba(90,100,120,.10);box-shadow:0 5px 14px rgba(60,60,80,.045);transition:transform .2s ease,box-shadow .2s ease; }
     .px-note:hover { transform:translateY(-3px) rotate(-.2deg);box-shadow:0 11px 22px rgba(60,60,80,.10); }
-    .px-note:nth-child(6n+1){--nc:#e6f1e8!important}
-    .px-note:nth-child(6n+2){--nc:#e5eefb!important}
-    .px-note:nth-child(6n+3){--nc:#f2eafb!important}
-    .px-note:nth-child(6n+4){--nc:#fff0e4!important}
-    .px-note:nth-child(6n+5){--nc:#f8f0d9!important}
-    .px-note:nth-child(6n){--nc:#e3f1f2!important}
     .px-note h3 { color:#3e574b; }
     .px-alert { background:linear-gradient(110deg,#fff6e8,#fffaf3);border-color:#f4e4c8; }
     .px-alert.lesson { background:linear-gradient(110deg,#eaf4ff,#f7fbff);border-color:#dceafa; }

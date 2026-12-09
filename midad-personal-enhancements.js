@@ -33,6 +33,7 @@ function showImages(){
 }
 function block(d){return '<div class="px-personal-timetable"><div class="px-sub"><b>جدولي الشخصي</b><small>صورة أو جدول قابل للتحرير</small></div><div class="px-table-actions"><button class="btn primary small" onclick="window.midadPersonalTableEditor()">إنشاء جدول</button><label class="btn light small" for="pxTimetableImage">رفع صورة الجدول</label><input id="pxTimetableImage" type="file" accept="image/*" hidden onchange="window.midadPersonalUploadTableImage(this)"></div>'+(d.personalTables||[]).map(tableView).join("")+(d.timetableImages||[]).map(imageView).join("")+'</div>'}
 function enhance(){if(!window.midadPersonalActive)return;let p=document.querySelector(".px-panel");if(p&&!p.querySelector(".px-personal-timetable")){let a=p.querySelector(".px-sub");if(a)a.insertAdjacentHTML("beforebegin",block(read()));showImages()}}
+window.midadPersonalEnhance=enhance;
 window.midadPersonalUploadTableImage=async input=>{let f=input.files?.[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>12*1024*1024){toast("اختر صورة لا يتجاوز حجمها 12 ميغابايت.");input.value="";return}let key="px-table-"+uid();try{await store(f,key);let d=read();d.timetableImages.push({id:uid(),key,name:f.name});if(write(d)){window.render();toast("تم حفظ صورة الجدول.")}}catch(e){toast("تعذر حفظ الصورة.")}input.value=""};
 window.midadPersonalDeleteTableImage=id=>{let d=read();d.timetableImages=d.timetableImages.filter(x=>x.id!==id);if(write(d))window.render()};
 window.midadPersonalDeleteTable=id=>{let d=read();d.personalTables=d.personalTables.filter(x=>x.id!==id);if(write(d))window.render()};
@@ -141,7 +142,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./midad-notifi
       border:1px solid #e8e9ef!important;
       border-right:4px solid var(--nc)!important;
       border-radius:16px!important;
-      background:linear-gradient(145deg,#fff 0%,#fbfbfd 100%)!important;
+      background:linear-gradient(145deg,#fff 0%,color-mix(in srgb,var(--nc) 55%,#fff) 100%)!important;
       box-shadow:0 5px 16px rgba(40,48,68,.045);
       transition:transform .2s ease,box-shadow .2s ease;
     }
@@ -339,7 +340,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./midad-notifi
       border-right:3px solid var(--nc)!important;
       background:
         linear-gradient(90deg,transparent 0,transparent 26px,#f0f3f6 27px,transparent 28px),
-        repeating-linear-gradient(to bottom,#fff 0,#fff 27px,#f1f4f7 28px,#fff 29px)!important;
+        repeating-linear-gradient(to bottom,color-mix(in srgb,var(--nc) 45%,#fff) 0,color-mix(in srgb,var(--nc) 45%,#fff) 27px,color-mix(in srgb,var(--nc) 80%,#e5e9ee) 28px,color-mix(in srgb,var(--nc) 45%,#fff) 29px)!important;
       box-shadow:0 4px 14px rgba(40,57,76,.035);
       transform:none!important;
       transition:border-color .18s ease,box-shadow .18s ease;

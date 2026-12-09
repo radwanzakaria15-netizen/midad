@@ -1,7 +1,7 @@
 /* مِداد — تسليم الأنشطة + الإعلانات والتصويت والتعليقات + عرض ملفات التوقيت/البرنامج */
 (function(){
 "use strict";
-const API="/api/student-action",LK="midad_local_actions",MAXF=1000000;
+const API="/api/student-action",LK="midad_local_actions",MAXF=4*1024*1024,SRV_DATA=900000,SHRINK_AT=640000;
 const $=s=>document.querySelector(s),E=v=>esc(v==null?"":String(v)),stu=()=>document.body.classList.contains("student-mode");
 const day=d=>d?new Date(d).toLocaleDateString("ar-DZ"):"";
 const isImg=f=>/^image\//.test(f.type||"")||/\.(png|jpe?g|webp|gif)$/i.test(f.name||"");
@@ -353,16 +353,17 @@ window.midadSubmitOpen=async function(tid){
  REC.sub={ex:old&&old.data.audio||null};setTimeout(()=>renderRec("sub"),0);
  openModal("تسليم: "+E(t.title||t.category),t.dueDate?"آخر أجل: "+E(t.dueDate):"أرسل إجابتك إلى الأستاذ",
   (old?'<p class="pill green">سُلّم في '+day(old.created)+(old.data.file?" · "+E(old.data.file.name):"")+' — يمكنك إعادة التسليم لاستبداله.</p>':"")+
-  '<div class="form-field full"><label>إجابتك (اختياري إن رفعت ملفاً)</label><textarea id="subText" rows="6">'+E(old?old.data.text:"")+'</textarea></div><div class="form-field full"><label>أو سجّل إجابتك بصوتك</label><div id="rec_sub"></div></div><div class="form-field full"><label>ملف (صورة أو PDF أو Word)</label><input id="subFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"><small class="muted">الحد الأقصى 1 ميغابايت.</small></div><div class="modal-actions"><button class="btn primary" id="subGo" onclick="midadSubmitGo(\''+tid+'\')">تسليم</button><button class="btn light" onclick="closeModal()">إلغاء</button></div>');
+  '<div class="form-field full"><label>إجابتك (اختياري إن رفعت ملفاً)</label><textarea id="subText" rows="6">'+E(old?old.data.text:"")+'</textarea></div><div class="form-field full"><label>أو سجّل إجابتك بصوتك</label><div id="rec_sub"></div></div><div class="form-field full"><label>ملف (صورة أو PDF أو Word)</label><input id="subFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"><small class="muted">الحد الأقصى 4 ميغابايت (تُضغط الصور تلقائياً).</small></div><div class="modal-actions"><button class="btn primary" id="subGo" onclick="midadSubmitGo(\''+tid+'\')">تسليم</button><button class="btn light" onclick="closeModal()">إلغاء</button></div>');
 };
+const shrinkImg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),q=.8,out="";for(let k=0;k<10;k++){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<=SRV_DATA-20000)break;if(q>.5)q-=.1;else sc*=.8}URL.revokeObjectURL(u);ok(out)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
 window.midadSubmitGo=async function(tid){
  const st=me(),text=($("#subText")?.value||"").trim(),f=$("#subFile")?.files?.[0],old=of("submission",tid).find(s=>s.studentId===st.id);
  const hasAud=!!(REC.sub&&(REC.sub.blob||(REC.sub.ex&&!REC.sub.removed)));
  if(!text&&!f&&!hasAud&&!(old&&old.data.file)){toast("اكتب إجابة أو سجّل صوتك أو ارفع ملفاً.");return}
- if(f&&f.size>MAXF){toast("الملف أكبر من 1 ميغابايت.");return}
+ if(f&&f.size>MAXF){toast("الملف أكبر من 4 ميغابايت.");return}
  const b=$("#subGo");b.disabled=true;
  const audio=await packAudio("sub",null);if(audio===false){b.disabled=false;return}let file=old?old.data.file||null:null;
- if(f){file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f)}).catch(()=>null);if(!file){toast("تعذرت قراءة الملف.");b.disabled=false;return}}
+ if(f){const isImg=/^image\//.test(f.type);if(isImg&&f.size>SHRINK_AT){const d=await shrinkImg(f).catch(()=>null);file=d?{name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:d}:null}else file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f)}).catch(()=>null);if(!file){toast("تعذرت قراءة الملف.");b.disabled=false;return}if(file.data.length>SRV_DATA){toast("ملف PDF أو Word كبير على الخادم (الحد نحو 0.65 ميغابايت). أرسله كصورة أو قلّص حجمه.");b.disabled=false;return}}
  const ok=await send({type:"submission",studentId:st.id,studentName:st.name,classId:st.classId,refId:tid,data:{text,file,audio},created:new Date().toISOString()});
  b.disabled=false;if(ok){closeModal();toast("تم تسليم النشاط.");markSubs()}
 };
