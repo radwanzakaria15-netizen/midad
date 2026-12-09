@@ -138,7 +138,7 @@ async function geminiChatModel(env, model, prompt, options = {}) {
 
 // لكل نموذج حصة مجانية مستقلة: عند نفاد حصة نموذج ننتقل تلقائياً إلى التالي.
 // يمكن تغيير القائمة بمتغير GEMINI_MODELS في Cloudflare (أسماء مفصولة بفاصلة).
-const DEFAULT_MODEL_CHAIN = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+const DEFAULT_MODEL_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash"];
 async function geminiChat(env, prompt, options = {}) {
   const chain = String(env.GEMINI_MODELS || env.GEMINI_MODEL || "").split(",").map(x => x.trim()).filter(Boolean);
   const models = chain.length ? chain : DEFAULT_MODEL_CHAIN;
@@ -146,7 +146,8 @@ async function geminiChat(env, prompt, options = {}) {
   for (const model of models) {
     try { return await geminiChatModel(env, model, prompt, options); }
     catch (error) {
-      lastError = error;
+      // نحتفظ بأول خطأ حقيقي (مثل 429) لا خطأ 404 لنموذج قديم، حتى تظهر رسالة مفيدة
+      if (!lastError || (lastError.status === 404 && error && error.status !== 404)) lastError = error;
       // نجرّب النموذج التالي عند نفاد الحصة أو ازدحام الخدمة أو عدم وجود النموذج
       if (![404, 429, 500, 502, 503, 504].includes(error && error.status)) throw error;
     }
