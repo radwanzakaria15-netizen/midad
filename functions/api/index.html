@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add('midad-boot');setTimeout(function(){document.documentElement.classList.remove('midad-boot')},10000)</script>
+<style>html.midad-boot body::after{content:'مِداد…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#eef3f5;color:#243f50;font:900 28px Tajawal,Cairo,sans-serif}</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5eee4"><title>مِداد — مساحة الأستاذ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5eee4;--paper:#fffaf2;--white:#fffdf9;--cream:#f8f1e8;--latte:#ead8c5;--sand:#d9b99e;--cocoa:#79513d;--deep:#563829;--ink:#30231d;--muted:#8e786a;--line:#eaded1;--green:#66836d;--blue:#71899a;--rose:#b97870;--gold:#b58a4b;--shadow:0 18px 50px rgba(73,48,34,.09);--shadow-sm:0 8px 22px rgba(73,48,34,.07);--r:22px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Arial,sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b7795580;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+.app{min-height:100vh}.topbar{height:76px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,54px);background:#fffaf2ed;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:43px;height:43px;border-radius:15px;background:var(--deep);color:#fff8ef;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 7px 16px #56382935}.brand-name{font-size:24px;font-weight:900;color:var(--deep);line-height:1}.brand-tag{font-size:11px;color:var(--muted);margin-top:5px}.top-actions{display:flex;align-items:center;gap:12px}.search{width:min(290px,30vw);height:42px;border:1px solid var(--line);background:var(--white);border-radius:13px;display:flex;align-items:center;gap:9px;padding:0 12px;color:var(--muted)}.search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink)}.icon-btn{width:41px;height:41px;border:1px solid var(--line);border-radius:13px;background:var(--white);color:var(--cocoa);font-size:17px}.profile{display:flex;align-items:center;gap:9px;padding-right:10px;border-right:1px solid var(--line)}.avatar{width:39px;height:39px;border-radius:50%;background:var(--latte);color:var(--deep);display:grid;place-items:center;font-weight:900}.profile small{display:block;color:var(--muted);font-size:11px}
+.shell{width:min(1540px,100%);margin:auto;padding:24px clamp(12px,3vw,38px) 50px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px}.sidebar{position:sticky;top:96px;align-self:start;height:calc(100vh - 120px);min-height:620px;background:var(--deep);color:#f8eee5;border-radius:25px;padding:19px 13px;display:flex;flex-direction:column;box-shadow:0 20px 45px #56382925;overflow:auto}.side-heading{padding:5px 11px 18px;border-bottom:1px solid #ffffff20;margin-bottom:13px}.side-heading b{font-size:13px}.side-heading p{margin:7px 0 0;color:#d8c0ae;font-size:12px;line-height:1.7}.nav-label{font-size:10px;color:#c9a991;font-weight:800;padding:13px 12px 6px;letter-spacing:.5px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#eadbd0;text-align:right;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-weight:600;transition:background .2s,transform .2s}.nav button:hover{background:#ffffff13;transform:translateX(-2px)}.nav button.active{background:#fff8ef;color:var(--deep);font-weight:900;box-shadow:0 6px 14px #24160f30}.nav .ni{width:22px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;padding:14px 10px 3px;border-top:1px solid #ffffff20;color:#d7bba7;font-size:11px;line-height:1.8}
+main{min-width:0;animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:4px 0 22px}.eyebrow{color:var(--cocoa);font-size:11px;font-weight:900;letter-spacing:.7px}.page-head h1{font-size:29px;margin:5px 0 4px;color:var(--deep);font-weight:900}.page-head p{margin:0;color:var(--muted);font-size:13px}.btn{border:0;border-radius:13px;padding:11px 17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s,box-shadow .18s,background .18s}.btn:hover{transform:translateY(-2px);box-shadow:0 9px 18px #56382920}.primary{background:var(--deep);color:#fff8ef}.secondary{background:var(--latte);color:var(--deep)}.light{background:var(--white);border:1px solid var(--line);color:var(--cocoa)}.danger{background:#f5e4e1;color:#994f49}.small{padding:8px 12px;font-size:12px;border-radius:10px}.card{background:var(--white);border:1px solid #eee3d8;border-radius:var(--r);box-shadow:var(--shadow-sm);padding:20px}.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr .7fr;gap:18px;padding:29px 30px;background:linear-gradient(120deg,#fffaf2 0%,#f1e2d2 100%);border:1px solid #e9d9c9;border-radius:27px;box-shadow:var(--shadow);margin-bottom:20px}.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #b98d6b35;border-radius:50%;left:-90px;top:-130px;box-shadow:0 0 0 25px #b98d6b0b,0 0 0 55px #b98d6b08}.hero-copy{position:relative;z-index:1}.hero-kicker{color:var(--cocoa);font-size:12px;font-weight:900}.hero h2{font-size:28px;line-height:1.35;color:var(--deep);margin:9px 0}.hero p{max-width:560px;color:#806b5e;line-height:1.9;margin:0 0 17px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap}.hero-art{display:flex;align-items:center;justify-content:center;position:relative;min-height:160px}.paper-stack{width:150px;height:150px;position:relative;transform:rotate(-7deg)}.paper-stack span{position:absolute;inset:12px 8px;background:#fffaf2;border:1px solid #e4d2bf;border-radius:17px;box-shadow:0 13px 25px #56382918}.paper-stack span:nth-child(2){transform:rotate(12deg);background:#ead8c5}.paper-stack span:nth-child(3){transform:rotate(23deg);background:#79513d;display:grid;place-items:center;color:#fff4e8;font-size:47px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 20px}.stat{padding:17px 18px;background:var(--white);border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;gap:13px;box-shadow:var(--shadow-sm)}.stat-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:19px;background:#f1e5d9;color:var(--cocoa)}.stat:nth-child(2) .stat-icon{background:#e6eee6;color:var(--green)}.stat:nth-child(3) .stat-icon{background:#e8edf1;color:var(--blue)}.stat:nth-child(4) .stat-icon{background:#f4e7e3;color:var(--rose)}.stat strong{display:block;font-size:24px;color:var(--deep);line-height:1.1}.stat small{color:var(--muted);font-size:11px}
+.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.section-title h3{margin:0;color:var(--deep);font-size:17px}.section-title p{margin:4px 0 0;color:var(--muted);font-size:11px}.text-link{background:transparent;color:var(--cocoa);font-size:12px;font-weight:900}.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.quick{border:1px solid var(--line);background:#fffaf4;border-radius:16px;padding:15px;text-align:right;transition:.2s}.quick:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm);border-color:#d9b99e}.quick .qico{width:37px;height:37px;border-radius:12px;background:var(--latte);color:var(--deep);display:grid;place-items:center;font-size:18px;margin-bottom:10px}.quick b{display:block;color:var(--deep);font-size:14px}.quick small{color:var(--muted);font-size:11px}.list{display:grid;gap:9px}.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0e7df}.list-row:last-child{border-bottom:0}.list-main{display:flex;align-items:center;gap:10px;min-width:0}.mini-icon{width:37px;height:37px;border-radius:12px;background:#f1e5d9;display:grid;place-items:center;color:var(--cocoa);flex:none}.list-main b{display:block;font-size:13px;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list-main small{color:var(--muted);font-size:11px}.muted{color:var(--muted)}.empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #ddcbbb;border-radius:16px;background:#fffaf5}.empty strong{display:block;color:var(--deep);font-size:15px;margin-bottom:6px}.empty span{font-size:12px;line-height:1.8}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}.field-search{height:42px;min-width:210px;flex:1;border:1px solid var(--line);border-radius:12px;padding:0 13px;background:var(--white);color:var(--ink)}.filter{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--white);color:var(--ink)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.item-card{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:var(--shadow-sm);transition:.22s;min-width:0}.item-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.item-symbol{width:42px;height:42px;border-radius:14px;background:#f0e2d4;display:grid;place-items:center;color:var(--deep);font-size:18px}.item-card h3{font-size:16px;color:var(--deep);margin:13px 0 4px}.item-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 13px}.item-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}.pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:30px;background:#f4ece3;color:#765a48;font-size:10px;font-weight:800}.pill.green{background:#e8efe8;color:#54745b}.pill.blue{background:#e9eef2;color:#5d7789}.pill.rose{background:#f5e9e6;color:#9a625b}.item-actions{display:flex;gap:7px;flex-wrap:wrap}.item-actions .btn{flex:1}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:17px;background:var(--white)}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:13px 14px;text-align:right;border-bottom:1px solid #f0e8df;font-size:12px}th{background:#f8f1e9;color:var(--cocoa);font-weight:900}td{color:#59483e}tr:last-child td{border-bottom:0}.student-name{font-weight:900;color:var(--deep)}.status{padding:5px 9px;border-radius:30px;background:#e7efe8;color:#55765d;font-size:10px;font-weight:800}.status.absent{background:#f6e7e4;color:#a35f57}
+.modal-backdrop{position:fixed;inset:0;background:#26180f78;backdrop-filter:blur(5px);z-index:50;display:none;align-items:center;justify-content:center;padding:15px}.modal-backdrop.show{display:flex;animation:fade .2s}.modal{width:min(650px,100%);max-height:92vh;overflow:auto;background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 25px 80px #24160f55;animation:pop .24s ease}@keyframes pop{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}.modal.wide{width:min(1100px,100%)}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}.modal-head h2{margin:0;color:var(--deep);font-size:21px}.modal-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.close{width:35px;height:35px;border:0;border-radius:11px;background:#efe2d6;color:var(--deep);font-size:20px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.form-field{display:grid;gap:6px}.form-field.full{grid-column:1/-1}.form-field label{font-size:12px;font-weight:900;color:#765a48}.form-field input,.form-field select,.form-field textarea{width:100%;border:1px solid #e5d6c8;border-radius:12px;padding:11px 12px;background:#fffdf9;color:var(--ink);outline:none}.form-field textarea{min-height:85px;resize:vertical}.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--cocoa);box-shadow:0 0 0 3px #79513d15}.modal-actions{display:flex;justify-content:flex-start;gap:9px;margin-top:18px}
+.board-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:15px}.board-wrap{background:#fff;border:1px solid #e3d6c9;border-radius:16px;overflow:hidden}.board-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#faf4ed;border-bottom:1px solid var(--line);flex-wrap:wrap}.board-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tool{border:1px solid var(--line);background:#fffaf4;color:var(--cocoa);border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}.tool.active{background:var(--deep);color:#fff}.board-wrap canvas{display:block;width:100%;height:440px;touch-action:none;background-color:#fff;background-image:linear-gradient(#f1e8df 1px,transparent 1px),linear-gradient(90deg,#f1e8df 1px,transparent 1px);background-size:28px 28px;cursor:crosshair}.board-side{background:#f7eee4;border:1px solid var(--line);border-radius:16px;padding:14px}.board-side h4{margin:0 0 12px;color:var(--deep)}.board-side p{font-size:11px;color:var(--muted);line-height:1.8}.board-side input[type=color]{width:100%;height:38px;border:0;background:transparent}.board-side input[type=range]{width:100%;accent-color:var(--cocoa)}
+.lesson-preview{padding:20px;background:#fff;border:1px solid var(--line);border-radius:15px;line-height:2;color:#47372e;white-space:pre-wrap;min-height:150px}
+.toast{position:fixed;bottom:22px;left:22px;z-index:80;background:var(--deep);color:#fff8ef;padding:12px 17px;border-radius:13px;box-shadow:var(--shadow);font-size:13px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:none}
+.mobile-nav{display:none}.footer-note{text-align:center;color:#a08b7c;font-size:10px;margin-top:22px}
+@media(max-width:1100px){.shell{grid-template-columns:215px minmax(0,1fr);gap:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.topbar{height:65px;padding:0 13px}.brand-name{font-size:21px}.brand-tag,.profile>div:last-child,.search{display:none}.top-actions{gap:7px}.shell{display:block;padding:16px 12px 90px}.sidebar{display:none}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:25px}.hero{grid-template-columns:1fr;padding:22px}.hero h2{font-size:24px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.grid-two{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,1fr)}.mobile-nav{position:fixed;bottom:0;right:0;left:0;z-index:30;display:flex;justify-content:space-around;gap:1px;padding:8px 3px calc(8px + env(safe-area-inset-bottom));background:#fffaf2f5;border-top:1px solid var(--line);backdrop-filter:blur(16px)}.mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:9px;display:grid;gap:3px;justify-items:center;min-width:0;flex:1;padding:0 1px}.mobile-nav button span{font-size:18px}.mobile-nav button.active{color:var(--deep);font-weight:900}.board-layout{grid-template-columns:1fr}.board-wrap canvas{height:360px}.board-side{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.board-side h4,.board-side p{grid-column:1/-1}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal{padding:17px}.modal.wide{width:100%}.toolbar{align-items:stretch}.field-search{min-width:100%}.filter{flex:1}.page-head .btn{width:100%}}
+@media(min-width:761px) and (max-height:760px){.sidebar{height:calc(100vh - 105px);min-height:0}}
+
+/* MIDAD VISUAL REDESIGN — cocoa & vanilla clay interface */
+:root{
+ --bg:#f3eadf;--paper:#fffaf2;--white:#fffdf9;--cream:#f8f0e6;--latte:#ead8c5;
+ --sand:#d7b99f;--cocoa:#79513d;--deep:#563829;--ink:#30231d;--muted:#8e786a;
+ --line:#eadbcb;--green:#66836d;--blue:#71899a;--rose:#b97870;--gold:#b58a4b;
+ --shadow:10px 12px 26px rgba(91,61,43,.10),-7px -7px 18px rgba(255,255,255,.78);
+ --shadow-sm:5px 7px 16px rgba(91,61,43,.09),-4px -4px 12px rgba(255,255,255,.85);
+ --shadow-in:inset 3px 3px 8px rgba(112,76,54,.10),inset -3px -3px 8px rgba(255,255,255,.85);
+ --r:24px
+}
+body{background:radial-gradient(ellipse at 12% 4%,#fff8ed 0,transparent 32%),linear-gradient(145deg,#f5eee5,#eee2d5);color:var(--ink)}
+.topbar{height:82px;background:rgba(255,250,242,.88);border-bottom:1px solid #e6d7c7;box-shadow:0 5px 22px rgba(86,56,41,.05)}
+.brand{gap:13px}.brand-mark{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#79513d,#563829);box-shadow:5px 6px 12px #56382935,-3px -3px 8px #fff8ef;color:#fff8ef;font-size:23px}
+.brand-name{font-size:26px;letter-spacing:-.5px}.brand-tag{font-size:11px;letter-spacing:.15px}
+.search{height:44px;border:0;background:#f6eee5;box-shadow:var(--shadow-in);border-radius:15px}
+.icon-btn{border:0;background:#f4e9dc;box-shadow:var(--shadow-sm);transition:.2s}.icon-btn:hover{transform:translateY(-2px)}
+.profile{border-color:#e7d9ca}.avatar{background:linear-gradient(145deg,#f2e4d4,#dfc5ad);box-shadow:var(--shadow-sm)}
+.shell{width:min(1600px,100%);padding-top:27px;gap:27px;grid-template-columns:252px minmax(0,1fr)}
+.sidebar{top:105px;height:calc(100vh - 130px);border-radius:28px;padding:20px 14px;background:linear-gradient(155deg,#684633 0%,#563829 55%,#493024 100%);box-shadow:9px 12px 24px #56382925,-4px -4px 13px #fff8ef;position:sticky}
+.side-heading{padding:8px 12px 20px;border-bottom:1px solid #ffffff25}
+.side-heading b{font-size:14px;color:#fff8ef}.side-heading p{color:#ddc7b5;font-size:12px;line-height:1.9}
+.nav-label{color:#d3ad91;font-size:10px;padding:16px 12px 7px}
+.nav{gap:6px}.nav button{padding:12px 13px;border-radius:14px;color:#f0e2d6;font-size:13px;transition:transform .2s,background .2s,box-shadow .2s}
+.nav button:hover{background:#ffffff16;transform:translateX(-3px)}
+.nav button.active{background:linear-gradient(145deg,#fffaf2,#f0e2d3);color:var(--deep);box-shadow:4px 5px 10px #2e1d1538,inset 2px 2px 4px #fff;transform:translateY(-1px)}
+.nav .ni{font-size:16px}.side-bottom{color:#d6bba6;line-height:2}
+main{animation:none!important}
+.page-head{margin:6px 0 24px;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:1px;color:#987052}
+.page-head h1{font-size:32px;letter-spacing:-.5px;margin:7px 0 5px;color:var(--deep)}
+.page-head p{font-size:13px;color:#927c6c}
+.btn{border-radius:14px;padding:12px 18px;box-shadow:3px 4px 9px rgba(86,56,41,.10),-2px -2px 6px rgba(255,255,255,.55);font-weight:800}
+.btn:hover{transform:translateY(-2px);box-shadow:5px 7px 13px rgba(86,56,41,.15),-2px -2px 6px rgba(255,255,255,.6)}
+.btn:active{transform:translateY(1px);box-shadow:var(--shadow-in)}
+.primary{background:linear-gradient(145deg,#79513d,#563829);color:#fff8ef}
+.secondary{background:linear-gradient(145deg,#f0e1d1,#e3cbb5);color:#563829}
+.light{background:linear-gradient(145deg,#fffdf9,#f4eadd);border:1px solid #ebdfd2;color:#79513d}
+.danger{background:#f4e5e0;color:#96574e}
+.card{background:linear-gradient(145deg,#fffdf9,#fff8ef);border:1px solid #f1e5d9;border-radius:25px;padding:22px;box-shadow:var(--shadow)}
+.hero{grid-template-columns:1.25fr .75fr;padding:34px 35px;border:1px solid #e9d7c4;border-radius:30px;background:linear-gradient(125deg,#fffaf2 0%,#f3e4d4 68%,#ead6c2 100%);box-shadow:10px 13px 28px rgba(91,61,43,.11),-6px -6px 17px rgba(255,255,255,.85);margin-bottom:23px}
+.hero:after{width:290px;height:290px;border-color:#a87d5c38;left:-100px;top:-145px;box-shadow:0 0 0 26px #b98d6b0c,0 0 0 58px #b98d6b08,0 0 0 90px #b98d6b06}
+.hero-kicker{font-size:12px;color:#9a6c4c;letter-spacing:.4px}
+.hero h2{font-size:31px;line-height:1.5;margin:12px 0;color:#503326}
+.hero p{font-size:14px;line-height:2;color:#806b5e;max-width:600px}
+.hero-art{min-height:190px}
+.paper-stack{width:166px;height:166px;filter:drop-shadow(7px 10px 9px #56382920)}
+.paper-stack span{inset:12px 8px;border-radius:20px;box-shadow:0 15px 26px #5638291e}
+.paper-stack span:nth-child(2){background:#e8d3bd}.paper-stack span:nth-child(3){background:linear-gradient(145deg,#89634c,#563829);font-size:43px}
+.stats{gap:15px;margin-bottom:23px}
+.stat{padding:19px 18px;border:1px solid #f0e4d8;border-radius:21px;background:linear-gradient(145deg,#fffdf9,#f8f0e7);box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-icon{width:47px;height:47px;border-radius:16px;background:linear-gradient(145deg,#f6eadc,#ead7c4);box-shadow:inset 2px 2px 4px #fff,3px 4px 8px #79513d15;color:#79513d}
+.stat:nth-child(2) .stat-icon{background:linear-gradient(145deg,#edf2e9,#dce7da)}
+.stat:nth-child(3) .stat-icon{background:linear-gradient(145deg,#eff2f4,#dce5eb)}
+.stat:nth-child(4) .stat-icon{background:linear-gradient(145deg,#f7eeeb,#efdcd6)}
+.stat strong{font-size:26px;color:#563829}.stat small{font-size:11px;color:#8e786a}
+.grid-two{gap:19px}
+.section-title{margin-bottom:18px}.section-title h3{font-size:18px;color:#563829}.section-title p{font-size:11px;color:#927c6c}
+.quick-grid{gap:13px}.quick{border:1px solid #eddfd1;border-radius:19px;padding:17px;background:linear-gradient(145deg,#fffdf9,#f7eee4);box-shadow:3px 4px 10px #79513d0c,-3px -3px 8px #fff;transition:.2s}
+.quick:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm);border-color:#d8b99e}
+.quick .qico{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#f4e5d5,#e7d1bd);box-shadow:inset 2px 2px 4px #fff,3px 4px 8px #79513d12;color:#694631;margin-bottom:12px}
+.quick b{font-size:14px;color:#563829}.quick small{font-size:11px;color:#927c6c}
+.list-row{padding:13px 0;border-color:#f0e6dc}.mini-icon{border-radius:13px;background:linear-gradient(145deg,#f4e8dc,#ead8c6);box-shadow:inset 1px 1px 3px #fff}
+.empty{padding:42px 20px;border:1px dashed #d8c2ae;border-radius:20px;background:linear-gradient(145deg,#fffdf9,#f8f0e7)}
+.empty strong{font-size:16px;color:#563829}.empty span{font-size:12px;line-height:2}
+.toolbar{gap:11px;margin-bottom:18px}
+.field-search,.filter{height:45px;border:1px solid #eadbcb;border-radius:14px;background:#fffaf3;box-shadow:inset 2px 2px 5px #79513d0b, inset -2px -2px 5px #fff;padding-inline:14px}
+.field-search:focus,.filter:focus{border-color:#b48a6a;box-shadow:0 0 0 3px #b48a6a20}
+.cards{gap:17px}
+.item-card{border:1px solid #f0e4d8;border-radius:22px;padding:19px;background:linear-gradient(145deg,#fffdf9,#f9f1e8);box-shadow:var(--shadow-sm);transition:transform .22s,box-shadow .22s}
+.item-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.item-symbol{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#f4e7d9,#e7d2be);box-shadow:inset 2px 2px 4px #fff,3px 4px 8px #79513d14;font-size:19px}
+.item-card h3{font-size:17px;margin:15px 0 5px;color:#563829}.item-card p{font-size:12px;line-height:1.9;color:#927c6c}
+.pill{background:#f1e6da;color:#795b46;border:1px solid #eadbcb;padding:6px 10px;font-size:10px}
+.pill.green{background:#eaf0e8;color:#56745b;border-color:#dce7d9}.pill.blue{background:#eaf0f3;color:#5d7789;border-color:#dce5eb}.pill.rose{background:#f5e9e5;color:#99645c;border-color:#efddd7}
+.item-actions{gap:8px}.item-actions .btn{min-width:0}
+.table-wrap{border:1px solid #ecdfd2;border-radius:20px;box-shadow:var(--shadow-sm);background:#fffdf9}
+th{background:#f5ece2;color:#78553e}th,td{padding:14px 15px}td{font-size:12px}
+.student-name{color:#563829}.status{background:#e9f0e8;color:#56745b}.status.absent{background:#f5e8e4;color:#9a5f57}
+.modal-backdrop{background:#34231988;backdrop-filter:blur(7px)}
+.modal{background:linear-gradient(145deg,#fffaf2,#f4eadd);border:1px solid #fff8ef;border-radius:27px;box-shadow:12px 16px 40px #24160f55}
+.modal-head h2{font-size:22px;color:#563829}.close{background:#f0e2d4;box-shadow:var(--shadow-sm)}
+.form-field label{color:#79513d;font-size:12px}.form-field input,.form-field select,.form-field textarea{border:1px solid #e8d9ca;border-radius:13px;background:#fffdf9;box-shadow:inset 2px 2px 5px #79513d08,inset -2px -2px 5px #fff;padding:12px 13px}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#a98263;box-shadow:0 0 0 3px #a9826320}
+.board-wrap{border-radius:18px;box-shadow:var(--shadow-sm)}.board-top{background:#f5ece2}.board-side{background:linear-gradient(145deg,#f8f0e7,#eee0d0);border-radius:18px}
+.tool{border-radius:10px;background:#fffaf3;box-shadow:var(--shadow-sm)}.tool.active{background:#563829;color:#fff}
+.lesson-preview{border-radius:17px;background:#fffdf9;border-color:#ebdfd2;line-height:2.1}
+.toast{border-radius:15px;background:#563829;box-shadow:var(--shadow)}
+.footer-note{color:#a08b7c}
+@media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:760px){
+ .topbar{height:68px;padding:0 14px}.brand-mark{width:42px;height:42px;border-radius:14px}.brand-name{font-size:23px}
+ .shell{padding:17px 13px 100px}.page-head{margin:4px 0 20px;gap:12px}.page-head h1{font-size:27px}
+ .hero{padding:24px 21px;border-radius:24px;grid-template-columns:1fr}.hero h2{font-size:25px;line-height:1.5}.hero p{font-size:13px}
+ .stats{gap:10px}.stat{padding:14px 12px;border-radius:17px;gap:10px}.stat-icon{width:39px;height:39px;border-radius:13px}.stat strong{font-size:22px}
+ .card{padding:18px;border-radius:21px}.quick{padding:14px;border-radius:17px}
+ .cards{gap:13px}.item-card{padding:17px;border-radius:19px}
+ .mobile-nav{padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:rgba(255,250,242,.94);box-shadow:0 -5px 20px #5638290b;border-top:1px solid #eadbcb}
+ .mobile-nav button{font-size:10px;gap:4px}.mobile-nav button span{font-size:19px}.mobile-nav button.active{color:#563829}
+ .modal{border-radius:22px}.board-wrap canvas{height:340px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+
+
+@keyframes letterPop{from{opacity:.35;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+
+
+/* MIDAD — Sage Studio visual refresh */
+:root{--bg:#edf2ec;--paper:#fbfdf9;--white:#fff;--cream:#f5f8f3;--latte:#dce8dc;--sand:#a8bea9;--cocoa:#456b55;--deep:#203f32;--ink:#26372e;--muted:#7c8c80;--line:#dfe8df;--green:#64866c;--blue:#718d99;--rose:#b47c73;--shadow:0 16px 38px rgba(35,65,47,.08);--shadow-sm:0 6px 20px rgba(35,65,47,.055)}
+body{background:#edf2ec;color:#26372e}
+.topbar{background:rgba(251,253,249,.94);border-color:#dfe8df;box-shadow:0 3px 16px rgba(35,65,47,.035)}
+.brand-mark{background:#294b39;border-radius:15px}.brand-name,.page-head h1,.section-title h3,.side-heading b,.quick b,.item-card h3{color:#294b39}
+.brand-tag,.page-head p,.side-heading p,.stat small,.quick small{color:#819084}
+.search{background:#f2f6f0;border-color:#e2ebe1}.icon-btn{background:#f1f6f0;border-color:#e0e9df}.avatar{background:#dce8dc}
+.sidebar{background:#fbfdf9;color:#53675a;border-color:#dfe8df;box-shadow:0 8px 27px rgba(35,65,47,.045)}
+.side-heading,.side-bottom{border-color:#e5ece4}.side-heading p,.nav-label{color:#91a094}
+.nav button{color:#63766a}.nav button:hover{background:#f0f5ef;color:#294b39}.nav button.active{background:#e6efe5;color:#294b39;box-shadow:inset 3px 0 #64866c}.nav .ni{color:#66836d}
+.eyebrow{color:#66836d}.btn{border-radius:12px}.primary{background:#315640;color:#fff}.primary:hover{background:#244632}.secondary{background:#e4eee3;color:#315640}.light{background:#fff;border-color:#dfe8df;color:#4c6b55}
+.card,.item-card,.stat{background:#fbfdf9;border-color:#e1e9e0;box-shadow:var(--shadow-sm)}.card{border-radius:19px}
+.hero,.revision-hero{background:linear-gradient(115deg,#294b39 0%,#3d6650 60%,#64836b 100%);border:0;border-radius:24px;box-shadow:0 15px 34px rgba(35,65,47,.15)}
+.hero-kicker,.revision-hero .eyebrow{color:#c8dfc8}.hero h2,.revision-hero h2{color:#fbfdf9}.hero p,.revision-hero p{color:#dce9dc}
+.hero .btn.primary{background:#f7fbf5;color:#294b39}.hero .btn.secondary{background:#ffffff18;border:1px solid #ffffff38;color:#fff}
+.hero:after{border-color:#ffffff24;box-shadow:0 0 0 28px #ffffff09,0 0 0 62px #ffffff06,0 0 0 98px #ffffff04}
+.paper-stack span{background:#f9fcf7;border-color:#d8e6d8;box-shadow:0 10px 25px #172b1d35}.paper-stack span:nth-child(2){background:#dce9dc}.paper-stack span:nth-child(3){background:#8ba88d;color:#fff}
+.stat{border-radius:17px}.stat-icon,.mini-icon,.item-symbol,.quick .qico{background:#e8f0e6;color:#4f7458;box-shadow:none}
+.quick{background:#fbfdf9;border-color:#e1e9e0;border-radius:16px}.quick:hover{background:#f4f8f2;border-color:#c9dac9;box-shadow:var(--shadow-sm)}
+.empty{background:#f8fbf6;border-color:#cbd9ca}.field-search,.filter{background:#fbfdf9;border-color:#dfe8df}.field-search:focus,.filter:focus{border-color:#83a28a;box-shadow:0 0 0 3px #83a28a1b}
+.item-card{border-radius:17px}.item-card:hover{box-shadow:var(--shadow)}.pill{background:#eaf1e8;color:#4d6d54}
+.table-wrap{border-color:#dfe8df}th{background:#edf4eb;color:#45664d}.modal{background:#fbfdf9;border-color:#dfe8df}.modal-backdrop{background:#20372b80}.close{background:#eaf1e8}
+.form-field input,.form-field select,.form-field textarea{background:#fff;border-color:#dfe8df}.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#83a28a;box-shadow:0 0 0 3px #83a28a20}
+.revision-panel{background:#fbfdf9;border-color:#e1e9e0;border-radius:18px}.revision-panel h3{color:#294b39}.revision-panel textarea,.revision-panel input,.revision-panel select{background:#fff;border-color:#dfe8df}
+.revision-question{background:#fbfdf9;border-color:#e1e9e0}.revision-option{background:#f3f7f1;border-color:#dfe8df}.revision-option.chosen{background:#e4eee2;border-color:#91b096}.revision-flash{background:linear-gradient(145deg,#fbfdf9,#e8f0e6)}.revision-stat{background:#edf4eb}
+@media(max-width:760px){.topbar{background:rgba(251,253,249,.97)}.mobile-nav{background:rgba(251,253,249,.98);border-color:#dfe8df;box-shadow:0 -5px 20px rgba(35,65,47,.07)}.mobile-nav button.active{color:#315640}.hero{border-radius:19px}}
+
+
+/* Interactive touch, transitions and refined icon system */
+.ni svg,.mobile-nav svg,.stat-icon svg,.item-symbol svg,.qico svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .ni{display:grid;place-items:center;width:25px;height:25px;flex:none}
+.mobile-nav button span{display:grid;place-items:center;width:27px;height:25px}
+.mobile-nav button span svg{width:22px;height:22px}
+.stat-icon,.item-symbol{display:grid;place-items:center}
+.stat-icon svg{width:23px;height:23px}.item-symbol svg{width:25px;height:25px}
+.nav button,.mobile-nav button,.btn,.quick,.item-card,.icon-btn,.tool,.experience-mode,.quiz-option,.match-card{transform-origin:center;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,background .2s ease,color .2s ease}
+.nav button:active,.mobile-nav button:active,.btn:active,.quick:active,.icon-btn:active,.tool:active,.experience-mode:active,.quiz-option:active,.match-card:active{transform:scale(.96)}
+.nav button:active svg,.mobile-nav button:active svg{transform:scale(.88);transition:transform .18s}
+main,#main{animation:none!important;filter:none!important}
+.sound-toggle{font-size:17px}
+.experience-mode.loading{opacity:.72;filter:saturate(.75);cursor:wait}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.role-switch svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.role-switch.active{background:#e5eee5;color:#456b4d}.student-portal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.student-portal-nav button{border:1px solid var(--line);background:#fffaf2;border-radius:13px;padding:10px 14px;color:var(--deep);font-weight:800}.student-portal-nav button.active{background:var(--deep);color:#fff}.schedule-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.schedule-entry{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:13px;border-bottom:1px solid var(--line)}.schedule-now{border-right:4px solid #66836d;background:#edf4ed}.student-code{font-weight:900;color:#557b5d;background:#eaf2e9;padding:5px 10px;border-radius:9px;direction:ltr;display:inline-block}@media(max-width:760px){.schedule-form{grid-template-columns:1fr 1fr}.schedule-entry{grid-template-columns:1fr auto}}.class-tools-under-year{display:flex;align-items:center;gap:7px;direction:ltr;margin:-3px 0 12px}.class-schedule-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #cbdfe5;border-radius:9px;background:#eaf3f5;color:#426d7e;padding:5px;cursor:pointer}.class-schedule-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.class-note-under-year{display:inline-flex;align-items:center;gap:6px;margin:-3px 0 12px;padding:6px 11px;border:1px solid #e7d8c8;border-radius:10px;background:#f7eee5;color:#79513d;font-size:11px;font-weight:800}.class-note-under-year:before{content:"✎";font-size:13px}.brand-mark{border:0;cursor:pointer;font-family:inherit;}.task-kind-symbol svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.task-form-banner i.task-form-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:color-mix(in srgb,var(--task-accent) 13%,white);font-style:normal;opacity:1}.task-form-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.task-saved-head .task-saved-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#fff9;flex:none}.task-saved-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.task-saved-head{justify-content:flex-start;gap:9px}.task-saved-head b{margin-right:auto}</style>
+<link rel="stylesheet" href="./games.css">
+<link rel="stylesheet" href="./attendance.css?v=20261207-compact-1">
+<link rel="stylesheet" href="./midad-custom.css?v=20261208-sched-3">
+
+<style id="midad-lesson-pdf-styles">
+.lesson-maker-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,38px);margin-bottom:18px;border:1px solid #dce8dc;border-radius:26px;background:linear-gradient(125deg,#f7faf6,#e8f0e7);box-shadow:0 12px 28px #45694b10;overflow:hidden}
+.lesson-maker-copy{max-width:680px}.lesson-maker-kicker{font-size:12px;font-weight:800;color:#66836d}.lesson-maker-copy h2{font-size:clamp(22px,3vw,31px);line-height:1.5;color:#294b39;margin:9px 0}.lesson-maker-copy p{color:#6e8272;line-height:1.9;margin:0}
+.lesson-maker-mark{width:126px;height:146px;flex:none;position:relative;display:grid;place-items:center;border-radius:19px;background:#fff;border:1px solid #d9e5d9;box-shadow:8px 10px 20px #315b3e17;transform:rotate(5deg)}.lesson-maker-mark:before,.lesson-maker-mark:after{content:"";position:absolute;inset:9px;border:1px solid #e5eee4;border-radius:13px}.lesson-maker-mark:after{inset:20px 14px 48px;background:#edf4ec;border:0;border-radius:8px}.lesson-maker-mark span{position:relative;z-index:1;margin-top:48px;color:#54765a;font-weight:900;font-size:25px;letter-spacing:1px}.lesson-maker-mark i{position:absolute;bottom:20px;width:65px;height:5px;border-radius:9px;background:#dce8dc;box-shadow:0 -12px #e8efe7}
+.lesson-maker-card{padding:clamp(18px,3vw,30px)}.lesson-maker-card .form-grid{max-width:760px}.lesson-maker-card .form-field input,.lesson-maker-card .form-field select{min-height:52px;font-size:15px}.lesson-maker-note{display:flex;align-items:flex-start;gap:10px;margin:20px 0;padding:14px 16px;border-radius:14px;background:#f3f7f1;color:#607764;font-size:13px;line-height:1.8}.lesson-maker-note-icon{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:50%;background:#dfeade;color:#4c7654;font-weight:900}.lesson-create-button{width:100%;max-width:760px;min-height:54px;font-size:15px}.lesson-create-button span{font-size:20px}
+.lesson-maker-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}.lesson-maker-steps>div{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e5ece3;border-radius:15px;background:#fbfdfb;color:#718174;font-size:12px}.lesson-maker-steps b{color:#6b8a70;font-size:16px}
+.lesson-library{margin-top:24px}.lesson-result-banner{padding:27px 30px;margin-bottom:17px;border-radius:23px;background:linear-gradient(125deg,#edf4ec,#f9fbf8);border:1px solid #dce8dc}.lesson-result-banner>span{font-size:12px;color:#6b8a70;font-weight:800}.lesson-result-banner h2{margin:9px 0;color:#294b39;font-size:27px;line-height:1.5}.lesson-result-banner p{margin:0;color:#718174}.lesson-pdf-card{border-color:#dce8dc}.lesson-pdf-card .section-title p{font-size:12px}.lesson-content-preview{margin-top:17px}.lesson-content-preview>h3{color:#315b3e;margin-top:0}.lesson-content-preview>p{line-height:2;color:#617264}.lesson-content-preview article{padding:17px 0;border-top:1px solid #e8eee6}.lesson-content-preview article h4{color:#315b3e;font-size:17px;margin:10px 0}.lesson-content-preview article p{white-space:pre-wrap;line-height:2;color:#4f6254}.lesson-content-preview article>div{padding:12px 15px;background:#f1f6ef;border-radius:13px;color:#57715c}.lesson-content-preview article>div p{margin-bottom:0}
+@media(max-width:650px){.lesson-maker-hero{gap:10px;padding:20px}.lesson-maker-mark{width:82px;height:105px}.lesson-maker-mark span{font-size:19px;margin-top:36px}.lesson-maker-mark i{width:50px;bottom:13px}.lesson-maker-steps{gap:7px}.lesson-maker-steps>div{padding:10px 7px;gap:6px;font-size:10px}.lesson-result-banner{padding:22px}}
+</style>
+
+<style id="midad-activities-design">
+.task-kind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0 26px}
+.task-kind-card{--task-accent:#66836d;position:relative;overflow:hidden;padding:22px;border:1px solid color-mix(in srgb,var(--task-accent) 22%,white);border-radius:20px;background:linear-gradient(145deg,#fff 55%,color-mix(in srgb,var(--task-accent) 9%,white));box-shadow:0 8px 22px #263b3010}
+.task-kind-top{display:flex;align-items:center;justify-content:space-between}.task-kind-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--task-accent) 13%,white);color:var(--task-accent);font-size:21px;font-weight:800}.task-kind-count{font-size:11px;color:#78867b;background:#fff;padding:6px 10px;border-radius:20px}
+.task-kind-card h3{font-size:20px;color:#304b39;margin:18px 0 7px}.task-kind-card p{min-height:42px;color:#738075;font-size:12px;line-height:1.8}.task-kind-button{background:var(--task-accent);color:white;border:0;width:100%;margin-top:8px}
+.task-saved-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.task-saved-card{overflow:hidden;border:1px solid #e3eae2;border-radius:17px;background:#fff}
+.task-saved-head{--task-accent:#66836d;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:color-mix(in srgb,var(--task-accent) 12%,white);color:var(--task-accent);font-size:12px}.task-saved-head b{font-size:11px}.task-saved-body{padding:16px}.task-saved-body h3{font-size:16px;color:#304b39;margin:0 0 12px}.task-saved-body p{font-size:12px;color:#728075;margin:5px 0}
+.task-score-chip{display:inline-block;margin:9px 0;padding:6px 10px;border-radius:8px;background:#edf3ed;color:#52735a;font-size:11px;font-weight:800}
+.task-form-banner{--task-accent:#66836d;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;margin-bottom:18px;border-radius:15px;background:color-mix(in srgb,var(--task-accent) 11%,white);border-right:5px solid var(--task-accent);color:var(--task-accent)}.task-form-banner span{display:block;font-size:11px;opacity:.8}.task-form-banner strong{display:block;font-size:19px;margin-top:4px}.task-form-banner i{font-style:normal;font-size:29px;opacity:.7}
+.task-download-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.task-file-heading{display:flex;gap:13px;align-items:center;padding:16px;border-radius:14px;margin-bottom:17px}.task-file-heading.questions{background:#edf4ee;color:#537d68}.task-file-heading.answers{background:#edf2f8;color:#5579a8;margin-top:25px}.task-file-heading.research{background:#f2eef7;color:#806aa0}.task-file-heading>span{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:#fff;font-weight:900}.task-file-heading small{font-size:11px;opacity:.8}.task-file-heading h3{font-size:16px;margin:4px 0}.task-file-heading p{font-size:11px;margin:0}
+.task-file-preview{max-height:58vh;overflow:auto}.task-file-preview h4{font-size:14px;color:#526b58}.task-question-list,.task-answer-list,.task-research-list{padding-right:25px;line-height:1.9}.task-question-list li,.task-answer-list li,.task-research-list li{padding:9px 0;border-bottom:1px solid #edf0ec;font-size:13px}.task-answer-list li p{margin:5px 0;color:#54685a;white-space:pre-wrap}.task-answer-list li span{font-size:11px;color:#5579a8;font-weight:800}.task-total-score{padding:12px;border-radius:10px;background:#edf4ed;color:#315b3e;font-weight:900;text-align:center}.task-research-list li{font-size:15px;color:#55486a}
+@media(max-width:650px){.task-kind-grid,.task-saved-grid{grid-template-columns:1fr}.task-kind-card{padding:18px}.task-kind-card p{min-height:0}.task-download-row{flex-direction:column}.task-download-row .btn{width:100%}}
+</style>
+<style>
+.profile-avatar-button{position:absolute;left:clamp(12px,3vw,38px);top:50%;transform:translateY(-50%);border:0;background:transparent;padding:0 0 0 8px;cursor:pointer;display:flex;align-items:center;gap:9px;color:var(--deep);border-right:0}.profile-avatar-button .avatar{width:42px;height:42px}.profile-avatar-button .settings-avatar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.profile-avatar-button .profile-label{display:grid;text-align:right}.profile-avatar-button .profile-label b{font-size:13px}.profile-avatar-button .profile-label small{font-size:10px;color:var(--muted)}.top-actions{padding-left:130px}.class-tools-under-year{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:100%;direction:rtl}
+@media(max-width:760px){.profile-avatar-button{left:10px}.profile-avatar-button .profile-label{display:none}.top-actions{padding-left:50px}.mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-content:initial;padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:0}.mobile-nav button{width:100%;font-size:10px}.mobile-nav button span svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mobile-nav button.active{color:var(--deep)}}
+</style>
+<link rel="stylesheet" href="./midad-redesign.css?v=20261120-redesign-1">
+<link rel="stylesheet" href="./midad-neumorphism.css?v=20261123-soft-ui-1"><link rel="stylesheet" href="./midad-calm.css?v=20261204-calm-1">
+<style id="personal-btn-base">#personalSpaceButton{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #dce8dc;border-radius:13px;background:#edf4ed;color:#286342;font:800 12px Tajawal,Cairo,sans-serif;white-space:nowrap;width:auto;height:auto;cursor:pointer}#personalSpaceButton svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="midad-green-restore">
+/* إعادة اللون الأخضر فوق طبقة الألوان الفاتحة (neumorphism/calm) — يقتصر على الأستاذ */
+html body:not(.student-mode) .brand-mark{background:linear-gradient(135deg,#0f766e 0%,#14a394 100%)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(15,118,110,.6)!important}
+html body:not(.student-mode) .profile-avatar-button .avatar{background:linear-gradient(135deg,#0f766e 0%,#14a394 100%)!important;color:#fff!important;border:0!important;box-shadow:0 8px 18px -8px rgba(15,118,110,.6)!important}
+html body:not(.student-mode) .profile-avatar-button .avatar svg{stroke:#fff!important}
+html body:not(.student-mode) .hero{background:linear-gradient(120deg,#0b5750,#0f766e 45%,#13a08f 80%,#1ab7a6)!important;color:#fff!important;border:0!important;box-shadow:0 22px 38px -26px rgba(15,118,110,.7)!important}
+html body:not(.student-mode) .hero h2,html body:not(.student-mode) .hero .hero-kicker{color:#fff!important}
+html body:not(.student-mode) .hero p{color:#d8f4ee!important}
+html body:not(.student-mode) .hero .btn.primary{background:#fff!important;color:#0d3b36!important;border:0!important}
+html body:not(.student-mode) .hero .btn.secondary,html body:not(.student-mode) .hero .btn.light{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
+html body:not(.student-mode) .hero .paper-stack span:last-child{color:#0b5750!important}
+</style><style id="midad-compact">
+/* أحجام أصغر على الهاتف والأجهزة اللوحية */
+@media(max-width:900px){
+html body .shell{padding-top:12px}
+html body .page-head{margin-bottom:12px!important;gap:8px!important}
+html body .page-head h1{font-size:22px!important;line-height:1.3!important}
+html body .page-head p{font-size:13px!important;margin-top:2px!important}
+html body .eyebrow{font-size:11px!important;padding:4px 10px!important}
+html body .card{padding:14px!important;border-radius:18px!important}
+html body .section-title h3{font-size:16px!important}
+html body .section-title p{font-size:12px!important}
+html body .btn{padding:9px 14px!important;font-size:14px!important;min-height:40px!important;border-radius:13px!important}
+html body .btn.small{padding:6px 10px!important;font-size:12.5px!important;min-height:34px!important}
+html body .cards{gap:10px!important}
+html body .item-card{padding:13px!important;border-radius:16px!important}
+html body .item-card h3{font-size:15px!important;margin:8px 0 2px!important}
+html body .item-card p{font-size:12px!important;margin:0 0 8px!important;line-height:1.6!important}
+html body .item-symbol{width:36px!important;height:36px!important;border-radius:12px!important}
+html body .item-symbol svg{width:19px!important;height:19px!important}
+html body .item-meta{gap:6px!important;margin-bottom:8px!important}
+html body .item-actions{gap:6px!important}
+html body .item-actions .btn{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:7px 4px!important;font-size:12.5px!important;min-height:36px!important;line-height:1.3!important;border-radius:11px!important}
+html body .task-kind-grid{gap:10px!important;margin:12px 0 16px!important}
+html body .task-kind-card{padding:14px!important;border-radius:16px!important}
+html body .task-kind-card h3{font-size:16px!important;margin:10px 0 3px!important}
+html body .task-kind-card p{font-size:12px!important;line-height:1.6!important;margin:0 0 6px!important}
+html body .task-kind-symbol{width:36px!important;height:36px!important}
+html body .task-kind-symbol svg{width:20px!important;height:20px!important}
+html body .task-kind-button{padding:8px!important;margin-top:4px!important;font-size:13.5px!important}
+html body th,html body td{padding:9px 10px!important;font-size:12.5px!important}
+html body .toolbar{gap:8px!important;margin-bottom:10px!important}
+html body .field-search,html body .filter{height:40px!important;min-height:0!important;font-size:14px!important}
+html body .hero{padding:18px 16px!important}
+html body .hero h2{font-size:21px!important;line-height:1.5!important}
+html body .hero p{font-size:13px!important}
+html body .stat{padding:11px 12px!important}
+html body .stat strong{font-size:22px!important}
+html body .quick{padding:12px!important}
+html body .mobile-nav button{font-size:11px!important}
+html body .mobile-nav button span{width:36px!important;height:26px!important}
+}
+</style><link rel="stylesheet" href="./midad-polish.css?v=20261209-polish-10"><link rel="stylesheet" href="./midad-ann-c.css?v=2"></head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><button type="button" class="brand-mark" onclick="window.midadGoHome?.()" title="العودة إلى البداية" aria-label="العودة إلى البداية">م</button><div><div class="brand-name">مِداد</div><div class="brand-tag">مساحة الأستاذ لصناعة التعلّم</div></div></div>
+ <div class="top-actions">
+  <label class="search">⌕ <input id="globalSearch" placeholder="ابحث في المنصة..." oninput="globalSearch(this.value)"></label>
+  <button id="personalSpaceButton" type="button"  title="فتح منصتي الشخصية" aria-label="منصتي الشخصية"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>منصتي</span></button>
+  <button class="profile profile-avatar-button" type="button" onclick="midadOpenMore()" title="الإعدادات والمزيد" aria-label="الإعدادات والمزيد"><span class="avatar settings-avatar" id="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg></span><span class="profile-label"><b id="teacherName">الأستاذ</b><small>الإعدادات والمزيد</small></span></button>
+ </div>
+</header>
+<div class="shell">
+<aside class="sidebar">
+ <div class="side-heading"><b>مساحة العمل</b><p>كل أدواتك التعليمية في مكان واحد. أنشئ، نظّم، واحتفظ بمواردك.</p></div>
+ <div class="nav-label">الرئيسية</div><nav class="nav">
+  <button class="active" data-page="home" onclick="navigate('home')"><span class="ni"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>لوحة التحكم</button>
+ </nav>
+ <div class="nav-label">إدارة القسم</div><nav class="nav">
+  <button data-page="classes" onclick="navigate('classes')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></span>الأقسام</button>
+  <button data-page="attendance" onclick="navigate('attendance')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4m8-4v4M8 11h8m-8 4 2 2 4-4"/></svg></span>الحضور والغياب</button>
+ </nav>
+ <div class="nav-label">صناعة المحتوى</div><nav class="nav">
+  <button data-page="lessons" onclick="navigate('lessons')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg></span>الدروس والتحضير</button>
+  <button data-page="activities" onclick="navigate('activities')"><span class="ni"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg></span>الأنشطة التعليمية</button>
+  <button data-page="assessments" onclick="navigate('assessments')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>تقويم الطلاب</button>
+  <button data-page="library" onclick="navigate('library')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h13M8 7h7"/></svg></span>مكتبة الموارد</button>
+ </nav>
+ <div class="nav-label">المتابعة</div><nav class="nav">
+  <button data-page="reports" onclick="navigate('reports')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></svg></span>التقارير</button>
+  
+ </nav>
+ <div class="side-bottom">مِداد — إصدار الأستاذ<br>بياناتك محفوظة على هذا الجهاز.</div>
+</aside>
+<main id="main"></main>
+</div>
+<nav class="mobile-nav">
+ <button data-page="classes" onclick="navigate('classes')"><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></span>الأقسام</button>
+ <button data-page="students" onclick="navigate('students')"><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20z"/><path d="M16 6a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2"/></svg></span>التلاميذ</button>
+ <button class="active" data-page="home" onclick="navigate('home')"><span><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</button>
+ <button data-page="lessons" onclick="navigate('lessons')"><span><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg></span>الدروس</button>
+ <button data-page="activities" onclick="navigate('activities')"><span><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/><path d="m19 16 .9 2.1L22 19l-.9-2.1L16 19l2.1-.9z"/></svg></span>الأنشطة</button>
+</nav>
+</div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><section class="modal" id="modal"></section></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./api-base.js"></script>
+<script src="./midad-student-lock.js?v=20261208-login-2"></script>
+<script src="./midad-card-look.js?v=20261208-look-2"></script>
+<script src="./midad-student-classes.js?v=20261208-cards-5"></script>
+<script>
+let KEY='midad_workspace_v3';
+const defaults={teacher:'الأستاذ',school:'',year:'2026 / 2027',aiEndpoint:'https://hidden-boat-c81b.radwanzakaria15.workers.dev/',classes:[],students:[],lessons:[],activities:[],assessments:[],attendance:[],resources:[],grades:[]};
+const BIG='midad_idb:';let pendingKey='',bigQueue=Promise.resolve();
+let db=load(),page='home',board=null,boardCtx=null,boardDrawing=false,boardTool='pen',boardColor='#563829',boardSize=4,boardHistory=[];
+function parseWorkspace(raw){try{const saved=Object.assign({},defaults,JSON.parse(raw||'{}'));if(!saved.aiEndpoint)saved.aiEndpoint=defaults.aiEndpoint;purgeAlphabetSong(saved);return saved}catch(e){return {...defaults}}}
+function load(){pendingKey=localStorage.getItem(BIG+KEY)?KEY:'';return parseWorkspace(pendingKey?'':localStorage.getItem(KEY))}
+// عند امتلاء localStorage تُحفظ المساحة في IndexedDB (سعته أكبر بكثير).
+function persist(key,data){
+ const text=JSON.stringify(data);
+ if(!localStorage.getItem(BIG+key)){try{localStorage.setItem(key,text);return}catch(e){if(!window.indexedDB)throw e;localStorage.setItem(BIG+key,'1')}}
+ bigQueue=bigQueue.then(()=>midadStoreFile(text,'ws:'+key)).then(()=>localStorage.removeItem(key)).catch(e=>{console.error('Midad storage:',e);toast('تعذر حفظ البيانات على هذا الجهاز. نزّل نسخة احتياطية الآن.')});
+}
+async function hydrate(){
+ const key=pendingKey;if(!key)return true;
+ try{await bigQueue;const text=await midadGetFile('ws:'+key)||localStorage.getItem(key);if(!text)throw new Error('missing');if(key!==KEY)return false;db=parseWorkspace(text);pendingKey='';return true}
+ catch(e){console.error('Midad storage:',e);toast('تعذرت قراءة البيانات المحفوظة. أعد تحميل الصفحة.');return false}
+}
+function save(){if(pendingKey){toast('جارٍ تحميل البيانات، أعد المحاولة بعد لحظة.');return false}try{persist(KEY,db);if(window.midadCloudQueueSave)window.midadCloudQueueSave(db);return true}catch(e){toast('مساحة التخزين في المتصفح ممتلئة. احذف بعض الملفات أو نزّل نسخة احتياطية.');return false}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove('show'),2600)}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function dateLabel(d){if(!d)return '—';try{return new Date(d+'T12:00:00').toLocaleDateString('ar-DZ',{year:'numeric',month:'short',day:'numeric'})}catch(e){return d}}
+function count(arr){const n=typeof arr==='number'?arr:(arr&&arr.length)||0;return n.toLocaleString('ar-DZ')}
+function pageHead(kicker,title,desc,action){return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(action||'')+'</div>'}
+function empty(title,desc,button){return '<div class="empty"><strong>'+title+'</strong><span>'+desc+'</span>'+(button?'<div style="margin-top:14px">'+button+'</div>':'')+'</div>'}
+function btn(label,fn,kind='primary',icon=''){return '<button class="btn '+kind+'" onclick="'+fn+'">'+(icon?icon+' ':'')+label+'</button>'}
+function uiIcon(name){return ({classes:"<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"7\" rx=\"2\"/></svg>",students:"<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20v-1.5a6 6 0 0 1 12 0V20z\"/><path d=\"M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2\"/></svg>",lessons:"<svg viewBox=\"0 0 24 24\"><path d=\"M5 3h10l4 4v14H5z\"/><path d=\"M14 3v5h5M8 12h8M8 16h8\"/></svg>",activities:"<svg viewBox=\"0 0 24 24\"><path d=\"m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z\"/><path d=\"m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z\"/></svg>"}[name]||'')}
+function navigate(p){page=p;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){let m=document.getElementById('main');let views={home:homePage,classes:classesPage,students:studentsPage,attendance:attendancePage,lessons:lessonsPage,activities:activitiesPage,assessments:assessmentsPage,library:libraryPage,reports:reportsPage,settings:settingsPage,schedule:window.schedulePage};m.innerHTML=(views[page]||homePage)();document.getElementById('teacherName').textContent=db.teacher||'الأستاذ';if(page==='attendance')fillAttendanceClass()}
+function homePage(){let today=db.attendance.filter(x=>x.date===dateNow());let recent=db.lessons.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,4);return pageHead('مساحة العمل','مرحباً، '+esc(db.teacher||'أستاذنا')+'','ابدأ يومك بتنظيم القسم وصناعة تجربة تعلم أكثر فاعلية.',btn('＋ تحضير درس',"openLesson()"))+
+'<section class="hero"><div class="hero-copy"><div class="hero-kicker">مِداد — أدواتك، أفكارك، وأثرُك</div><h2>حوّل أفكارك التعليمية<br>إلى موارد جاهزة للتعلّم.</h2><p>خطّط دروسك، أنشئ أنشطة، تابع تلاميذك، واجمع أعمالك في مساحة واحدة مرتبة.</p><div class="hero-actions">'+btn('توليد نشاط بالذكاء الاصطناعي',"navigate(\'activities\')")+' '+btn('إنشاء قسم',"openClass()",'secondary')+' '+btn('إضافة تلميذ',"openStudent()",'secondary')+'</div></div><div class="hero-art"><div class="paper-stack"><span></span><span></span><span>مِداد</span></div></div></section>'+
+'<section class="stats"><div class="stat"><div class="stat-icon">'+uiIcon('classes')+'</div><div><strong>'+count(db.classes)+'</strong><small>الأقسام المسجلة</small></div></div><div class="stat"><div class="stat-icon">'+uiIcon('students')+'</div><div><strong>'+count(db.students)+'</strong><small>التلاميذ</small></div></div><div class="stat"><div class="stat-icon">'+uiIcon('lessons')+'</div><div><strong>'+count(db.lessons)+'</strong><small>الدروس المحضّرة</small></div></div><div class="stat"><div class="stat-icon">✓</div><div><strong>'+count(today)+'</strong><small>سجلات حضور اليوم</small></div></div></section>'+
+ '<section class="grid-two"><div class="card"><div class="section-title"><div><h3>ابدأ عملاً جديداً</h3><p>اختصارات لأكثر المهام استخداماً</p></div></div><div class="quick-grid" id="midadQuickGrid"><button class="quick" data-custom-item="lessons" onclick="openLesson()"><div class="qico"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg></div><b>الدروس</b><small>تحضير الدروس وتنظيمها</small></button><button class="quick" data-custom-item="assessments" onclick="navigate(\'assessments\')"><div class="qico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><b>تقويم الطلاب</b><small>توليد تقويم أو إعداده</small></button><button class="quick" data-custom-item="schedule" onclick="navigate(\'schedule\')"><div class="qico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m2 0h3m-8 4h3"/></svg></div><b>التوقيت والبرنامج</b><small>عرض وتنظيم جدول التوقيت</small></button><button class="quick" data-custom-item="attendance" onclick="navigate(\'attendance\')"><div class="qico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9M8 6h8"/></svg></div><b>تسجيل الحضور</b><small>متابعة حضور التلاميذ</small></button></div></div><div class="card"><div class="section-title"><div><h3>آخر الدروس</h3><p>أحدث ما أضفته إلى مكتبتك</p></div><button class="text-link" onclick="navigate(\'lessons\')">عرض الكل ←</button></div>'+(recent.length?'<div class="list">'+recent.map(x=>'<div class="list-row"><div class="list-main"><div class="mini-icon">▤</div><div><b>'+esc(x.title)+'</b><small>'+esc(x.subject||'دون مادة')+' · '+dateLabel(x.created)+'</small></div></div><button class="text-link" onclick="viewLesson(\''+x.id+'\')">فتح</button></div>').join('')+'</div>':empty('لم تحضّر أي درس بعد','ابدأ بإنشاء أول درس ليظهر هنا.',btn('تحضير أول درس',"openLesson()",'secondary')) )+'</div></section><div class="footer-note">مِداد — مساحة عمل تعليمية مستقلة</div>'}
+function classesPage(){return pageHead('إدارة القسم','الأقسام التعليمية','أنشئ أقسامك ونظّم قوائم التلاميذ حسب المستوى.',btn('＋ إنشاء قسم',"openClass()"))+'<div class="toolbar"><input class="field-search" id="classFilter" placeholder="ابحث عن قسم..." oninput="filterCards(\'classCards\',this.value)"></div><div class="cards" id="classCards">'+(db.classes.length?db.classes.map((c,i)=>'<article class="item-card class-card" style="'+(window.MIDAD_LOOK?(th=>'--cc-a:'+th[0]+';--cc-b:'+th[1])(MIDAD_LOOK.themeOf({theme:c.cardTheme},i)):'')+'" data-search="'+esc((c.name+' '+c.level+' '+c.year).toLowerCase())+'"><div class="cc-head"><div class="item-symbol">'+uiIcon('classes')+'</div><div class="cc-title"><h3>'+esc(c.name)+'</h3><p>'+esc(c.year||db.year)+(c.stage?' · '+esc(c.stage):'')+'</p></div><span class="pill cc-level">'+esc(c.level||'قسم')+'</span></div><div class="cc-chips"><span class="pill green">'+count(db.students.filter(s=>s.classId===c.id))+' تلميذ</span><span class="pill">العدد: '+esc(c.capacity||'—')+'</span><button class="class-schedule-icon cc-schedule" type="button" title="التوقيت والبرنامج" aria-label="التوقيت والبرنامج" onclick="openClassSchedule(\''+c.id+'\')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m2 0h3m-8 4h3"/></svg><span>البرنامج</span></button></div><div class="item-actions cc-actions"><button class="btn small cc-main cc-qr" type="button" onclick="midadClassQR(\''+c.id+'\')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3m4 0v4h-4m-3-3v3"/></svg><span>رمز QR</span></button><button class="btn small cc-main cc-list" type="button" onclick="classStudents(\''+c.id+'\')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.5a3 3 0 0 1 0 5.5M18 14.5a6 6 0 0 1 3 5.5"/></svg><span>التلاميذ</span></button><span class="cc-tools"><button class="btn small cc-ic cc-note class-note-icon" type="button" title="ملاحظة القسم" aria-label="ملاحظة القسم" onclick="openClassNote(\''+c.id+'\')"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8 13h8M8 16h5"/></svg></button><button class="btn small cc-ic cc-edit" type="button" title="تعديل" aria-label="تعديل القسم" onclick="editClass(\''+c.id+'\')"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="btn small cc-ic cc-del" type="button" title="حذف" aria-label="حذف القسم" onclick="deleteItem(\'classes\',\''+c.id+'\')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div></article>').join(''):empty('لا توجد أقسام بعد','أنشئ قسماً لتبدأ في تسجيل التلاميذ وتنظيم الدروس.',btn('إنشاء أول قسم',"openClass()")) )+'</div>'}
+function studentsPage(){return pageHead('إدارة القسم','التلاميذ','قائمة التلاميذ للقسم المحدد.',btn('طباعة القائمة',"printClassList(document.getElementById('studentClassFilter')?.value||'')",'secondary')+' '+btn('النقاط',"window.midadOpenClassGradesHome()",'primary'))+'<div class="toolbar"><input class="field-search" id="studentFilter" placeholder="ابحث بالاسم..." oninput="filterRows(this.value)"><select class="filter" id="studentClassFilter" onchange="filterRows(document.getElementById(\'studentFilter\').value)"><option value="">كل الأقسام</option>'+db.classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></div><div class="table-wrap"><table><thead><tr><th>التلميذ</th><th>القسم</th><th>المعرّف العشوائي</th><th>ملاحظات السلوك</th><th>إجراء</th></tr></thead><tbody id="studentRows">'+(db.students.length?db.students.map(s=>studentRow(s)).join(''):'<tr><td colspan="5">'+empty('لا يوجد تلاميذ مسجلون','أضف التلاميذ من داخل القسم.',btn('إضافة تلميذ', "openStudent()",'secondary'))+'</td></tr>')+'</tbody></table></div>'}
+function studentRow(s){let c=db.classes.find(x=>x.id===s.classId);return '<tr data-search="'+esc((s.name+' '+(c?c.name:'')).toLowerCase())+'" data-class="'+esc(s.classId||'')+'"><td class="student-name">'+esc(s.name)+'</td><td>'+esc(c?c.name:'غير محدد')+'</td><td>#'+esc(s.studentCode||'—')+'</td><td>'+esc(s.notes||'—')+'</td><td><button class="text-link" onclick="editStudent(\''+s.id+'\')">تعديل</button> <button class="text-link" onclick="window.midadOpenGradeForStudent(\''+s.id+'\')">إرسال نقطة</button> <button class="text-link" style="color:#a35f57" onclick="deleteItem(\'students\',\''+s.id+'\')">حذف</button></td></tr>'}
+function attendancePage(){let cls=db.classes[0]?.id||'';return pageHead('متابعة التلاميذ','الحضور والغياب','سجّل حالة التلاميذ لكل يوم واحتفظ بسجل قابل للمراجعة.')+'<div class="card"><div class="toolbar"><select class="filter" id="attClass" onchange="fillAttendanceClass()"><option value="">اختر القسم</option>'+db.classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select><input class="filter" type="date" id="attDate" value="'+dateNow()+'"><button class="btn primary" onclick="saveAttendance()">حفظ سجل اليوم</button></div><div id="attendanceList">'+(db.classes.length?'اختر القسم لعرض القائمة.':empty('أنشئ قسماً أولاً','تحتاج إلى قسم وتلاميذ قبل تسجيل الحضور.'))+'</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>السجلات السابقة</h3><span class="pill">'+count(db.attendance)+' سجل</span></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>التلميذ</th><th>القسم</th><th>الحالة</th></tr></thead><tbody>'+(db.attendance.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(a=>{let s=db.students.find(x=>x.id===a.studentId),c=db.classes.find(x=>x.id===a.classId);return '<tr><td>'+dateLabel(a.date)+'</td><td>'+esc(s?s.name:'تلميذ محذوف')+'</td><td>'+esc(c?c.name:'—')+'</td><td><span class="status '+(a.status==='غائب'?'absent':'')+'">'+esc(a.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="muted">لا توجد سجلات سابقة.</td></tr>')+'</tbody></table></div></div>'}
+function fillAttendanceClass(){let sel=document.getElementById('attClass');if(!sel)return;let cid=sel.value;let date=document.getElementById('attDate')?.value||dateNow();let list=document.getElementById('attendanceList');if(!cid){list.innerHTML='اختر القسم لعرض القائمة.';return}let students=db.students.filter(s=>s.classId===cid);if(!students.length){list.innerHTML=empty('لا يوجد تلاميذ في هذا القسم','أضف التلاميذ أولاً من صفحة التلاميذ.');return}list.innerHTML='<div class="table-wrap"><table><thead><tr><th>التلميذ</th><th>حاضر</th><th>غائب</th><th>متأخر</th></tr></thead><tbody>'+students.map(s=>{let old=db.attendance.find(a=>a.studentId===s.id&&a.date===date);let v=old?old.status:'حاضر';return '<tr><td class="student-name">'+esc(s.name)+'</td><td><input type="radio" name="att_'+s.id+'" value="حاضر" '+(v==='حاضر'?'checked':'')+'></td><td><input type="radio" name="att_'+s.id+'" value="غائب" '+(v==='غائب'?'checked':'')+'></td><td><input type="radio" name="att_'+s.id+'" value="متأخر" '+(v==='متأخر'?'checked':'')+'></td></tr>'}).join('')+'</tbody></table></div>'}
+function saveAttendance(){let cid=document.getElementById('attClass')?.value,date=document.getElementById('attDate')?.value||dateNow();if(!cid){toast('اختر القسم أولاً');return}db.attendance=db.attendance.filter(a=>!(a.classId===cid&&a.date===date));db.students.filter(s=>s.classId===cid).forEach(s=>{let checked=document.querySelector('input[name="att_'+s.id+'"]:checked');db.attendance.push({id:id(),classId:cid,studentId:s.id,date,status:checked?checked.value:'حاضر'})});save();render();toast('تم حفظ سجل الحضور')}
+
+function purgeAlphabetSong(d){
+ if(d&&Array.isArray(d.lessons)){const n=d.lessons.length;d.lessons=d.lessons.filter(x=>x&&x.kind!=='alphabet-song'&&x.id!=='midad-alphabet-song');return d.lessons.length!==n}
+ return false;
+}
+
+function lessonsPage(){let files=db.lessons.filter(l=>Array.isArray(l.files)&&l.files.length);return pageHead('ملفات الأستاذ','التحضير','ارفع ملفات تحضيرك واحتفظ بها في مكتبتك.',btn('＋ رفع ملفات',"openLesson()"))+'<section class="card" style="margin-bottom:18px"><div class="section-title"><div><h3>رفع ملفات التحضير</h3><p>اختر ملفات الدروس والعروض والوثائق والصور من جهازك.</p></div></div><div class="form-field full"><input type="file" id="lessonQuickFiles" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.rtf,.jpg,.jpeg,.png,.webp"></div><div class="modal-actions"><button class="btn primary" onclick="uploadLessonFiles()">رفع الملفات المختارة</button></div><p class="muted" style="font-size:11px;margin-bottom:0">تُحفظ الملفات محلياً في هذا المتصفح على جهازك.</p></section><div class="toolbar"><input class="field-search" placeholder="ابحث باسم الملف..." oninput="filterCards(\'lessonCards\',this.value)"></div><div class="cards" id="lessonCards">'+(files.length?files.slice().reverse().map(l=>l.files.map((f,i)=>'<article class="item-card" data-search="'+esc((f.name||'').toLowerCase())+'"><div class="item-top"><div class="item-symbol">▣</div><span class="pill">'+esc((f.name||'ملف').split('.').pop().toUpperCase())+'</span></div><h3>'+esc(f.name)+'</h3><p>تاريخ الرفع: '+dateLabel(l.created)+'</p><div class="item-actions">'+midadLessonFileLink(f)+'<button class="btn danger small" onclick="deleteLessonFile(\''+l.id+'\','+i+')">حذف</button></div></article>').join('')).join(''):empty('لا توجد ملفات مرفوعة بعد','اضغط على رفع ملفات لاختيار ملفات التحضير من هاتفك أو حاسوبك.',btn('رفع أول ملف',"openLesson()")) )+'</div>'}
+/* ===== مِداد: واجب · بحث · اختبار · امتحان (قوالب جاهزة / رفع / توليد) ===== */
+const MIDAD_DOC_TYPES={
+ homework:{label:'واجب',glyph:'✎',hint:'تمارين وتطبيقات للمنزل'},
+ research:{label:'بحث',glyph:'⌕',hint:'بحث مدرسي بعناصره ومراجعه'},
+ quiz:{label:'اختبار',glyph:'▧',hint:'اختبار قصير للمراقبة'},
+ exam:{label:'امتحان',glyph:'▦',hint:'امتحان فصلي بوضعيات وسلّم تنقيط'}
+};
+const MIDAD_DOC_TEMPLATES={
+ homework:[
+  {name:'واجب منزلي — تمارين تطبيقية',desc:'خمسة تمارين متدرجة مع وضعية قصيرة.',marks:10,instructions:'أنجز الواجب على كراس الأقسام بخط واضح، وأعد تسليمه في الموعد المحدد.',body:'## أولاً: تمارين تطبيقية\n1. ................................................\n2. ................................................\n3. ................................................\n4. ................................................\n5. ................................................\n## ثانياً: وضعية للتفكير\n................................................'},
+  {name:'واجب مراجعة الدرس',desc:'أسئلة استرجاع ثم تطبيق.',marks:10,instructions:'راجع الدرس في كراسك قبل الإجابة.',body:'## استرجاع\n1. اذكر أهم ما تعلمته في الدرس.\n2. عرّف المفاهيم الجديدة بأسلوبك.\n## تطبيق\n3. ................................................\n4. ................................................\n## تقييم ذاتي\nما الذي وجدته صعباً؟ ................................'},
+  {name:'واجب كتابي — إنتاج',desc:'نشاط تعبير وإنتاج كتابي موجّه.',marks:10,instructions:'اكتب فقرة من خمسة أسطر على الأقل.',body:'## الموضوع\n................................................\n## التعليمة\nاكتب فقرة تراعي فيها: وضوح الفكرة، سلامة اللغة، حسن الخط.\n## مكان الإنجاز\n................................................'}
+ ],
+ research:[
+  {name:'بحث مدرسي كامل',desc:'مقدمة وعناصر وخاتمة ومراجع.',marks:20,instructions:'يُسلَّم البحث مكتوباً أو مطبوعاً، ويُراعى فيه التنظيم والتوثيق.',body:'## الغلاف\nعنوان البحث: ........................  اسم التلميذ: ........................  القسم: ........\n## المقدمة\nعرّف بالموضوع وبيّن أهميته.\n## عناصر البحث\n1. العنصر الأول: ................................\n2. العنصر الثاني: ................................\n3. العنصر الثالث: ................................\n## الخاتمة\nلخّص أهم النتائج وأبدِ رأيك.\n## المراجع\n1. ................................\n2. ................................'},
+  {name:'بطاقة بحث مبسّطة',desc:'مناسبة للابتدائي: أسئلة موجّهة وصورة.',marks:10,instructions:'اجمع المعلومات بمساعدة الأسرة واكتبها بأسلوبك.',body:'## موضوع البحث\n................................\n## ماذا عرفت؟\n1. ................................\n2. ................................\n3. ................................\n## أرسم أو ألصق صورة\n(مكان الصورة)\n## من أين جمعت معلوماتي؟\n................................'},
+  {name:'مشروع بحث جماعي',desc:'توزيع المهام على فريق.',marks:20,instructions:'يتقاسم أفراد الفوج المهام ويقدّمون العرض في الحصة.',body:'## أفراد الفوج\n1. ........................  2. ........................\n3. ........................  4. ........................\n## توزيع المهام\n- جمع المعلومات: ................\n- كتابة التقرير: ................\n- إعداد العرض: ................\n## سلّم التنقيط\nالمحتوى /8 — التنظيم /4 — العرض /4 — العمل الجماعي /4'}
+ ],
+ quiz:[
+  {name:'اختبار قصير — اختيار وصح/خطأ',desc:'ثلاثة أنواع من الأسئلة في ورقة واحدة.',marks:10,duration:20,instructions:'اقرأ الأسئلة جيداً قبل الإجابة.',body:'## أولاً: اختر الإجابة الصحيحة (3 ن)\n1. ................................  ( أ ) ....  ( ب ) ....  ( ج ) ....\n2. ................................  ( أ ) ....  ( ب ) ....  ( ج ) ....\n3. ................................  ( أ ) ....  ( ب ) ....  ( ج ) ....\n## ثانياً: صح أم خطأ (3 ن)\n4. ................................ ( )\n5. ................................ ( )\n6. ................................ ( )\n## ثالثاً: أجب باختصار (4 ن)\n7. ................................'},
+  {name:'اختبار شفوي / مراقبة سريعة',desc:'أسئلة قصيرة لتقويم المكتسبات.',marks:5,duration:10,instructions:'أجب في أسطر قليلة.',body:'## أسئلة\n1. ................................\n2. ................................\n3. ................................\n4. ................................\n5. ................................'}
+ ],
+ exam:[
+  {name:'امتحان فصلي — ثلاثة أجزاء',desc:'جزء معرفي، جزء تطبيقي، ووضعية إدماجية.',marks:20,duration:60,instructions:'اقرأ الموضوع كاملاً، وأجب في الورقة نفسها بخط واضح.',body:'## الجزء الأول: المعارف (6 ن)\n1. ................................\n2. ................................\n3. ................................\n## الجزء الثاني: التطبيقات (8 ن)\n4. ................................\n5. ................................\n6. ................................\n## الوضعية الإدماجية (6 ن)\nالسياق: ................................\nالتعليمة: ................................\n## سلّم التنقيط\nالمعارف /6 — التطبيقات /8 — الوضعية /6'},
+  {name:'امتحان نهاية السنة',desc:'موضوع شامل مع سلّم تنقيط.',marks:20,duration:90,instructions:'يحتوي الموضوع على أربعة تمارين مستقلة. أجب عن جميعها.',body:'## التمرين الأول (5 ن)\n................................\n## التمرين الثاني (5 ن)\n................................\n## التمرين الثالث (5 ن)\n................................\n## التمرين الرابع — وضعية مركبة (5 ن)\n................................'}
+ ]
+};
+const MIDAD_DOC_MAX_ATTACH=1200000;
+function midadDocTiles(){
+ return '<section class="card" style="margin-bottom:18px"><div class="section-title"><div><h3>واجب · بحث · اختبار · امتحان</h3><p>اختر النوع ثم ابدأ من قالب جاهز، أو ارفع قالبك، أو ولّد قالباً ثم عدّل عليه.</p></div></div><div class="quick-grid">'+
+ Object.keys(MIDAD_DOC_TYPES).map(k=>'<button class="quick" type="button" onclick="midadDocStart(\''+k+'\')"><div class="qico" style="font-size:20px;display:grid;place-items:center">'+MIDAD_DOC_TYPES[k].glyph+'</div><b>'+MIDAD_DOC_TYPES[k].label+'</b><small>'+MIDAD_DOC_TYPES[k].hint+'</small></button>').join('')+
+ '</div></section>';
+}
+function midadDocStart(type){
+ const T=MIDAD_DOC_TYPES[type];if(!T)return;
+ const opt=(fn,glyph,title,desc)=>'<button class="quick" type="button" onclick="'+fn+'" style="width:100%;text-align:right"><div class="qico" style="font-size:20px;display:grid;place-items:center">'+glyph+'</div><b>'+title+'</b><small>'+desc+'</small></button>';
+ openModal('إنجاز '+T.label,'اختر طريقة البدء، وبعدها يمكنك تعديل المحتوى كاملاً.','<div class="quick-grid" style="grid-template-columns:1fr">'+
+  opt("midadDocReady('"+type+"')",'▤','قوالب جاهزة','نماذج مُعدّة مسبقاً لـ'+T.label+' يمكنك اختيار أحدها وتعديله.')+
+  opt("midadDocUploadForm('"+type+"')",'↑','رفع قالب','ارفع ملفاً (نص، Word، PDF، صورة) واعمل عليه.')+
+  opt("midadDocGenerateForm('"+type+"')",'✦','توليد قالب','أدخل عنوان الدرس ليُولَّد قالب مناسب للمستوى.')+
+  '</div><div class="modal-actions">'+btn('إغلاق','closeModal()','light')+'</div>');
+}
+function midadDocReady(type){
+ const T=MIDAD_DOC_TYPES[type];
+ openModal('قوالب جاهزة — '+T.label,'اختر قالباً لفتحه في المحرّر وتعديله.','<div class="list">'+MIDAD_DOC_TEMPLATES[type].map((t,i)=>'<div class="list-row"><div class="list-main"><div class="mini-icon">'+T.glyph+'</div><div><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></div></div><button class="text-link" type="button" onclick="midadDocUseTemplate(\''+type+'\','+i+')">استخدام ←</button></div>').join('')+'</div><div class="modal-actions">'+btn('رجوع',"midadDocStart('"+type+"')",'light')+'</div>');
+}
+function midadDocUseTemplate(type,i){
+ const t=MIDAD_DOC_TEMPLATES[type][i];if(!t)return;
+ midadDocEditor(type,{title:t.name.split('—')[0].trim(),subject:'',level:'',date:dateNow(),duration:t.duration||'',marks:t.marks||'',instructions:t.instructions||'',body:t.body||'',answers:''});
+}
+function midadDocUploadForm(type){
+ const T=MIDAD_DOC_TYPES[type];
+ openModal('رفع قالب — '+T.label,'الملفات النصية وWord تُحوَّل إلى نص قابل للتعديل. PDF والصور تُرفق للمعاينة والطباعة.','<div class="form-field full"><label>اختر الملف</label><input id="docUploadFile" type="file" accept=".txt,.md,.csv,.docx,.pdf,.png,.jpg,.jpeg,.webp"></div><p class="muted" style="font-size:11px;line-height:1.8">الحد الأقصى للمرفقات حوالي 1.2 ميغابايت.</p><div class="modal-actions">'+btn('فتح في المحرّر',"midadDocUploadGo('"+type+"')")+btn('رجوع',"midadDocStart('"+type+"')",'light')+'</div>');
+}
+async function midadReadDocx(file){
+ const buf=new Uint8Array(await file.arrayBuffer());const dv=new DataView(buf.buffer);
+ let eocd=-1;for(let i=buf.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('zip');
+ const cnt=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+ for(let n=0;n<cnt;n++){
+  if(dv.getUint32(p,true)!==0x02014b50)break;
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nl));
+  if(name==='word/document.xml'){
+   const start=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
+   let data=buf.subarray(start,start+csize);
+   if(method===8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(data);w.close();data=new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+   return new TextDecoder().decode(data).replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  p+=46+nl+el+cl;
+ }
+ throw new Error('nodoc');
+}
+function midadReadDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}
+async function midadDocUploadGo(type){
+ const f=document.getElementById('docUploadFile')?.files?.[0];
+ if(!f){toast('اختر ملفاً أولاً');return}
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ const draft={title:f.name.replace(/\.[^.]+$/,''),subject:'',level:'',date:dateNow(),duration:'',marks:'',instructions:'',body:'',answers:''};
+ try{
+  if(['txt','md','csv'].includes(ext)){draft.body=(await f.text()).trim()}
+  else if(ext==='docx'){
+   try{draft.body=await midadReadDocx(f)}
+   catch(e){toast('تعذّر قراءة نص ملف Word، سيُرفق الملف للمعاينة فقط');if(f.size>MIDAD_DOC_MAX_ATTACH){toast('الملف كبير. اختر ملفاً أصغر من 1.2 ميغابايت');return}draft.attachment={name:f.name,type:f.type,data:await midadReadDataUrl(f)}}
+  }else{
+   if(f.size>MIDAD_DOC_MAX_ATTACH){toast('الملف كبير. اختر ملفاً أصغر من 1.2 ميغابايت');return}
+   draft.attachment={name:f.name,type:f.type,data:await midadReadDataUrl(f)};
+  }
+ }catch(e){toast('تعذّرت قراءة الملف');return}
+ midadDocEditor(type,draft);
+}
+function midadDocGenerateForm(type){
+ const T=MIDAD_DOC_TYPES[type];
+ openModal('توليد قالب — '+T.label,'أدخل بيانات الدرس ليُنشئ مِداد قالباً قابلاً للتعديل.','<div class="form-grid"><div class="form-field full"><label>عنوان الدرس أو الموضوع</label><input id="docGenTitle" maxlength="180" required placeholder="مثال: دورة الماء في الطبيعة"></div><div class="form-field"><label>المادة</label><input id="docGenSubject" maxlength="100" required placeholder="علوم"></div><div class="form-field"><label>المستوى</label><input id="docGenLevel" maxlength="100" required placeholder="السنة الرابعة ابتدائي"></div><div class="form-field"><label>عدد الأسئلة</label><select id="docGenCount"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></div><div class="form-field"><label>الصعوبة</label><select id="docGenDiff"><option>سهل</option><option selected>متوسط</option><option>متقدم</option></select></div></div><div class="modal-actions"><button class="btn primary" id="docGenBtn" type="button" onclick="midadDocGenerate(\''+type+'\')">توليد القالب</button>'+btn('رجوع',"midadDocStart('"+type+"')",'light')+'</div>');
+}
+function midadDocLocalSkeleton(type,title,count){
+ const n=Math.max(2,parseInt(count)||6),lines=k=>Array.from({length:k},(_,i)=>(i+1)+'. ................................................').join('\n');
+ if(type==='homework')return '## أولاً: تمارين حول «'+title+'»\n'+lines(n)+'\n## ثانياً: وضعية للتفكير\n................................................';
+ if(type==='research')return '## المقدمة\nعرّف بموضوع «'+title+'» وبيّن أهميته.\n## عناصر البحث\n'+Array.from({length:Math.min(n,5)},(_,i)=>(i+1)+'. العنصر '+(i+1)+': ................................').join('\n')+'\n## الخاتمة\nلخّص أهم النتائج.\n## المراجع\n1. ................................';
+ if(type==='quiz'){const a=Math.ceil(n/2);return '## أولاً: اختر الإجابة الصحيحة\n'+lines(a)+'\n## ثانياً: صح أم خطأ\n'+Array.from({length:n-a},(_,i)=>(a+i+1)+'. ................................ ( )').join('\n')}
+ const a=Math.ceil(n/2);return '## الجزء الأول: المعارف\n'+lines(a)+'\n## الجزء الثاني: التطبيقات\n'+Array.from({length:n-a},(_,i)=>(a+i+1)+'. ................................').join('\n')+'\n## الوضعية الإدماجية\nالسياق حول «'+title+'»: ................................\nالتعليمة: ................................';
+}
+async function midadDocGenerate(type){
+ const T=MIDAD_DOC_TYPES[type];
+ const title=document.getElementById('docGenTitle')?.value.trim();
+ const subject=document.getElementById('docGenSubject')?.value.trim()||'';
+ const level=document.getElementById('docGenLevel')?.value.trim()||'';
+ const count=document.getElementById('docGenCount')?.value||'6';
+ const difficulty=document.getElementById('docGenDiff')?.value||'متوسط';
+ if(!title){toast('اكتب عنوان الدرس أو الموضوع أولاً');document.getElementById('docGenTitle')?.focus();return}if(!subject){toast('أدخل المادة الدراسية أولاً');document.getElementById('docGenSubject')?.focus();return}if(!level){toast('أدخل المستوى الدراسي أولاً');document.getElementById('docGenLevel')?.focus();return}
+ const defaults={homework:{marks:10},research:{marks:20},quiz:{marks:10,duration:20},exam:{marks:20,duration:60}}[type]||{};
+ const draft={title:T.label+': '+title,subject,level,date:dateNow(),duration:defaults.duration||'',marks:defaults.marks||'',instructions:'',body:'',answers:''};
+ const btnEl=document.getElementById('docGenBtn');
+ let usedAI=false,generatedData=null;
+ if(db.aiEndpoint){
+  if(btnEl){btnEl.disabled=true;btnEl.textContent='جارٍ التوليد...'}
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
+  try{
+   const response=await fetch(db.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({kind:'assessment',outputType:'assessment',templateRequest:true,docType:type,docTypeLabel:T.label,lessonTitle:title,title,subject,level,difficulty,activityType:'متنوع',questionCount:Number(count)})});
+   const raw=await response.text();let payload={};try{payload=raw?JSON.parse(raw):{}}catch(_){throw new Error('bad')}
+   if(!response.ok)throw new Error(payload.error||'fail');
+   generatedData=payload.result||payload;
+   if(!Array.isArray(generatedData.questions)||!generatedData.questions.length)throw new Error('empty');
+   const qs=generatedData.questions.map(x=>({q:String(x.q||'').trim(),a:String(x.a||'').trim()})).filter(x=>x.q);
+   draft.body='## الأسئلة\n'+qs.map((x,i)=>(i+1)+'. '+x.q).join('\n');
+   draft.answers=qs.map((x,i)=>(i+1)+'. '+x.a).join('\n');
+   if(generatedData.duration&&!draft.duration)draft.duration=generatedData.duration;
+   usedAI=true;
+  }catch(err){toast('تعذّر التوليد بالذكاء الاصطناعي، سيُنشأ قالب مبدئي بدلاً منه')}
+  finally{clearTimeout(timer)}
+ }
+ if(!usedAI)draft.body=midadDocLocalSkeleton(type,title,count);
+ draft.instructions=usedAI&&generatedData?.instructions?String(generatedData.instructions).trim().slice(0,1000):'اقرأ التعليمات جيداً، وأجب بخط واضح ومنظّم.';
+ if(usedAI)toast('تم توليد القالب. عدّل عليه ثم احفظه.');
+ else if(!db.aiEndpoint)toast('أُنشئ قالب مبدئي. اربط Gemini من الإعدادات للتوليد الذكي.');
+ midadDocEditor(type,draft);
+}
+function midadDocEditor(type,d,editId){
+ const T=MIDAD_DOC_TYPES[type];window.__midadDocDraft=d;
+ const att=d.attachment?'<div class="form-field full"><label>المرفق</label><div class="pill blue" style="display:inline-block">'+esc(d.attachment.name)+'</div> <button type="button" class="text-link" onclick="midadDocRemoveAttachment()">إزالة</button></div>':'';
+ openModal((editId?'تعديل ':'تحرير ')+T.label,'عدّل كل ما تريد ثم احفظ. يمكنك استعمال سطر يبدأ بـ ## لعنوان قسم.','<div class="form-grid"><div class="form-field full"><label>العنوان</label><input id="docTitle" value="'+esc(d.title)+'"></div><div class="form-field"><label>المادة</label><input id="docSubject" value="'+esc(d.subject)+'"></div><div class="form-field"><label>المستوى</label><input id="docLevel" value="'+esc(d.level)+'"></div><div class="form-field"><label>التاريخ</label><input id="docDate" type="date" value="'+esc(d.date||'')+'"></div><div class="form-field"><label>المدة بالدقائق</label><input id="docDuration" type="number" min="0" value="'+esc(d.duration)+'"></div><div class="form-field"><label>العلامة الكلية</label><input id="docMarks" type="number" min="0" value="'+esc(d.marks)+'"></div>'+att+'<div class="form-field full"><label>التعليمات</label><textarea id="docInstructions" style="min-height:60px">'+esc(d.instructions)+'</textarea></div><div class="form-field full"><label>المحتوى والأسئلة</label><textarea id="docBody" style="min-height:230px">'+esc(d.body)+'</textarea></div><div class="form-field full"><label>الإجابة النموذجية / سلّم التصحيح (اختياري، لا تُطبع مع الورقة)</label><textarea id="docAnswers" style="min-height:80px">'+esc(d.answers)+'</textarea></div></div><div class="modal-actions"><button class="btn primary" type="button" onclick="midadDocSave(\''+type+'\',\''+(editId||'')+'\')">حفظ</button><button class="btn secondary" type="button" onclick="midadDocSave(\''+type+'\',\''+(editId||'')+'\',true)">حفظ ومعاينة</button><button class="btn light" type="button" onclick="closeModal()">إلغاء</button></div>',true);
+}
+function midadDocRemoveAttachment(){
+ const d=window.__midadDocDraft;if(!d)return;
+ const type=d.docType||Object.keys(MIDAD_DOC_TYPES).find(k=>MIDAD_DOC_TYPES[k].label===d.type)||'homework';
+ midadDocCollect(d);delete d.attachment;midadDocEditor(type,d,d.__editId);
+}
+function midadDocCollect(d){
+ const g=i=>document.getElementById(i)?.value??'';
+ d.title=g('docTitle').trim();d.subject=g('docSubject').trim();d.level=g('docLevel').trim();d.date=g('docDate');d.duration=g('docDuration');d.marks=g('docMarks');d.instructions=g('docInstructions').trim();d.body=g('docBody');d.answers=g('docAnswers');
+ return d;
+}
+function midadDocSave(type,editId,preview){
+ const d=midadDocCollect(Object.assign({},window.__midadDocDraft||{}));
+ if(!d.title){toast('اكتب عنوان '+MIDAD_DOC_TYPES[type].label);return}
+ d.items=d.body.split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('##')).map(x=>({q:x,a:''}));
+ d.kind='doc';d.docType=type;d.type=MIDAD_DOC_TYPES[type].label;delete d.__editId;
+ let savedId=editId;
+ if(editId){const a=db.activities.find(x=>x.id===editId);if(!a)return;Object.assign(a,d)}
+ else{savedId=id();db.activities.push(Object.assign({id:savedId,created:dateNow()},d))}
+ if(!save())return;
+ closeModal();render();toast('تم حفظ '+MIDAD_DOC_TYPES[type].label);
+ if(preview)midadDocView(savedId);
+}
+function midadDocEdit(aid){
+ const a=db.activities.find(x=>x.id===aid);if(!a)return;
+ const d=Object.assign({},a);d.__editId=aid;
+ midadDocEditor(a.docType||'homework',d,aid);
+}
+function midadDocView(aid){
+ const a=db.activities.find(x=>x.id===aid);if(!a)return;
+ const blocks=String(a.body||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('##')?'<h3 style="margin:16px 0 6px">'+esc(l.replace(/^#+\s*/,''))+'</h3>':'<p style="margin:4px 0;line-height:2">'+esc(l)+'</p>').join('');
+ let attach='';
+ if(a.attachment&&a.attachment.data){
+  if(/^image\//.test(a.attachment.type))attach='<img src="'+a.attachment.data+'" alt="" style="max-width:100%;border-radius:10px;margin:10px 0">';
+  else if(/pdf/.test(a.attachment.type))attach='<iframe src="'+a.attachment.data+'" style="width:100%;height:60vh;border:1px solid #ddd;border-radius:10px;margin:10px 0"></iframe>';
+  else attach='<p><a class="btn light small" download="'+esc(a.attachment.name)+'" href="'+a.attachment.data+'">تنزيل المرفق: '+esc(a.attachment.name)+'</a></p>';
+ }
+ const meta=[a.duration?'المدة: '+esc(a.duration)+' دقيقة':'',a.marks?'العلامة: '+esc(a.marks):'',a.date?'التاريخ: '+dateLabel(a.date):''].filter(Boolean).join(' · ');
+ openModal(esc(a.title),esc(a.type)+(a.subject?' — '+esc(a.subject):''),'<div class="lesson-preview"><h3>'+esc(a.type)+' — '+esc(a.subject||'')+(a.level?' — '+esc(a.level):'')+'</h3><p>الاسم: .............................................　القسم: ................　التاريخ: ................</p>'+(meta?'<p class="muted">'+meta+'</p>':'')+(a.instructions?'<p><b>التعليمات:</b> '+esc(a.instructions)+'</p>':'')+blocks+attach+'</div>'+(a.answers?'<details style="margin-top:12px"><summary>الإجابة النموذجية (لا تُطبع)</summary><div style="white-space:pre-wrap;line-height:2;margin-top:8px">'+esc(a.answers)+'</div></details>':'')+'<div class="modal-actions">'+btn('طباعة','window.print()')+' '+btn('تعديل',"closeModal();midadDocEdit('"+aid+"')",'secondary')+' '+btn('إغلاق','closeModal()','light')+'</div>',true);
+}
+
+const MIDAD_ACTIVITY_TEMPLATES=[
+ {name:'مطابقة الحرف بالصورة',desc:'يطابق التلميذ الحرف بالكلمة التي تبدأ به.',type:'توصيل ومطابقة',subject:'اللغة العربية',level:'الطور الابتدائي',items:[['أ','أرنب'],['ب','بطة'],['ت','تفاحة'],['ث','ثعلب'],['ج','جمل'],['ح','حصان']]},
+ {name:'الأضداد',desc:'مطابقة الكلمة بضدّها.',type:'توصيل ومطابقة',subject:'اللغة العربية',level:'',items:[['كبير','صغير'],['طويل','قصير'],['سريع','بطيء'],['حار','بارد'],['نظيف','وسخ'],['فرح','حزن']]},
+ {name:'مفردات ومعانيها',desc:'بطاقات لشرح المفردات الجديدة.',type:'مفردات ومعانٍ',subject:'اللغة العربية',level:'',items:[['الكلمة الأولى','معناها'],['الكلمة الثانية','معناها'],['الكلمة الثالثة','معناها'],['الكلمة الرابعة','معناها']]},
+ {name:'مراجعة الجمع والطرح',desc:'عمليات حسابية سريعة بأسئلة وأجوبة.',type:'مراجعة سريعة',subject:'الرياضيات',level:'',items:[['5 + 3 = ؟','8'],['9 + 6 = ؟','15'],['12 − 4 = ؟','8'],['20 − 7 = ؟','13'],['8 + 8 = ؟','16'],['15 − 9 = ؟','6']]},
+ {name:'جدول الضرب',desc:'مراجعة جدول الضرب بالبطاقات.',type:'بطاقات سؤال وجواب',subject:'الرياضيات',level:'',items:[['2 × 3','6'],['3 × 4','12'],['4 × 5','20'],['5 × 6','30'],['6 × 7','42'],['7 × 8','56']]},
+ {name:'أيام الأسبوع والفصول',desc:'أسئلة عامة عن الزمن.',type:'بطاقات سؤال وجواب',subject:'التربية المدنية',level:'',items:[['كم عدد أيام الأسبوع؟','سبعة'],['ما اليوم الذي يلي السبت؟','الأحد'],['كم عدد فصول السنة؟','أربعة'],['ما الفصل الذي تتساقط فيه أوراق الشجر؟','الخريف']]},
+ {name:'بطاقات مراجعة الدرس',desc:'قالب فارغ لأسئلة وأجوبة درسك.',type:'بطاقات سؤال وجواب',subject:'',level:'',items:[['السؤال الأول','الجواب'],['السؤال الثاني','الجواب'],['السؤال الثالث','الجواب'],['السؤال الرابع','الجواب']]}
+];
+function midadActivityTemplatesSection(){
+ return '<section class="card" style="margin-bottom:18px"><div class="section-title"><div><h3>قوالب أنشطة جاهزة</h3><p>اختر قالباً ليُضاف إلى أنشطتك ثم عدّل عليه كما تشاء.</p></div></div><div class="list">'+MIDAD_ACTIVITY_TEMPLATES.map((t,i)=>'<div class="list-row"><div class="list-main"><div class="mini-icon">◇</div><div><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+' · '+t.items.length+' عناصر</small></div></div><button class="text-link" type="button" onclick="midadUseActivityTemplate('+i+')">استخدام ←</button></div>').join('')+'</div></section>';
+}
+function midadUseActivityTemplate(i){
+ const t=MIDAD_ACTIVITY_TEMPLATES[i];if(!t)return;
+ const a={id:id(),created:dateNow(),title:t.name,subject:t.subject,level:t.level,type:t.type,items:t.items.map(x=>({q:x[0],a:x[1]}))};
+ db.activities.push(a);
+ if(!save()){db.activities.pop();return}
+ render();toast('أُضيف النشاط من القالب، يمكنك تعديله الآن');
+ openActivity(a.id);
+}
+function activitiesPage(){return pageHead('صناعة المحتوى','ركن النشاط التعليمي','اكتب عنوان الدرس وسيقترح Gemini أنشطة مناسبة وتقويماً قصيراً قابلاً للتعديل والحفظ.',btn('＋ نشاط يدوي',"openActivity()"))+
+'<section class="card" style="margin-bottom:18px"><div class="section-title"><div><h3>مساعد مِداد الذكي</h3><p>أنشطة وتقويمات مصممة وفق عنوان الدرس والمستوى الدراسي</p></div><span class="pill blue">Gemini</span></div><div class="form-grid"><div class="form-field full"><label>عنوان الدرس</label><input id="aiLessonTitle" placeholder="مثال: الحروف الأبجدية" required></div><div class="form-field"><label>المادة</label><input id="aiSubject" placeholder="اللغة العربية"></div><div class="form-field"><label>المستوى الدراسي</label><input id="aiLevel" placeholder="السنة الأولى ابتدائي"></div><div class="form-field"><label>نوع النشاط</label><select id="aiActivityType"><option>متنوع</option><option>إكمال الفراغات</option><option>توصيل ومطابقة</option><option>ترتيب</option><option>بطاقات سؤال وجواب</option><option>اختيار من متعدد</option></select></div><div class="form-field"><label>مستوى الصعوبة</label><select id="aiDifficulty"><option>سهل</option><option>متوسط</option><option>متدرج</option></select></div></div><div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap">'+btn('توليد نشاط تعليمي',"generateTeachingResource('activity')")+' '+btn('إنشاء تقويم قصير',"generateTeachingResource('assessment')",'secondary')+'</div><p class="muted" style="font-size:11px;line-height:1.8;margin-bottom:0">تحتاج الميزة إلى ربط خدمة Gemini الآمنة من الإعدادات. لا تضع مفتاح API في هذه الصفحة.</p></section>'+
+midadActivityTemplatesSection()+midadDocTiles()+
+'<div class="section-title"><div><h3>الأنشطة المحفوظة</h3><p>يمكنك فتحها وتعديلها وطباعتها</p></div></div><div class="cards">'+(db.activities.length?db.activities.slice().reverse().map(a=>'<article class="item-card"><div class="item-top"><div class="item-symbol">◇</div><span class="pill blue">'+esc(a.type)+'</span></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.subject||'')+' · '+esc(a.level||'')+'</p><div class="item-meta"><span class="pill">'+(a.items||[]).length+' عناصر</span></div><div class="item-actions">'+btn('فتح',"viewActivity('"+a.id+"')",'light small')+(a.kind==='task'&&a.assignment?btn('تصحيح وإرسال النقاط',"window.midadOpenGradePublisher('"+a.id+"')",'primary small'):'')+btn('تعديل',"editActivity('"+a.id+"')",'secondary small')+btn('حذف',"deleteItem('activities','"+a.id+"')",'danger small')+'</div></article>').join(''):empty('لا توجد أنشطة بعد','ولّد نشاطاً من عنوان الدرس أو أنشئه يدوياً.',btn('إنشاء نشاط',"openActivity()")) )+'</div>'}
+function assessmentsPage(){return pageHead('متابعة التعلم','تقويم الطلاب','أنشئ تقويماً بالذكاء الاصطناعي أو أعدّه بنفسك.')+'<div class="toolbar">'+btn('توليد تقويم بالذكاء الاصطناعي',"openAIAssessment()",'primary')+btn('إعداد تقويم',"openAssessment()",'secondary')+'</div><div class="cards">'+(db.assessments.length?db.assessments.slice().reverse().map(a=>'<article class="item-card"><div class="item-top"><div class="item-symbol">▧</div><span class="pill rose">'+esc(a.kind||'تقويم')+'</span></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.subject||'')+' · '+esc(a.level||'')+'</p><div class="item-meta"><span class="pill">'+(a.questions||[]).length+' أسئلة</span><span class="pill">'+esc(a.duration||'—')+' دقيقة</span></div><div class="item-actions">'+btn('عرض / طباعة',"viewAssessment('"+a.id+"')",'light small')+btn('تعديل',"editAssessment('"+a.id+"')",'secondary small')+btn('حذف',"deleteItem('assessments','"+a.id+"')",'danger small')+'</div></article>').join(''):empty('لا توجد تقويمات بعد','أنشئ تقويماً بالذكاء الاصطناعي أو أعدّه بنفسك.',btn('إعداد أول تقويم',"openAssessment()")) )+'</div>'}
+window.schedulePage=function(){const cid=window.scheduleFocusClass||db.classes[0]?.id||'',chosen=db.classes.find(c=>c.id===cid)||db.classes[0];if(!chosen)return pageHead('تنظيم القسم','التوقيت والبرنامج','أنشئ قسماً أولاً لإضافة التوقيت والبرنامج.')+empty('لا توجد أقسام','أنشئ قسماً أولاً.');window.scheduleFocusClass=chosen.id;const rows=chosen.timetableRows||[];return pageHead('تنظيم القسم','التوقيت والبرنامج','أنشئ جدول التوقيت أو ارفع ملفاً جاهزاً، وارفع برنامج القسم.')+'<div class="toolbar"><label class="muted" for="scheduleClass">القسم</label><select class="filter" id="scheduleClass" onchange="window.scheduleFocusClass=this.value;render()">'+db.classes.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===chosen.id?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div><div class="schedule-grid"><section class="card"><div class="section-title"><div><h3>التوقيت</h3><p>إنشاء جدول أسبوعي أو رفع ملف صورة أو PDF أو Word.</p></div></div><button class="btn primary" onclick="openScheduleBuilder()">＋ إنشاء جدول توقيت</button><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>المادة</th></tr></thead><tbody>'+(rows.length?rows.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.from)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.subject)+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">لم يُنشأ جدول توقيت بعد.</td></tr>')+'</tbody></table></div><div class="schedule-publish-row"><label><input type="checkbox" '+(chosen.timetablePublished?'checked':'')+' onchange="midadSetScheduleVisibility(\'timetable\',this.checked)"> نشر توقيت القسم للطلاب</label><span>إلغاء التحديد يخفيه عن الطلاب.</span></div><div class="schedule-file-line"><label class="btn light small" for="timetableUpload">↑ رفع ملف التوقيت</label><input id="timetableUpload" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" hidden onchange="midadScheduleUpload(\'timetable\',this)">'+(chosen.timetableFile?'<b>'+esc(chosen.timetableFile.name)+'</b>'+btn('فتح الملف',"midadOpenStoredFile('"+chosen.timetableFile.key+"','"+esc(chosen.timetableFile.name)+"')",'secondary small'):'')+'</div></section><section class="card"><div class="section-title"><div><h3>البرنامج</h3><p>ارفع ملف البرنامج الخاص بالقسم.</p></div></div><div class="schedule-file-line">'+(chosen.programFile?'<b>'+esc(chosen.programFile.name)+'</b>'+btn('فتح الملف',"midadOpenStoredFile('"+chosen.programFile.key+"','"+esc(chosen.programFile.name)+"')",'secondary small'):'<span class="muted">لم يُرفع ملف البرنامج بعد</span>')+'<label class="btn light small" for="programUpload">↑ رفع ملف البرنامج</label><input id="programUpload" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" hidden onchange="midadScheduleUpload(\'program\',this)"></div><div class="schedule-publish-row"><label><input type="checkbox" '+(chosen.programPublished?'checked':'')+' onchange="midadSetScheduleVisibility(\'program\',this.checked)"> نشر برنامج القسم للطلاب</label><span>إلغاء التحديد يخفيه عن الطلاب.</span></div></section></div>'};
+window.midadSetScheduleVisibility=function(kind,value){const c=db.classes.find(x=>x.id===window.scheduleFocusClass);if(!c)return;c[kind==='timetable'?'timetablePublished':'programPublished']=!!value;save();render()};
+window.midadScheduleUpload=async function(kind,input){const file=input.files?.[0],c=db.classes.find(x=>x.id===window.scheduleFocusClass);if(!file||!c)return;if(file.size>8*1024*1024){toast('حجم الملف يتجاوز 8 ميغابايت.');return}const key='schedule-'+kind+'-'+id();try{await midadStoreFile(file,key)}catch(e){toast('تعذر حفظ الملف على هذا الجهاز.');return}c[kind==='timetable'?'timetableFile':'programFile']={key,name:file.name,size:file.size,type:file.type};save();render();toast('تم رفع الملف وحفظه للقسم')};
+window.openScheduleBuilder=function(){const c=db.classes.find(x=>x.id===window.scheduleFocusClass);if(!c)return;const old=(c.timetableRows||[]).map(x=>[x.day,x.from,x.to,x.subject].join(' | ')).join('\n');openModal('إنشاء جدول توقيت','اكتب حصة في كل سطر بهذا الترتيب: اليوم | من | إلى | المادة.','<form novalidate id="scheduleBuilderForm"><div class="form-field full"><label>حصص الأسبوع</label><textarea id="scheduleRows" rows="9" placeholder="الأحد | 08:00 | 09:00 | اللغة العربية&#10;الأحد | 09:00 | 10:00 | الرياضيات">'+esc(old)+'</textarea></div><div class="modal-actions"><button class="btn primary">حفظ الجدول</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>');document.getElementById('scheduleBuilderForm').onsubmit=e=>{e.preventDefault();const rows=document.getElementById('scheduleRows').value.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(x=>x.length>=4&&x[0]&&x[1]&&x[2]&&x[3]).map(x=>({day:x[0],from:x[1],to:x[2],subject:x.slice(3).join(' | ')}));if(!rows.length){toast('أدخل حصة واحدة على الأقل بالصيغة المطلوبة.');return}c.timetableRows=rows;save();closeModal();render();toast('تم حفظ جدول التوقيت')}};function libraryPage(){return pageHead('موارد الأستاذ','مكتبة الموارد','اجمع روابطك وملفاتك وملاحظاتك التعليمية في مكان واحد.',btn('＋ إضافة مورد',"openResource()"))+'<div class="cards">'+(db.resources.length?db.resources.slice().reverse().map(r=>'<article class="item-card"><div class="item-top"><div class="item-symbol">▣</div><span class="pill">'+esc(r.kind||'مورد')+'</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.note||'لا توجد ملاحظات')+'</p>'+(r.fileKey?'<p class="pill blue">ملف: '+esc(r.fileName||'مرفق')+'</p>':'')+'<div class="item-actions">'+(r.url?'<a class="btn light small" target="_blank" rel="noopener" href="'+esc(r.url)+'">فتح الرابط ↗</a>':'')+(r.fileKey?btn('فتح الملف',"midadOpenStoredFile('"+r.fileKey+"','"+esc(r.fileName||'file')+"')",'light small'):'')+btn('تعديل',"editResource('"+r.id+"')",'secondary small')+btn('حذف',"deleteItem('resources','"+r.id+"')",'danger small')+'</div></article>').join(''):empty('مكتبتك تنتظر مواردك','أضف رابطاً أو مرجعاً أو ملفاً تعليمياً.',btn('إضافة أول مورد',"openResource()")) )+'</div>'}
+function reportsPage(){let present=db.attendance.filter(a=>a.status==='حاضر').length,absent=db.attendance.filter(a=>a.status==='غائب').length,late=db.attendance.filter(a=>a.status==='متأخر').length;return pageHead('متابعة الأداء','التقارير والإحصاءات','نظرة عامة على بيانات الأقسام والدروس والحضور المسجّل.')+'<div class="stats"><div class="stat"><div class="stat-icon">▦</div><div><strong>'+count(db.classes)+'</strong><small>الأقسام</small></div></div><div class="stat"><div class="stat-icon">♙</div><div><strong>'+count(db.students)+'</strong><small>التلاميذ</small></div></div><div class="stat"><div class="stat-icon">✓</div><div><strong>'+count(db.lessons)+'</strong><small>الدروس</small></div></div><div class="stat"><div class="stat-icon">▧</div><div><strong>'+count(db.assessments)+'</strong><small>التقويمات</small></div></div></div><div class="grid-two"><div class="card"><div class="section-title"><h3>ملخص الحضور</h3><span class="pill">كل السجلات</span></div><div class="list"><div class="list-row"><span>حاضر</span><b style="color:var(--green)">'+count(present)+'</b></div><div class="list-row"><span>غائب</span><b style="color:var(--rose)">'+count(absent)+'</b></div><div class="list-row"><span>متأخر</span><b style="color:var(--gold)">'+count(late)+'</b></div></div></div><div class="card"><div class="section-title"><h3>توزيع التلاميذ</h3></div>'+(db.classes.length?'<div class="list">'+db.classes.map(c=>{let n=db.students.filter(s=>s.classId===c.id).length;return '<div class="list-row"><div><b>'+esc(c.name)+'</b><small class="muted"> · '+esc(c.level||'')+'</small></div><b>'+n+'</b></div>'}).join('')+'</div>':empty('لا توجد بيانات','أضف أقساماً وتلاميذ لعرض التوزيع.'))+'</div></div><div style="margin-top:16px">'+btn('طباعة التقرير',"window.print()",'secondary')+' '+btn('تصدير البيانات',"exportData()",'light')+'</div>'}
+function settingsPage(){return pageHead('تخصيص المساحة','الإعدادات','حدّث بياناتك واربط خدمة الذكاء الاصطناعي.')+'<div class="grid-two"><section class="card"><div class="section-title"><h3>بيانات الأستاذ</h3></div><form novalidate onsubmit="saveSettings(event)" class="form-grid"><div class="form-field full"><label>الاسم الذي يظهر في المنصة</label><input name="teacher" value="'+esc(db.teacher)+'" required></div><div class="form-field full"><label>المؤسسة (اختياري)</label><input name="school" value="'+esc(db.school)+'" placeholder="اسم المؤسسة"></div><div class="form-field full"><label>السنة الدراسية</label><input name="year" value="'+esc(db.year)+'"></div><div class="form-field full"><label>رابط خدمة Gemini الآمنة (Worker URL)</label><input name="aiEndpoint" type="url" value="'+esc(db.aiEndpoint||'')+'" placeholder="https://your-worker.workers.dev"></div><div class="form-field full"><small class="muted">هذا الرابط ليس مفتاح API. سيُحفظ المفتاح السري داخل إعدادات الخادم فقط بعد نشر ملف gemini-worker.js.</small></div><div class="form-field full">'+btn('حفظ الإعدادات','', 'primary')+'</div></form></section><section class="card"><div class="section-title"><h3>النسخ الاحتياطي</h3></div><p class="muted" style="font-size:12px;line-height:1.9">بيانات مِداد محفوظة محلياً في المتصفح على هذا الجهاز. نزّل نسخة JSON للاحتفاظ بها أو استيرادها لاحقاً على جهاز آخر.</p><div style="display:grid;gap:9px">'+btn('⇩ تنزيل نسخة احتياطية',"exportData()")+'<label class="btn light" for="importFile">⇧ استيراد نسخة احتياطية</label><input id="importFile" type="file" accept="application/json,.json" hidden onchange="importData(event)">'+btn('مسح جميع البيانات',"confirmReset()",'danger')+'</div></section></div><div class="card" style="margin-top:16px"><h3 style="color:var(--deep);margin-top:0">حول مِداد</h3><p class="muted" style="font-size:12px;line-height:2">تعمل المنصة حالياً محلياً داخل المتصفح. عند إعداد رابط Gemini الآمن ستتمكن من توليد الأنشطة والتقويمات تلقائياً. لا تضع مفاتيح API في ملفات الموقع أو حقول المتصفح.</p></div>'}
+function globalSearch(q){if(q.trim().length>1){navigate('lessons');let x=document.querySelector('#lessonCards');if(x)filterCards('lessonCards',q)}}
+function filterCards(id,q){let root=document.getElementById(id);if(!root)return;root.querySelectorAll('[data-search]').forEach(x=>x.style.display=x.dataset.search.includes(q.toLowerCase())?'':'none')}
+function filterRows(q){let c=document.getElementById('studentClassFilter')?.value||'';document.querySelectorAll('#studentRows tr[data-search]').forEach(x=>x.style.display=x.dataset.search.includes(q.toLowerCase())&&(!c||x.dataset.class===c)?'':'none')}
+function openModal(title,desc,body,wide){let m=document.getElementById('modal');m.className='modal'+(wide?' wide':'');m.innerHTML='<div class="modal-head"><div><h2>'+title+'</h2><p>'+desc+'</p></div><button class="close" onclick="closeModal()">×</button></div>'+body;document.getElementById('modalBackdrop').classList.add('show')}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('show');board=null}
+function formField(label,name,value,type='text',extra=''){return '<div class="form-field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value||'')+'" '+extra+'></div>'}
+function openClass(edit){let c=edit?db.classes.find(x=>x.id===edit):{};openModal(edit?'تعديل القسم':'إنشاء قسم','أدخل بيانات القسم لتنظيم التلاميذ والدروس المرتبطة به.','<form novalidate oninput="window.midadLookPreview&&midadLookPreview(this)" onsubmit="saveClass(event,\''+(edit||'')+'\')"><div class="form-grid">'+formField('اسم القسم','name',c.name,'text','required placeholder="مثال: السنة الثالثة — أ"')+'<div class="form-field"><label>الطور</label><select name="stage"><option '+(c.stage==='ابتدائي'?'selected':'')+'>ابتدائي</option><option '+(c.stage==='متوسط'?'selected':'')+'>متوسط</option><option '+(c.stage==='ثانوي'?'selected':'')+'>ثانوي</option><option '+(c.stage==='أخرى'?'selected':'')+'>أخرى</option></select></div>'+formField('المستوى','level',c.level,'text','placeholder="مثال: السنة الثالثة"')+formField('السنة الدراسية','year',c.year||db.year)+formField('العدد','capacity',c.capacity,'number','min="1" placeholder="مثال: 30"')+(window.MIDAD_LOOK?window.MIDAD_LOOK.field(c):'')+'</div><div class="modal-actions"><button class="btn primary">حفظ القسم</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>')}
+function saveClass(e,edit){e.preventDefault();let newCid='';let f=new FormData(e.target),v=Object.fromEntries(f.entries());if(edit)Object.assign(db.classes.find(x=>x.id===edit),v);else{newCid=id();db.classes.push({id:newCid,joinToken:window.midadNewJoinToken?window.midadNewJoinToken():'',joinEnabled:true,...v})}save();closeModal();render();if(newCid&&window.midadClassQR){const q=newCid;setTimeout(()=>window.midadClassQR(q,true),200)}else toast('تم حفظ بيانات القسم')}
+function openStudent(edit){if(!db.classes.length){toast('أنشئ قسماً أولاً');return}let s=edit?db.students.find(x=>x.id===edit):{};openModal(edit?'تعديل بيانات التلميذ':'إضافة تلميذ','سجّل المعلومات الأساسية واربط التلميذ بقسمه.','<form novalidate onsubmit="saveStudent(event,\''+(edit||'')+'\')"><div class="form-grid">'+formField('اسم التلميذ','name',s.name,'text','required placeholder="الاسم واللقب"')+'<div class="form-field"><label>القسم</label><select name="classId" required>'+db.classes.map(c=>'<option value="'+c.id+'" '+(s.classId===c.id?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div>'+'<div class="form-field full"><label>ملاحظات السلوك</label><textarea name="notes" placeholder="ملاحظات تتعلق بالسلوك فقط...">'+esc(s.notes||'')+'</textarea></div></div><div class="modal-actions"><button class="btn primary">حفظ التلميذ</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>')}
+function saveStudent(e,edit){e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());let st;if(edit){st=db.students.find(x=>x.id===edit);Object.assign(st,v);delete st.number}else{st={id:id(),studentCode:makeStudentCode(),...v};db.students.push(st)}if(st&&!st.studentCode)st.studentCode=makeStudentCode();save();closeModal();render();toast('تم حفظ بيانات التلميذ')}
+function editClass(x){openClass(x)}function editStudent(x){openStudent(x)}function classStudents(cid){navigate('students');const sel=document.getElementById('studentClassFilter');if(sel){sel.value=cid;filterRows('')}}
+function openClassSchedule(cid){window.scheduleFocusClass=cid;navigate('schedule')}
+function printClassList(cid){const cl=db.classes.find(x=>x.id===cid),students=db.students.filter(x=>!cid||x.classId===cid).slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));const w=window.open("","_blank");if(!w){toast("اسمح بفتح نافذة الطباعة من المتصفح.");return}const rows=students.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.studentCode||"—")+'</td><td></td><td></td></tr>').join("");w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>قائمة '+esc(cl?.name||'كل الأقسام')+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#243746}h1{text-align:center;font-size:24px;margin:0 0 8px}p{text-align:center;color:#526b78;margin:0 0 22px}.meta{display:flex;justify-content:space-between;margin:12px 0 18px;font-size:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #9aabb3;padding:10px;text-align:right;height:24px}th{background:#eaf1f4}td:first-child,th:first-child{text-align:center;width:45px}@media print{body{padding:0}}</style><h1>قائمة تلاميذ القسم</h1><p>مِداد — سجل القسم</p><div class="meta"><span>القسم: '+esc(cl?.name||"كل الأقسام")+'</span><span>المستوى: '+esc(cl?.level||"—")+'</span><span>السنة: '+esc(cl?.year||db.year)+'</span><span>العدد: '+students.length+'</span></div><table><thead><tr><th>ر.ت</th><th>اسم التلميذ</th><th>المعرّف</th><th>الإمضاء</th><th>ملاحظات</th></tr></thead><tbody>'+rows+'</tbody></table></html>');w.document.close();w.focus();setTimeout(()=>w.print(),250)}
+
+async function deleteItem(type,x){if(!await ui.confirm('هل تريد حذف هذا العنصر؟',{title:'حذف العنصر',icon:'!',okText:'حذف',danger:true}))return;db[type]=db[type].filter(v=>v.id!==x);if(type==='classes'){db.students=db.students.filter(s=>s.classId!==x);db.attendance=db.attendance.filter(a=>a.classId!==x)}save();render();toast('تم الحذف')}
+function openLesson(){openModal('رفع ملفات التحضير','اختر ملفاً واحداً أو عدة ملفات من جهازك.','<div class="form-field full"><label>الملفات</label><input type="file" id="lessonFilesInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.rtf,.jpg,.jpeg,.png,.webp"></div><p class="muted" style="font-size:12px;line-height:1.8">الصيغ المدعومة: PDF وWord وPowerPoint والملفات النصية والصور. تُحفظ الملفات على هذا الجهاز داخل المتصفح.</p><div class="modal-actions"><button class="btn primary" onclick="uploadLessonFiles(true)">رفع الملفات</button><button class="btn light" onclick="closeModal()">إلغاء</button></div>')}
+function setupBoard(saved){board=document.getElementById('lessonBoard');if(!board)return;boardCtx=board.getContext('2d');boardHistory=[];let resize=()=>{let old=document.createElement('canvas');old.width=board.width;old.height=board.height;if(board.width&&board.height)old.getContext('2d').drawImage(board,0,0);let rect=board.getBoundingClientRect();let dpr=Math.min(window.devicePixelRatio||1,2);board.width=rect.width*dpr;board.height=rect.height*dpr;boardCtx=board.getContext('2d');boardCtx.scale(dpr,dpr);boardCtx.lineCap='round';boardCtx.lineJoin='round';if(saved){let im=new Image();im.onload=()=>boardCtx.drawImage(im,0,0,rect.width,rect.height);im.src=saved;saved=null}else if(old.width){boardCtx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height)}};resize();board._resize=resize;let pos=e=>{let r=board.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};board.onpointerdown=e=>{e.preventDefault();boardDrawing=true;board.setPointerCapture(e.pointerId);boardHistory.push(board.toDataURL());if(boardHistory.length>25)boardHistory.shift();let p=pos(e);boardCtx.beginPath();boardCtx.moveTo(p.x,p.y);boardCtx.strokeStyle=boardTool==='erase'?'#ffffff':boardColor;boardCtx.lineWidth=boardTool==='erase'?boardSize*4:boardSize};board.onpointermove=e=>{if(!boardDrawing)return;let p=pos(e);boardCtx.lineTo(p.x,p.y);boardCtx.stroke()};board.onpointerup=()=>boardDrawing=false;board.onpointercancel=()=>boardDrawing=false;window.addEventListener('resize',()=>{if(document.getElementById('lessonBoard')&&board===document.getElementById('lessonBoard'))board._resize()},{passive:true})}
+function setBoardTool(t){boardTool=t;document.getElementById('penTool')?.classList.toggle('active',t==='pen');document.getElementById('eraseTool')?.classList.toggle('active',t==='erase')}
+function undoBoard(){if(!board||!boardHistory.length)return;let src=boardHistory.pop(),im=new Image();im.onload=()=>{let r=board.getBoundingClientRect();boardCtx.clearRect(0,0,r.width,r.height);boardCtx.drawImage(im,0,0,r.width,r.height)};im.src=src}
+async function clearBoard(){if(!board||!await ui.confirm('مسح محتوى اللوحة؟',{title:'مسح اللوحة',icon:'!',okText:'مسح',danger:true}))return;boardHistory.push(board.toDataURL());let r=board.getBoundingClientRect();boardCtx.clearRect(0,0,r.width,r.height)}
+function downloadBoard(){if(!board)return;let a=document.createElement('a');a.href=board.toDataURL('image/png');a.download='midad-summary.png';a.click()}
+async function midadUploadToCloud(file,folder){
+ const sb=window.midadSupabase,uid=String((window.midadGetTeacherIdentity&&window.midadGetTeacherIdentity())||'guest');
+ if(!sb||uid.startsWith('guest'))return null;
+ const path=uid+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+file.name.replace(/[^A-Za-z0-9._-]+/g,'_');
+ const {error}=await sb.storage.from('midad-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ if(error)throw error;
+ return {path,url:sb.storage.from('midad-files').getPublicUrl(path).data.publicUrl};
+}
+function midadLessonFileLink(f){
+ const n=esc(f.name||'ملف');
+ if(f.url)return '<a class="btn light small" target="_blank" rel="noopener" href="'+esc(f.url)+'" download="'+n+'">تنزيل الملف</a>';
+ if(f.data)return '<a class="btn light small" href="'+f.data+'" download="'+n+'">تنزيل الملف</a>';
+ if(f.fileKey)return '<button class="btn light small" type="button" onclick="midadOpenStoredFile(\''+f.fileKey+'\',\''+n.replace(/'/g,'')+'\')">فتح الملف</button>';
+ return '';
+}
+async function uploadLessonFiles(fromModal=false){
+ const input=document.getElementById(fromModal?'lessonFilesInput':'lessonQuickFiles');
+ const chosen=Array.from(input?.files||[]);
+ if(!chosen.length){toast('اختر ملفاً واحداً على الأقل');return}
+ if(chosen.some(f=>f.size>15*1024*1024)){toast('حجم الملف الواحد يجب ألا يتجاوز 15 ميغابايت');return}
+ toast('جارٍ رفع الملفات...');
+ const files=[];let localOnly=0;
+ for(const file of chosen){
+  const meta={name:file.name,type:file.type||'application/octet-stream',size:file.size};
+  try{const up=await midadUploadToCloud(file,'lessons');if(up){meta.url=up.url;meta.path=up.path}}catch(e){console.error('Midad upload:',e)}
+  if(!meta.url){
+   const key='lesson-'+id();
+   try{await midadStoreFile(file,key);meta.fileKey=key;localOnly++}catch(e){toast('تعذر حفظ الملف: '+file.name);return}
+  }
+  files.push(meta);
+ }
+ db.lessons.push({id:id(),title:'ملفات التحضير',created:dateNow(),files});
+ if(!save()){db.lessons.pop();return}
+ if(fromModal)closeModal();
+ render();
+ toast(localOnly?'حُفظ '+localOnly+' ملف على هذا الجهاز فقط (تعذر الرفع السحابي)، ولن يصل إلى الطلاب.':'تم رفع الملفات وحفظها، وهي متاحة للطلاب.');
+}
+async function uploadLessonFilesLegacy(fromModal=false){const input=document.getElementById(fromModal?'lessonFilesInput':'lessonQuickFiles');const chosen=Array.from(input?.files||[]);if(!chosen.length){toast('اختر ملفاً واحداً على الأقل');return}const maxFile=2*1024*1024;const maxTotal=3*1024*1024;const existing=db.lessons.reduce((n,l)=>n+(l.files||[]).reduce((s,f)=>s+(f.size||0),0),0);const incoming=chosen.reduce((n,f)=>n+f.size,0);if(chosen.some(f=>f.size>maxFile)){toast('حجم الملف الواحد يجب ألا يتجاوز 2 ميغابايت');return}if(existing+incoming>maxTotal){toast('إجمالي الملفات المحفوظة لا يمكن أن يتجاوز 3 ميغابايت حالياً');return}try{const files=await Promise.all(chosen.map(file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,type:file.type||'application/octet-stream',size:file.size,data:reader.result});reader.onerror=()=>reject(new Error('تعذرت قراءة أحد الملفات'));reader.readAsDataURL(file)})));db.lessons.push({id:id(),title:'ملفات التحضير',created:dateNow(),files});if(!save()){db.lessons.pop();return}if(fromModal)closeModal();render();toast('تم رفع الملفات وحفظها')}catch(err){toast(err.message||'تعذر حفظ الملفات في مساحة المتصفح')}}
+async function deleteLessonFile(lessonId,fileIndex){if(!await ui.confirm('هل تريد حذف هذا الملف؟',{title:'حذف الملف',icon:'!',okText:'حذف',danger:true}))return;const lesson=db.lessons.find(x=>x.id===lessonId);if(!lesson)return;const rm=lesson.files.splice(fileIndex,1)[0];if(rm&&rm.path&&window.midadSupabase)window.midadSupabase.storage.from('midad-files').remove([rm.path]).catch(()=>{});if(!lesson.files.length)db.lessons=db.lessons.filter(x=>x.id!==lessonId);save();render();toast('تم حذف الملف')}
+function editLesson(){openLesson()}
+function viewLesson(x){const l=db.lessons.find(v=>v.id===x);if(!l)return;const files=l.files||[];openModal('ملفات التحضير','الملفات المرفوعة ضمن هذا السجل','<div class="list">'+files.map(f=>'<div class="list-row"><div class="list-main"><div class="mini-icon">▣</div><div><b>'+esc(f.name)+'</b><small>'+Math.ceil((f.size||0)/1024)+' KB</small></div></div>'+midadLessonFileLink(f)+'</div>').join('')+'</div>')}
+function printLesson(x){let l=db.lessons.find(v=>v.id===x);if(!l)return;let w=window.open('','_blank');w.document.write('<html dir="rtl" lang="ar"><meta charset="utf-8"><title>'+esc(l.title)+'</title><style>body{font-family:Arial;padding:35px;line-height:2;color:#26372e}h1{color:#294b39}img{max-width:100%}</style><h1>'+esc(l.title)+'</h1><p>'+esc(l.subject)+' — '+esc(l.level)+'</p><h3>الأهداف</h3><p>'+esc(l.objectives)+'</p><h3>التمهيد</h3><p>'+esc(l.intro)+'</p><h3>بناء التعلمات</h3><p>'+esc(l.content)+'</p><h3>التطبيق والتقويم</h3><p>'+esc(l.practice)+'</p>'+(l.drawing?'<h3>الملخص البصري</h3><img src="'+l.drawing+'">':'')+'</html>');w.document.close();w.print()}
+async function generateTeachingResource(kind){
+ const title=document.getElementById('aiLessonTitle')?.value.trim();
+ const subject=document.getElementById('aiSubject')?.value.trim()||'';
+ const level=document.getElementById('aiLevel')?.value.trim()||'';
+ const type=document.getElementById('aiActivityType')?.value||'متنوع';
+ const difficulty=document.getElementById('aiDifficulty')?.value||'سهل';
+ if(!title){toast('اكتب عنوان الدرس أولاً');document.getElementById('aiLessonTitle')?.focus();return}
+ if(!subject){toast('حدد المادة الدراسية أولاً');document.getElementById('aiSubject')?.focus();return}
+ if(!level){toast('حدد المستوى الدراسي أولاً');document.getElementById('aiLevel')?.focus();return}
+ if(!db.aiEndpoint){toast('أضف رابط Gemini الآمن من صفحة الإعدادات أولاً');navigate('settings');return}
+ const taskId='resource-'+id();
+ const buttons=[...document.querySelectorAll('button[onclick*="generateTeachingResource"]')];
+ buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='جارٍ التوليد...'});
+ if(window.midadTaskStart)window.midadTaskStart(taskId,kind==='activity'?'جارٍ توليد النشاط التعليمي في الخلفية':'جارٍ إعداد التقويم في الخلفية');
+ let succeeded=false,failureMessage='تعذّر إكمال المهمة. تحقق من اتصال الذكاء الاصطناعي وحاول مجدداً.';
+ const controller=new AbortController();const requestTimer=setTimeout(()=>controller.abort(),90000);
+ try{
+  const response=await fetch(db.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({kind,outputType:kind,lessonTitle:title,title,subject,level,difficulty,activityType:type})});
+  const raw=await response.text();let payload={};
+  try{payload=raw?JSON.parse(raw):{}}catch(_){throw new Error('استجابة الخادم غير مفهومة. تحقق من نشر خدمة Gemini.')}
+  if(!response.ok)throw new Error(payload.error||('فشل الطلب برمز '+response.status));
+  const data=payload.result||payload;
+  if(kind==='activity'){
+   if(!Array.isArray(data.items)||!data.items.length)throw new Error('لم يُرجع الذكاء الاصطناعي عناصر نشاط صالحة');
+   db.activities.push({id:id(),title:data.title||('نشاط: '+title),subject:subject||data.subject||'',level:level||data.level||'',type:data.type||type,items:data.items.map(x=>({q:String(x.q||''),a:String(x.a||'')})).filter(x=>x.q)});
+   save();if(page==='activities')render();toast('اكتمل توليد النشاط وحُفظ، ويمكنك متابعة عملك');
+  }else{
+   if(!Array.isArray(data.questions)||!data.questions.length)throw new Error('لم يُرجع الذكاء الاصطناعي أسئلة تقويم صالحة');
+   db.assessments.push({id:id(),title:data.title||('تقويم قصير: '+title),subject:subject||data.subject||'',level:level||data.level||'',kind:'تقويم قصير',duration:data.duration||10,questions:data.questions.map(x=>({q:String(x.q||''),a:String(x.a||'')})).filter(x=>x.q)});
+   save();if(page==='assessments')render();toast('اكتمل التقويم القصير وحُفظ، ويمكنك متابعة عملك');
+  }
+  succeeded=true;
+ }catch(err){failureMessage=err.name==='AbortError'?'انتهت مهلة توليد النشاط بعد 90 ثانية. تحقق من نشر Worker ومفتاح Gemini ثم أعد المحاولة.':(err.message||failureMessage);toast(failureMessage)}
+ finally{
+  clearTimeout(requestTimer);
+  buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.oldText||b.textContent});
+  if(window.midadTaskFinish)window.midadTaskFinish(taskId,succeeded,succeeded?'اكتملت المهمة وحُفظت نتيجتها':failureMessage);
+ }
+}
+function openActivity(edit){let a=edit?db.activities.find(x=>x.id===edit):{};openModal(edit?'تعديل النشاط':'إنشاء نشاط تفاعلي','أنشئ لعبة تعليمية قابلة للعب: طابق الأسئلة أو العناصر مع الإجابات الصحيحة.','<form novalidate onsubmit="saveActivity(event,\''+(edit||'')+'\')"><div class="form-grid">'+formField('عنوان النشاط','title',a.title,'text','required')+formField('المادة','subject',a.subject)+formField('المستوى','level',a.level)+'<div class="form-field"><label>نوع النشاط</label><select name="type"><option '+(a.type==='بطاقات سؤال وجواب'?'selected':'')+'>بطاقات سؤال وجواب</option><option '+(a.type==='مراجعة سريعة'?'selected':'')+'>مراجعة سريعة</option><option '+(a.type==='مفردات ومعانٍ'?'selected':'')+'>مفردات ومعانٍ</option><option '+(a.type==='توصيل ومطابقة'?'selected':'')+'>توصيل ومطابقة</option></select></div><div class="form-field full"><label>العناصر — اكتب سؤالاً ثم الإجابة في كل سطر بهذا الشكل: السؤال | الإجابة</label><textarea name="itemsText" style="min-height:150px" placeholder="ما عاصمة الجزائر؟ | الجزائر&#10;كم عدد أيام الأسبوع؟ | سبعة">'+esc((a.items||[]).map(x=>x.q+' | '+x.a).join('\n'))+'</textarea></div></div><div class="modal-actions"><button class="btn primary">حفظ النشاط</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>')}
+function saveActivity(e,edit){e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());v.items=v.itemsText.split('\n').map(x=>x.split('|')).filter(x=>x[0]?.trim()).map(x=>({q:x[0].trim(),a:(x[1]||'').trim()}));delete v.itemsText;if(edit)Object.assign(db.activities.find(x=>x.id===edit),v);else db.activities.push({id:id(),...v});save();closeModal();render();toast('تم حفظ النشاط')}
+function editActivity(x){const a=db.activities.find(v=>v.id===x);if(a&&a.kind==='doc')return midadDocEdit(x);openActivity(x)}
+function viewActivity(x){let a=db.activities.find(v=>v.id===x);if(!a)return;if(a.kind==='doc')return midadDocView(x);openModal(esc(a.title),'بطاقات النشاط — '+esc(a.type),'<div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+(a.items||[]).map((it,i)=>'<div class="item-card"><span class="pill">بطاقة '+(i+1)+'</span><h3>'+esc(it.q)+'</h3><p>الإجابة: '+esc(it.a||'لم تُحدّد')+'</p></div>').join('')+'</div><div class="modal-actions">'+btn('طباعة',"window.print()")+' '+btn('إغلاق','closeModal()','light')+'</div>',true)}
+function openAIAssessment(){openModal('توليد تقويم بالذكاء الاصطناعي','أدخل عنوان الدرس والمادة والمستوى ليُنشئ مِداد أسئلة تقويمية.','<div class="form-grid"><div class="form-field full"><label>عنوان الدرس</label><input id="aiLessonTitle" required maxlength="180" placeholder="مثال: دورة الماء في الطبيعة"></div><div class="form-field"><label>المادة</label><input id="aiSubject" required maxlength="100" placeholder="علوم"></div><div class="form-field"><label>المستوى</label><input id="aiLevel" required maxlength="100" placeholder="السنة الرابعة ابتدائي"></div><div class="form-field"><label>نوع الأسئلة</label><select id="aiActivityType"><option>متنوع</option><option>اختيار من متعدد</option><option>صح أو خطأ</option><option>أسئلة قصيرة</option></select></div><div class="form-field"><label>الصعوبة</label><select id="aiDifficulty"><option>سهل</option><option>متوسط</option><option>متقدم</option></select></div></div><div class="modal-actions"><button class="btn primary" onclick="generateTeachingResource(\'assessment\')">توليد التقويم</button><button class="btn light" onclick="closeModal()">إلغاء</button></div>')}
+function openAssessment(edit){let a=edit?db.assessments.find(x=>x.id===edit):{};openModal(edit?'تعديل التقويم':'إعداد تقويم أو اختبار','أضف الأسئلة والإجابات النموذجية ثم احفظها للطباعة.', '<form novalidate onsubmit="saveAssessment(event,\''+(edit||'')+'\')"><div class="form-grid">'+formField('عنوان التقويم','title',a.title,'text','required')+formField('المادة','subject',a.subject)+formField('المستوى','level',a.level)+'<div class="form-field"><label>النوع</label><select name="kind"><option>تقويم تشخيصي</option><option>تقويم تكويني</option><option>اختبار قصير</option><option>واجب منزلي</option></select></div>'+formField('المدة بالدقائق','duration',a.duration,'number')+'<div class="form-field full"><label>الأسئلة — سؤال في كل سطر، ويمكن وضع الإجابة بعد |</label><textarea name="questionsText" style="min-height:170px" placeholder="السؤال الأول | الإجابة النموذجية&#10;السؤال الثاني | الإجابة النموذجية">'+esc((a.questions||[]).map(q=>q.q+' | '+q.a).join('\n'))+'</textarea></div></div><div class="modal-actions"><button class="btn primary">حفظ التقويم</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>')}
+function saveAssessment(e,edit){e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());v.questions=v.questionsText.split('\n').map(x=>x.split('|')).filter(x=>x[0]?.trim()).map(x=>({q:x[0].trim(),a:(x[1]||'').trim()}));delete v.questionsText;if(edit)Object.assign(db.assessments.find(x=>x.id===edit),v);else db.assessments.push({id:id(),...v});save();closeModal();render();toast('تم حفظ التقويم')}
+function editAssessment(x){openAssessment(x)}
+function viewAssessment(x){let a=db.assessments.find(v=>v.id===x);if(!a)return;openModal(esc(a.title),'معاينة ورقة التقويم','<div class="lesson-preview"><h3>'+esc(a.kind)+' — '+esc(a.subject)+'</h3><p>الاسم: .............................................　التاريخ: ................</p>'+(a.questions||[]).map((q,i)=>'<p><b>'+(i+1)+'. '+esc(q.q)+'</b><br><span style="color:#999">..............................................................................</span></p>').join('')+'<hr><b>مفتاح الإجابة للأستاذ</b><br>'+(a.questions||[]).map((q,i)=>(i+1)+'. '+esc(q.a)).join('<br>')+'</div><div class="modal-actions">'+btn('طباعة',"window.print()")+' '+btn('إغلاق','closeModal()','light')+'</div>',true)}
+function midadFileDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('midad-files-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function midadStoreFile(file,key){const dbx=await midadFileDB();return new Promise((resolve,reject)=>{const tx=dbx.transaction('files','readwrite');tx.objectStore('files').put(file,key);tx.oncomplete=()=>resolve(key);tx.onerror=()=>reject(tx.error)})}
+async function midadGetFile(key){const dbx=await midadFileDB();return new Promise((resolve,reject)=>{const req=dbx.transaction('files').objectStore('files').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
+window.midadOpenStoredFile=async function(key,name){try{const blob=await midadGetFile(key);if(!blob){toast('الملف غير موجود على هذا الجهاز.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=name||'مورد';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){toast('تعذر فتح الملف المرفق.')}};
+function openResource(edit){let r=edit?db.resources.find(x=>x.id===edit):{};openModal(edit?'تعديل المورد':'إضافة مورد إلى المكتبة','أضف رابطاً أو ملاحظة أو ارفع ملف PDF أو Word أو صورة PNG.','<form novalidate id="resourceForm" onsubmit="saveResource(event,\''+(edit||'')+'\')"><div class="form-grid">'+formField('عنوان المورد','title',r.title,'text','required')+'<div class="form-field"><label>نوع المورد</label><select name="kind"><option>رابط تعليمي</option><option>مرجع</option><option>فكرة نشاط</option><option>ملاحظة</option><option>أخرى</option></select></div><div class="form-field full"><label>الرابط (اختياري)</label><input type="url" name="url" value="'+esc(r.url||'')+'" placeholder="https://..."></div><div class="form-field full"><label>تحميل ملف</label><input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png"><small class="muted">PDF أو Word أو PNG. يُحفظ الملف على هذا الجهاز.</small>'+(r.fileKey?'<p class="muted">ملف مرفق حالياً: '+esc(r.fileName||'ملف')+'</p>':'')+'</div><div class="form-field full"><label>ملاحظات</label><textarea name="note">'+esc(r.note||'')+'</textarea></div></div><div class="modal-actions"><button class="btn primary">حفظ المورد</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>')}
+async function saveResource(e,edit){e.preventDefault();const form=e.target,v=Object.fromEntries(new FormData(form).entries()),file=form.querySelector('#resourceFile')?.files?.[0];if(file){if(file.size>8*1024*1024){toast('حجم الملف يتجاوز 8 ميغابايت.');return}if(!/\.(pdf|doc|docx|png)$/i.test(file.name)){toast('الصيغ المدعومة PDF وWord وPNG فقط.');return}v.fileKey='resource-'+id();v.fileName=file.name;v.fileType=file.type;v.fileSize=file.size;try{await midadStoreFile(file,v.fileKey)}catch(err){toast('تعذر حفظ الملف على هذا الجهاز.');return}}const old=edit?db.resources.find(x=>x.id===edit):null;if(old)Object.assign(old,v);else db.resources.push({id:id(),...v});save();closeModal();render();toast('تم حفظ المورد'+(file?' والملف المرفق':''))}
+function editResource(x){openResource(x)}
+function saveSettings(e){e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());Object.assign(db,v);save();render();toast('تم تحديث الإعدادات')}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='midad-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href);toast('تم تجهيز النسخة الاحتياطية')}
+function importData(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let v=JSON.parse(reader.result);if(!v||typeof v!=='object'||!Array.isArray(v.classes)||!Array.isArray(v.students))throw new Error();db=Object.assign({},defaults,v);save();render();toast('تم استيراد البيانات بنجاح')}catch(err){toast('الملف غير صالح أو ليس نسخة مِداد')}};reader.readAsText(file)}
+async function confirmReset(){if(!await ui.confirm('سيتم حذف جميع بيانات مِداد من هذا المتصفح. هل أنشأت نسخة احتياطية؟',{title:'إعادة تهيئة المساحة',icon:'!',okText:'متابعة'}))return;if(!await ui.confirm('تأكيد أخير: حذف جميع الأقسام والتلاميذ والدروس؟',{title:'تأكيد الحذف النهائي',icon:'!',okText:'حذف',danger:true}))return;db={...defaults};save();render();toast('تمت إعادة تهيئة المساحة')}
+window.midadOpenMore=function(){openModal("الإعدادات والحساب","إدارة إعدادات المنصة وحساب الأستاذ.",'<div class="list"><button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();window.midadToggleCustomize()">تخصيص الواجهة</button><button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();navigate(\'settings\')">إعدادات المنصة والبيانات</button><button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();navigate(\'reports\')">التقارير والمتابعة</button><button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();navigate(\'library\')">مكتبة الموارد</button><button class="btn light" style="width:100%;justify-content:flex-start" onclick="closeModal();midadOpenSettings()">المظهر والتنبيهات</button><button class="btn light" style="width:100%;justify-content:flex-start" onclick="midadSignOut()">تسجيل الخروج</button></div>')};
+
+window.midadUseUserWorkspace=async function(user){
+  const legacyKey='midad_workspace_v3';
+  const scopedKey=legacyKey+'_'+user.id;
+  let scoped=localStorage.getItem(scopedKey);
+  if(!scoped&&!localStorage.getItem(BIG+scopedKey)){
+    const legacy=localStorage.getItem(legacyKey);
+    if(legacy && await ui.confirm('وجدنا بيانات مِداد قديمة على هذا الجهاز. هل هذه بياناتك أنت وتريد نقل نسخة منها إلى مساحة حسابك؟ إذا كان الجهاز مشتركاً مع أستاذ آخر فاختر «إلغاء».',{title:'نقل البيانات القديمة',icon:'؟',okText:'نقل نسخة'})){
+      try{JSON.parse(legacy);localStorage.setItem(scopedKey,legacy);scoped=legacy;}catch(e){}
+    }
+  }
+  KEY=scopedKey;
+  db=load();
+  if(!await hydrate())return;
+  if(user.user_metadata&&user.user_metadata.full_name&&(!db.teacher||db.teacher==='الأستاذ'))db.teacher=user.user_metadata.full_name;
+  render();
+  try{
+    if(window.midadCloudLoadWorkspace){
+      db=await window.midadCloudLoadWorkspace(user,db);
+      purgeAlphabetSong(db);
+      persist(KEY,db);
+      render();
+    }
+  }catch(error){
+    console.error('Midad initial cloud load:',error);
+    toast(error.message||'تعذر تحميل النسخة السحابية. بيانات هذا الجهاز لم تُحذف.');
+  }
+};
+
+// مساحة زائر مستقلة ومحلية، لا تُزامَن مع حسابات Supabase.
+window.midadUseGuestWorkspace=function(){
+  if(window.midadCloudStop)window.midadCloudStop();
+  KEY='midad_workspace_guest_v1';
+  db=load();
+  hydrate().then(ok=>{if(!ok)return;if(!db.teacher||db.teacher==='الأستاذ')db.teacher='زائر مِداد';render()});
+};
+
+if(!pendingKey&&purgeAlphabetSong(db))save();
+render();
+if(pendingKey)hydrate().then(ok=>{if(ok)render()});
+</script>
+<script src="./midad-ui.js?v=20261114-dialogs-scroll-lock-3"></script>
+<script src="./midad-select.js?v=20261207-select-1"></script>
+<script src="./document-reader.js?v=20261128-word-warning-details-1"></script>
+<script src="./games.js"></script>
+<script src="./attendance.js?v=20261207-fix-2"></script>
+<script src="./revision.js?v=polished-icons-20261112"></script>
+<script src="./source-chunker.js?v=sentence-chunks-20261129-1"></script>
+<script src="./source-summary-view.js?v=summary-review-approval-20261202-1"></script>
+<script src="./sections.js?v=20261209-acttype-3"></script>
+<script src="./ui-effects.js?v=20261204-nojitter-1"></script>
+<script src="./midad-customize.js?v=20261207-drag-fix-1"></script>
+<script src="./student-portal.js?v=20261209-pub-1"></script>
+<script src="./midad-personal-space.js?v=20261114-task-storage-actions-2"></script>
+<script src="./midad-personal-enhancements.js?v=20261113-personal-actions-cache-bust-4"></script>
+<script src="./midad-grades.js?v=20261113-grades-publish"></script>
+<script src="./midad-class-grades.js?v=20261113-grade-grouping-refresh-1"></script>
+<script src="./midad-schedule-manager.js?v=20261207-img-1"></script>
+<script src="./qr-lib.js?v=20261204-qr-1"></script><script src="./midad-join.js?v=20261208-leave-1"></script><script src="./midad-cloud.js?v=20261118-cloud-sync-refresh-1"></script>
+<script src="./supabase-auth.js?v=20261208-login-1"></script>
+<script src="./experience.js?v=20261123-custom-level-1"></script>
+<script src="./midad-interaction.js?v=20261209-fold-1"></script>
+<script src="./midad-reports.js?v=20261208-reports-2"></script>
+<script src="./student-auth.js?v=20261120-auth-1"></script>
+<script src="./midad-redesign.js?v=20261120-redesign-1"></script>
+</body></html>
