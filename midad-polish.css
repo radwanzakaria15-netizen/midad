@@ -488,3 +488,18 @@ body.midad-night .act-q,body.midad-night .scard-stat,body.midad-night .scard-row
 body.midad-night .act-q-head p,body.midad-night .scard-stat b{color:#e4eee5}
 body.midad-night .act-choice,body.midad-night .act-it{background:#1f2c24;border-color:#3a4d3d;color:#e4eee5}
 body.midad-night .act-choice.on,body.midad-night .act-it.done{background:#1f3a33}
+
+/* أزرار البطاقات: تلتف إلى سطر جديد بدل أن تنضغط ويُقص نصها */
+html:root body .item-actions{flex-wrap:wrap!important}
+html:root body .item-actions .btn{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap}
+html:root body .section-title>.pill{flex:none;white-space:nowrap}
+/* بطاقة النشاط المحفوظ: رمز وكتابة، أربعة أزرار متساوية في سطر واحد، الرمز فوق الاسم */
+html:root body .task-saved-body .item-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}
+html:root body .task-saved-body .item-actions .btn{width:100%!important;min-width:0!important;min-height:56px!important;padding:8px 2px!important;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;font-size:10.5px!important;line-height:1.35!important;font-weight:700;white-space:normal;text-align:center}
+html:root body .task-saved-body .item-actions .btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* شكل موحّد للأزرار الأربعة: الخلفية والإطار والحجم نفسها، والأحمر للحذف فقط */
+html:root body .task-saved-body .item-actions .btn.btn.btn{background:#eef6f4!important;background-image:none!important;color:#17695d!important;border:1px solid #d8eae6!important;box-shadow:none!important;border-radius:14px!important;transform:none!important}
+html:root body .task-saved-body .item-actions .btn.btn.btn[onclick*="deleteTask"]{background:#fcf0ef!important;color:#b4413f!important;border-color:#f3dcda!important}
+html:root body .task-saved-body .item-actions .btn.btn.btn:active{filter:brightness(.95)}
+body.midad-night .task-saved-body .item-actions .btn.btn.btn{background:#26362c!important;color:#a9ddd0!important;border-color:#3a4d3d!important}
+body.midad-night .task-saved-body .item-actions .btn.btn.btn[onclick*="deleteTask"]{color:#f0a5a2!important}
