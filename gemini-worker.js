@@ -476,7 +476,7 @@ Example: ${example}`;
     try { input = await request.json(); } catch { return json({ error: "بيانات الطلب غير صالحة." }, 400, origin); }
     const rawKind = clean(input.kind || input.outputType || input.type, 40).toLowerCase();
     if (rawKind === "grade") return await gradeSubmission(input, env, origin);
-    const kind = ["experience","assessment","activity","revision","task"].includes(rawKind) ? rawKind : ["board","interactive","summary"].includes(rawKind) ? "experience" : "";
+    const kind = ["experience","assessment","activity","revision","task","play"].includes(rawKind) ? rawKind : ["board","interactive","summary"].includes(rawKind) ? "experience" : "";
     const lessonTitle = clean(input.lessonTitle || input.title || input.topic || "المصدر التعليمي", 180);
     const subject = clean(input.subject, 100);
     const level = clean(input.level, 100);
@@ -493,11 +493,14 @@ Example: ${example}`;
     const docType = ["homework","research","quiz","exam"].includes(clean(input.docType, 30)) ? clean(input.docType, 30) : "";
     const docTypeLabel = clean(input.docTypeLabel, 60);
     const include = input.include && typeof input.include === "object" ? input.include : {};
+    const playImageRaw = String(input.image || "");
+    const playImage = kind === "play" && playImageRaw.length < 2500000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(playImageRaw) ? playImageRaw : "";
     const mode = ["board","interactive","summary","slides","video","audio","chart","lessonpdf"].includes(input.mode) ? input.mode : ["board","interactive","summary"].includes(rawKind) ? rawKind : kind === "experience" ? "board" : "";
     const generationMode = ({slides:"summary",video:"interactive",audio:"summary",chart:"summary",lessonpdf:"summary"})[mode] || mode;
     if (!kind) return json({ error: "تعذر تحديد نوع المخرج. أعد فتح أداة التوليد وحاول مجدداً." }, 400, origin);
     if (rawContent.length > 18000) return json({ error: "المصدر أطول من الحد الآمن (18 ألف حرف). قسّمه أو استخدم التلخيص المرحلي قبل إرساله حتى لا يُحذف أي جزء.", code: "SOURCE_TOO_LARGE", sourceLength: rawContent.length, maxLength: 18000, nextStep: "قسّم المصدر إلى أجزاء أو اعتمد ملخصاً مرحلياً ثم أعد الإرسال." }, 413, origin);
     if (!lessonTitle) return json({ error: "اكتب عنوان الدرس أولاً ثم اضغط إنشاء." }, 400, origin);
+    if (kind === "play" && content.length < 80 && !playImage) return json({ error: "أرسل نصاً لا يقل عن 80 حرفاً أو صورة واضحة لإنشاء الألعاب." }, 400, origin);
     if (["assessment", "activity", "task"].includes(kind) && !subject) return json({ error: "حدد المادة الدراسية أولاً." }, 400, origin);
     if (["assessment", "activity", "task"].includes(kind) && !level) return json({ error: "حدد المستوى الدراسي أولاً." }, 400, origin);
     if (templateRequest && !docType) return json({ error: "نوع القالب غير صالح. اختر واجباً أو بحثاً أو اختباراً أو امتحاناً." }, 400, origin);
@@ -516,6 +519,14 @@ Example: ${example}`;
     } else if (kind === "revision") {
       format = '{"title":"عنوان المراجعة","questions":[{"type":"mcq","topic":"مفهوم محدد","question":"سؤال واضح","options":["أ","ب","ج","د"],"correctIndex":0,"explanation":"تفسير تعليمي موجز"}],"flashcards":[{"front":"سؤال البطاقة","back":"الإجابة الدقيقة","topic":"المفهوم"}],"matchPairs":[{"left":"مصطلح أو عنصر","right":"تعريفه أو ما يناسبه"}],"fillBlanks":[{"sentence":"جملة فيها فراغ ____","answer":"الكلمة الناقصة","explanation":"تفسير موجز"}],"topics":[{"name":"اسم المفهوم","questionCount":2}]}';
       task = "أنشئ " + questionCount + " سؤالاً اعتماداً حصراً على نص الدرس. أنواع الأسئلة المطلوبة: " + [include.mcq ? "اختيار من متعدد" : "", include.tf ? "صح أو خطأ" : ""].filter(Boolean).join(" و ") + ". أنشئ بطاقات مراجعة: " + (include.flashcards ? "نعم، من 4 إلى 8 بطاقات" : "لا") + ". وأنشئ أزواج مطابقة matchPairs: " + (include.matching ? "نعم، من 4 إلى 6 أزواج" : "لا") + ". وأنشئ تمارين إكمال فراغات fillBlanks: " + (include.blanks ? "نعم، من 3 إلى 5 جمل مع الإجابة والتفسير" : "لا") + ". وزّع الأسئلة على المفاهيم الفعلية الواردة في الدرس، واجعل لكل سؤال topic محدداً، وخيارات غير ملتبسة، ومؤشراً صحيحاً يبدأ من الصفر، وتفسيراً يشرح سبب صحة الإجابة. أسئلة الصح والخطأ يجب أن تستخدم type=tf وخيارين هما صح وخطأ. لا تجعل كل الإجابات الصحيحة في الموضع نفسه. لا تضف معلومة غير موجودة في المصدر، ولا تنشئ أسئلة من جملة مبتورة أو غير مفهومة. إذا كان النص غير كافٍ لعدد الأسئلة المطلوب، أعد العدد الذي يمكن دعمه فقط.";
+    } else if (kind === "play") {
+      format = '{"title":"عنوان قصير","whoAmI":[{"answer":"المصطلح أو المفهوم المطلوب","clues":["تلميح عام","تلميح أوضح","تلميح حاسم"],"topic":"المفهوم"}],"spotError":[{"sentence":"جملة قصيرة فيها كلمة واحدة خاطئة","scope":"word","wrong":"الكلمة الخاطئة كما وردت حرفياً في الجملة","correction":"الكلمة الصحيحة","explanation":"سبب الخطأ"},{"sentence":"جملة خاطئة المعنى كلها","scope":"all","wrong":"","correction":"الصيغة الصحيحة للجملة كاملة","explanation":"سبب الخطأ"}],"oddOne":[{"theme":"المجال المشترك","words":["كلمة","كلمة","كلمة","كلمة","كلمة دخيلة"],"odd":"الكلمة الدخيلة","explanation":"لماذا لا تنتمي"}],"mcq":[{"question":"سؤال واضح","options":["أ","ب","ج","د"],"correctIndex":0,"explanation":"تفسير موجز"}]}';
+      const diffGuide = { "سهل": "المستوى سهل: معلومات مباشرة وردت صراحة في المصدر، وتلميحات واضحة، ومموّهات بعيدة عن الإجابة.", "متوسط": "المستوى متوسط: أسئلة تحتاج فهماً وربطاً بين فكرتين، ومموّهات معقولة، وأخطاء ليست بديهية.", "صعب": "المستوى صعب: أسئلة استنتاج وتفاصيل دقيقة، ومموّهات متقاربة جداً، وأخطاء خفية، وتلميحات أولى غامضة." }[difficulty] || "المستوى سهل.";
+      task = "أنشئ أربع مجموعات ألعاب مراجعة اعتماداً حصراً على المصدر" + (playImage ? " (الصورة المرفقة)" : "") + ". من كل لعبة أنشئ " + questionCount + " عناصر بالضبط. " + diffGuide + " " +
+        "whoAmI: كل عنصر مفهوم أو مصطلح من المصدر مع 3 تلميحات مرتبة من الأعم إلى الأحسم، ولا تذكر الإجابة نفسها داخل التلميحات. " +
+        "spotError: جمل قصيرة (حتى 20 كلمة) مأخوذة من المصدر بعد تحريفها؛ نحو 70% منها فيها كلمة واحدة خاطئة (scope=word) وتكون wrong منقولة حرفياً كما وردت في sentence وبقية كلماتها صحيحة، والباقي جمل خاطئة كلها (scope=all) مع wrong فارغة وcorrection تحمل الصيغة الصحيحة للجملة. " +
+        "oddOne: كل عنصر خمس كلمات بالضبط، أربع منها من مجال واحد محدد في theme وواحدة دخيلة معقولة المظهر، وodd تساوي إحدى words حرفياً. " +
+        "mcq: أربعة خيارات لكل سؤال، واحد صحيح فقط، والمموّهات معقولة، ووزّع موضع الإجابة الصحيحة (correctIndex يبدأ من 0) ولا تكرره. لا تكرر الفكرة نفسها بين الألعاب إن أمكن.";
     } else if (kind === "task") {
       if (taskCategory === "بحث") {
         format = '{"title":"عناوين بحوث مقترحة","suggestions":["عنوان بحث أول","عنوان بحث ثان","عنوان بحث ثالث","عنوان بحث رابع","عنوان بحث خامس"]}';
@@ -566,7 +577,7 @@ Example: ${example}`;
       "الطور والمستوى: " + (level || "غير محدد"),
       "عنوان الدرس أو المصدر: " + lessonTitle,
       kind === "task" ? "نوع المهمة المطلوب: " + taskCategory + (taskCategory === "بحث" ? " — المطلوب عناوين فقط" : " — العلامة الكلية: " + maxScore + " نقطة") : "",
-      content ? "المصدر الذي يجب تحليله والالتزام به:\n" + content : "لم يرفق الأستاذ نص الدرس. استخدم المعرفة الدراسية العامة الموثوقة، وتجنب الادعاءات الدقيقة غير المؤكدة.",
+      content ? "المصدر الذي يجب تحليله والالتزام به:\n" + content : (kind === "play" && playImage) ? "المصدر المطلوب تحليله هو الصورة المرفقة. اقرأ نصها ومحتواها بعناية واعتمد عليها حصراً." : "لم يرفق الأستاذ نص الدرس. استخدم المعرفة الدراسية العامة الموثوقة، وتجنب الادعاءات الدقيقة غير المؤكدة.",
       sourceUrl ? "رابط المصدر الذي أرفقه الأستاذ (لا تدّع أنك شاهدت الفيديو أو استخرجت تفريغه ما لم يكن نصه مرفقاً): " + sourceUrl : "",
       content ? "قد يحتوي المصدر على تشوهات من استخراج PDF (حروف مقلوبة مثل «األول» بدل «الأول» أو كلمات مقطعة). صحّحها في ما تكتبه ولا تنقلها كما هي." : "",
       content ? "تعليمات إلزامية: استخرج الأفكار الأساسية من المصدر، لا تحذف فكرة جوهرية، لا تضف معلومة تناقضه، ولا تختلق حقائق. إذا كان المصدر لا يكفي لإثبات معلومة فلا تقدمها كحقيقة." : "",
@@ -580,14 +591,15 @@ Example: ${example}`;
     ].filter(Boolean).join("\n");
 
     try {
-      const maxTokens = kind === "activity" ? 1800 : kind === "revision" ? 6000 : kind === "task" || templateRequest ? 6000 : mode === "lessonpdf" ? 6500 : 4500;
+      const maxTokens = kind === "activity" ? 1800 : kind === "revision" ? 6000 : kind === "play" ? 7000 : kind === "task" || templateRequest ? 6000 : mode === "lessonpdf" ? 6500 : 4500;
       let parsed = null, lastText = "";
       const meta = {};
       for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
         const text = await pollinationsChat(env, attempt ? prompt + "\nمهم: أعد كائن JSON واحداً صالحاً ومكتملاً فقط، بنص مختصر، دون أي نص خارجه." : prompt, {
           temperature: attempt ? 0.2 : 0.35,
           max_tokens: attempt ? Math.round(maxTokens * 1.6) : maxTokens,
-          meta
+          meta,
+          images: playImage ? [playImage] : []
         });
         lastText = text;
         try { parsed = parseModelJson(text); } catch { parsed = null; }
@@ -683,6 +695,19 @@ Example: ${example}`;
         parsed.fillBlanks = Array.isArray(parsed.fillBlanks) ? parsed.fillBlanks.slice(0, 8).map(x => ({ sentence: clean(x.sentence || x.question, 400), answer: clean(x.answer, 180), explanation: clean(x.explanation, 400) })).filter(x => x.sentence && x.answer) : [];
         parsed.topics = Array.isArray(parsed.topics) ? parsed.topics.slice(0, 12).map(t => ({ name: clean(t.name || t.topic, 120), questionCount: Math.max(0, Number(t.questionCount) || 0) })).filter(t => t.name) : [];
         parsed.title = clean(parsed.title || lessonTitle, 180);
+      } else if (kind === "play") {
+        const cap = Math.max(1, Math.min(10, questionCount));
+        const list = v => Array.isArray(v) ? v : [];
+        const out = {
+          title: clean(parsed.title || lessonTitle, 160),
+          difficulty: difficulty,
+          whoAmI: list(parsed.whoAmI).slice(0, cap).map(x => ({ answer: clean(x && x.answer, 120), clues: list(x && x.clues).slice(0, 5).map(c => clean(c, 220)).filter(Boolean), topic: clean(x && x.topic, 80) })).filter(x => x.answer && x.clues.length >= 2),
+          spotError: list(parsed.spotError).slice(0, cap).map(x => ({ sentence: clean(x && x.sentence, 400), scope: x && x.scope === "all" ? "all" : "word", wrong: clean(x && x.wrong, 120), correction: clean(x && x.correction, 300), explanation: clean(x && x.explanation, 400) })).filter(x => x.sentence && x.correction && (x.scope === "all" || x.wrong)),
+          oddOne: list(parsed.oddOne).slice(0, cap).map(x => ({ theme: clean(x && x.theme, 120), words: list(x && x.words).slice(0, 6).map(wd => clean(wd, 60)).filter(Boolean), odd: clean(x && x.odd, 60), explanation: clean(x && x.explanation, 300) })).filter(x => x.words.length >= 4 && x.words.includes(x.odd)),
+          mcq: list(parsed.mcq).slice(0, cap).map(x => ({ question: clean(x && x.question, 500), options: list(x && x.options).slice(0, 4).map(o => clean(o, 220)).filter(Boolean), correctIndex: Number(x && x.correctIndex), explanation: clean(x && x.explanation, 500) })).filter(x => x.question && x.options.length >= 3 && Number.isInteger(x.correctIndex) && x.correctIndex >= 0 && x.correctIndex < x.options.length)
+        };
+        if (!out.whoAmI.length && !out.spotError.length && !out.oddOne.length && !out.mcq.length) return json({ error: "لم يتم إنشاء ألعاب صالحة. أعد المحاولة أو غيّر المصدر." }, 502, origin);
+        parsed = out;
       } else if (templateRequest) {
         if (!Array.isArray(parsed.questions)) return json({ error: "نتيجة القالب غير مكتملة." }, 502, origin);
         parsed.title = clean(parsed.title || lessonTitle, 180);
