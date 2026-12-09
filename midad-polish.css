@@ -408,3 +408,74 @@ html body .mobile-nav i.mdbadge2{position:absolute!important;top:2px!important;l
 body.midad-night .sub-card{background:#26362c;border-color:#3a4d3d}
 body.midad-night .sub-q{background:#1f2c24}body.midad-night .sub-q p,body.midad-night .sub-a p{color:#e4eee5}
 body.midad-night .sub-a{background:#26362c}body.midad-night .sub-qa{border-color:#3a4d3d}
+
+/* ===== أنواع الأنشطة: محرّر الأسئلة ===== */
+.int-qtype{max-width:150px;font-size:12px;padding:6px 8px;border-radius:10px}
+.int-tf{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+.int-tf label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.int-opts,.int-pairs{display:grid;gap:8px}
+.int-opt,.int-pair{display:flex;gap:8px;align-items:center}
+.int-opt input[type=text],.int-pair input[type=text]{flex:1 1 0;min-width:0;border-radius:10px}
+.int-arrow{flex:none;color:#17806f;font-weight:900}
+.int-hint{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.task-saved-flags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.typed-opts{margin:6px 0 0;padding:0 18px 0 0;font-size:13px;line-height:1.9;color:#4b5e54}
+.typed-opts li.ok{color:#17806f;font-weight:800}
+/* ===== إجابة الطالب عن النشاط التفاعلي ===== */
+.act-list{display:grid;gap:14px}
+.act-q{border:1px solid #dfe8e2;border-radius:16px;background:#fff;padding:12px;display:grid;gap:10px}
+.act-q.answered{border-color:#17998a;box-shadow:0 0 0 1px #17998a22}
+.act-q-head{display:flex;gap:10px;align-items:flex-start}
+.act-q-head p{margin:0;font-weight:800;font-size:15px;line-height:1.9;color:#1c332b}
+.act-q-head small{color:#6c7a72;font-size:11px;font-weight:700}
+.act-q textarea{width:100%;box-sizing:border-box;border-radius:12px}
+.act-choices{display:grid;gap:8px}
+.act-choices.two{grid-template-columns:1fr 1fr}
+.act-choice{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:right;min-height:46px;padding:10px 14px;border:2px solid #dfe8e2;border-radius:14px;background:#f8fbf9;color:#1c332b;font:inherit;font-weight:700;cursor:pointer}
+.act-choices.two .act-choice{justify-content:center;font-size:16px}
+.act-choice b{flex:none;width:26px;height:26px;border-radius:50%;background:#e6efe9;display:grid;place-items:center;font-size:13px}
+.act-choice.on{border-color:#17806f;background:#e4f4ef;color:#0f5f52}
+.act-choice.on b{background:#17806f;color:#fff}
+.act-match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:4px 2px}
+.act-lines{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.act-col{display:grid;gap:10px;align-content:start}
+.act-it{position:relative;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;border:2px solid #dfe8e2;border-radius:14px;background:#f8fbf9;color:#1c332b;font:inherit;font-weight:700;font-size:14px;line-height:1.6;cursor:pointer;text-align:right}
+.act-it span{flex:1;min-width:0;overflow-wrap:anywhere}
+.act-it .act-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#c6d3cb;border:2px solid #fff;box-shadow:0 0 0 1px #c6d3cb}
+.act-it.sel{border-color:#d9822b;background:#fff4e6}
+.act-it.sel .act-dot{background:#d9822b;box-shadow:0 0 0 1px #d9822b}
+.act-it.done{border-color:var(--c,#17806f);background:#fff}
+.act-it.done .act-dot{background:var(--c,#17806f);box-shadow:0 0 0 1px var(--c,#17806f)}
+.act-hint{margin:0;font-size:12px}
+.act-score{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border-radius:16px;background:#e4f4ef;margin-bottom:12px;text-align:center}
+.act-score b{font-size:30px;color:#0f5f52}.act-score span{font-size:12px;color:#4b5e54}
+.sub-a.ok{border-right-color:#17998a;background:#f1faf6}
+.sub-a.bad{background:#fbf5f4;border-right-color:#d49a96}
+.sub-a.bad .sub-a-label{color:#a2514c}
+.sub-a.part{border-right-color:#d9a441;background:#fffaf0}
+.act-correct{margin:4px 0 0!important;font-size:13px!important;font-weight:800;color:#17806f!important}
+.act-pairrow{font-size:14px;line-height:1.9}
+.act-pairrow.ok{color:#17806f}.act-pairrow.bad{color:#a2514c}
+@media(max-width:480px){.act-match{gap:40px}.act-choices.two{grid-template-columns:1fr 1fr}}
+/* ===== بطاقة الطالب ===== */
+.sub-name{cursor:pointer;text-decoration:underline;text-decoration-color:#17998a66;text-underline-offset:4px;color:#0f5f52}
+.sub-name:hover,.sub-name:focus-visible{text-decoration-color:#17806f;outline:none}
+.scard{display:grid;gap:12px}
+.scard-top{display:flex;gap:14px;align-items:center}
+.scard-av{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#17998a,#17806f);color:#fff;font-size:26px;font-weight:900;display:grid;place-items:center}
+.scard-top h3{margin:0;font-size:19px}.scard-top small{color:#6c7a72}
+.scard-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.scard-stat{border:1px solid #dfe8e2;border-radius:14px;padding:10px 4px;text-align:center;background:#f8fbf9}
+.scard-stat b{display:block;font-size:18px;color:#1c332b}.scard-stat small{font-size:11px;color:#6c7a72}
+.scard-line{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:8px 2px;border-top:1px solid #e8efe9;font-size:14px}
+.scard-line span{color:#6c7a72;flex:none}.scard-line em{font-style:normal;text-align:left;line-height:1.7}
+.scard-line b.pos{color:#17806f}.scard-line b.neg{color:#a2514c}
+.scard-h{margin:6px 0 0}
+.scard-rows{display:grid;gap:6px}
+.scard-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid #e8efe9;border-radius:12px;font-size:13px}
+.scard-row span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){.scard-stats{grid-template-columns:repeat(2,1fr)}}
+body.midad-night .act-q,body.midad-night .scard-stat,body.midad-night .scard-row{background:#26362c;border-color:#3a4d3d}
+body.midad-night .act-q-head p,body.midad-night .scard-stat b{color:#e4eee5}
+body.midad-night .act-choice,body.midad-night .act-it{background:#1f2c24;border-color:#3a4d3d;color:#e4eee5}
+body.midad-night .act-choice.on,body.midad-night .act-it.done{background:#1f3a33}

@@ -402,6 +402,7 @@ Example: ${example}`;
     const difficulty = clean(input.difficulty || "سهل", 30);
     const activityType = clean(input.activityType || "متنوع", 60);
     const taskCategory = clean(input.taskCategory || input.category || "واجب منزلي", 60);
+    const taskActType = ["tf", "match", "mc", "mixed"].includes(input.activityType) ? input.activityType : "normal";
     const maxScore = Math.max(1, Math.min(100, Number(input.maxScore) || 20));
     const rawContent = String(input.content || "").trim();
     const content = rawContent;
@@ -440,8 +441,25 @@ Example: ${example}`;
         format = '{"title":"عناوين بحوث مقترحة","suggestions":["عنوان بحث أول","عنوان بحث ثان","عنوان بحث ثالث","عنوان بحث رابع","عنوان بحث خامس"]}';
         task = "حلّل المصدر واستخرج فقط من 8 إلى 12 عنوان بحث مدرسي ممكن تقديمها انطلاقاً من موضوعاته. اجعل العناوين دقيقة ومتنوعة وغير مكررة وقابلة للبحث ومناسبة للمادة والمستوى. أخرج العناوين فقط دون مقدمة أو إشكالية أو خطة أو شرح أو كتابة أي بحث.";
       } else {
+        if (taskActType !== "normal") {
+        const typeFormats = {
+          tf: '{"type":"tf","question":"عبارة تقريرية واضحة تحتمل الحكم بالصحة أو الخطأ فقط","answer":true,"points":2}',
+          mc: '{"type":"mc","question":"نص السؤال","options":["الخيار الأول","الخيار الثاني","الخيار الثالث","الخيار الرابع"],"answer":0,"points":2}',
+          match: '{"type":"match","question":"صِل بسهم كل عنصر بما يناسبه","pairs":[{"left":"عنصر","right":"ما يناسبه"},{"left":"عنصر آخر","right":"ما يناسبه"}],"points":3}',
+          open: '{"type":"open","question":"سؤال يجيب عنه الطالب كتابةً","answer":"الإجابة النموذجية","points":2}'
+        };
+        const typeNames = { tf: "صح أو خطأ (type=tf، وanswer قيمة منطقية true أو false)", mc: "اختيار من متعدد (type=mc، من 3 إلى 4 خيارات، وanswer رقم الخيار الصحيح ابتداءً من 0)", match: "ربط بسهم (type=match، كل سؤال يحوي pairs من 3 إلى 5 أزواج left/right فريدة وغير ملتبسة)" };
+        const shown = taskActType === "mixed" ? ["tf", "mc", "match", "open"] : [taskActType];
+        format = '{"title":"عنوان النشاط","instructions":"تعليمات موجزة","questions":[' + shown.map(k => typeFormats[k]).join(",") + ']}';
+        task = "أنشئ بالضبط " + questionCount + " سؤالاً في " + taskCategory + "، متدرجة ومناسبة للمستوى، اعتماداً على المصدر وحده. " +
+          (taskActType === "mixed"
+            ? "نوّع الأسئلة بين: " + ["tf", "mc", "match"].map(k => typeNames[k]).join("؛ ") + "؛ وبحد أقصى سؤال واحد مفتوح type=open مع إجابة نموذجية. استعمل كل نوع من الأنواع الثلاثة الأولى مرة واحدة على الأقل إن سمح العدد."
+            : "كل الأسئلة من نوع " + typeNames[taskActType] + ".") +
+          " ضع type لكل سؤال. لا تجعل الإجابات الصحيحة في الموضع نفسه، وفي الصح والخطأ وازن بين الصواب والخطأ، ولا تكرر عبارة. ضع نقاطاً لكل سؤال (في سؤال الربط نقاطه موزعة على أزواجه) واجعل مجموعها بالضبط " + maxScore + " نقطة. لا تتجاوز العدد المطلوب ولا تقل عنه.";
+        } else {
         format = '{"title":"عنوان النشاط","instructions":"تعليمات موجزة","questions":[{"question":"نص السؤال","answer":"الإجابة النموذجية وخطوات الحل","points":2}]}';
         task = "أنشئ بالضبط " + questionCount + " سؤالاً/تمريناً في " + taskCategory + "، متنوعة ومتدرجة ومناسبة للمستوى، مع تعليمات واضحة. ضع نقاطاً لكل سؤال واجعل مجموعها بالضبط " + maxScore + " نقطة. أرفق إجابة نموذجية دقيقة وسلم تصحيح مختصراً في answer. لا تتجاوز العدد المطلوب ولا تقل عنه.";
+        }
       }
     } else if (templateRequest) {
       format = '{"title":"عنوان القالب","instructions":"تعليمات مناسبة لنوع الوثيقة","duration":20,"questions":[{"q":"السؤال أو المطلوب","a":"الإجابة النموذجية أو عناصر التصحيح"}]}';
@@ -537,7 +555,27 @@ Example: ${example}`;
           parsed.questions = [];
         } else {
           parsed.instructions = clean(parsed.instructions, 1200);
-          parsed.questions = Array.isArray(parsed.questions) ? parsed.questions.slice(0, 30).map(q => ({ question: clean(q.question || q.q, 700), answer: clean(q.answer || q.a, 1000), points: Math.max(0, Number(q.points) || 0) })).filter(q => q.question) : [];
+          parsed.questions = Array.isArray(parsed.questions) ? parsed.questions.slice(0, 30).map(q => {
+            if (taskActType === "normal") return { question: clean(q.question || q.q, 700), answer: clean(q.answer || q.a, 1000), points: Math.max(0, Number(q.points) || 0) };
+            const pts = Math.max(0, Number(q.points) || 0), text = clean(q.question || q.q, 700);
+            const type = ["tf", "mc", "match", "open"].includes(q.type) ? q.type : (taskActType === "mixed" ? "open" : taskActType);
+            if (taskActType !== "mixed" && type !== taskActType) return null;
+            if (type === "tf") {
+              const a = q.answer === true || q.answer === "true" || q.answer === "صح";
+              const f = q.answer === false || q.answer === "false" || q.answer === "خطأ";
+              return (a || f) ? { type, question: text, answer: a, points: pts } : null;
+            }
+            if (type === "mc") {
+              const options = Array.isArray(q.options) ? q.options.slice(0, 5).map(x => clean(x, 220)).filter(Boolean) : [];
+              const ans = Number(q.answer);
+              return (options.length >= 2 && Number.isInteger(ans) && ans >= 0 && ans < options.length) ? { type, question: text, options, answer: ans, points: pts } : null;
+            }
+            if (type === "match") {
+              const pairs = Array.isArray(q.pairs) ? q.pairs.slice(0, 8).map(p => ({ left: clean(p && p.left, 200), right: clean(p && p.right, 200) })).filter(p => p.left && p.right) : [];
+              return pairs.length >= 2 ? { type, question: text || "صِل بسهم كل عنصر بما يناسبه", pairs, points: pts } : null;
+            }
+            return { type: "open", question: text, answer: clean(q.answer || q.a, 1000), points: pts };
+          }).filter(q => q && q.question) : [];
           if (!parsed.questions.length) return json({ error: "لم يتم إنشاء أسئلة صالحة للمهمة." }, 502, origin);
           const weights = parsed.questions.map(q => q.points > 0 ? q.points : 1);
           const weightTotal = weights.reduce((a,b)=>a+b,0);
