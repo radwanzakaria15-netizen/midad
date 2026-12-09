@@ -991,7 +991,7 @@ function subBody(x,t){
  }).join("")+'</div>';
 }
 /* ===== بطاقة الطالب (تظهر عند الضغط على اسمه في التسليمات) ===== */
-function nameBtn(s,tid){return '<b class="sub-name" role="button" tabindex="0" title="عرض بطاقة الطالب" onclick="midadStudentCard(\''+E(s.id)+'\',\''+E(tid||"")+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">'+E(s.name)+'</b>'}
+function nameBtn(s,tid){return '<b class="sub-name" role="button" tabindex="0" title="عرض بطاقة الطالب" onclick="event.preventDefault();midadStudentCard(\''+E(s.id)+'\',\''+E(tid||"")+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">'+E(s.name)+'</b>'}
 window.midadStudentCard=async function(sid,backTid){
  const s=(db.students||[]).find(x=>x.id===sid);if(!s)return;
  await pull();
@@ -1016,13 +1016,17 @@ window.midadStudentCard=async function(sid,backTid){
   '<h4 class="scard-h">الأنشطة المسندة إليه</h4>'+(rows?'<div class="scard-rows">'+rows+'</div>':'<p class="muted">لا توجد أنشطة مرفوعة لقسمه بعد.</p>')+'</div>'+
   '<div class="modal-actions">'+(backTid?'<button class="btn secondary" onclick="midadSubs(\''+E(backTid)+'\')">رجوع إلى التسليمات</button>':"")+'<button class="btn light" onclick="closeModal();window.midadOpenGradeForStudent&&midadOpenGradeForStudent(\''+E(sid)+'\')">إرسال نقطة</button><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
+/* بطاقات التسليم مطويّة؛ نتذكّر المفتوحة حتى تبقى كذلك بعد الإرجاع أو الرجوع */
+const openSubs=new Set();
+window.midadSubToggle=function(el){el.open?openSubs.add(el.dataset.k):openSubs.delete(el.dataset.k)};
 window.midadSubs=async function(tid){
  const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;await pull();
  const a=t.assignment||{},sts=db.students.filter(s=>a.scope==="student"?s.id===a.studentId:s.classId===a.classId),subs=of("submission",tid),fbs=of("feedback",tid);
  const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id),dr=aiDrafts[tid+":"+s.id];
   if(!x)return '<article class="sub-card sub-empty"><div class="sub-head"><div>'+nameBtn(s,tid)+'<small>لم يسلّم بعد</small></div></div></article>';
   const pills=(x.data.late?'<span class="pill rose">متأخر</span>':"")+(x.data.interactive?'<span class="pill blue">تصحيح آلي · '+E(x.data.score)+' / '+E(x.data.autoTotal)+'</span>':"")+(f?'<span class="pill green">أُرجع'+(f.data.score!=null?" · "+E(f.data.score)+" / "+E(f.data.max):"")+'</span>':"")+(!f&&dr?'<span class="pill blue">مقترح الذكاء · '+E(dr.score)+" / "+E(dr.max)+'</span>':"");
-  return '<article class="sub-card"><div class="sub-head"><div>'+nameBtn(s,tid)+'<small>سُلّم '+day(x.created)+'</small></div><div class="sub-pills">'+pills+'</div></div>'+subBody(x,t)+(x.data.audio?audioHtml(x.data.audio):"")+'<div class="sub-actions">'+(x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+((x.data.interactive&&!x.data.hasOpen)?"":'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(dr?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>')+'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button></div></article>'}).join("");
+  const k=tid+":"+s.id;
+  return '<details class="sub-card sub-fold" data-k="'+E(k)+'" ontoggle="midadSubToggle(this)"'+(openSubs.has(k)?" open":"")+'><summary class="sub-head"><div>'+nameBtn(s,tid)+'<small>سُلّم '+day(x.created)+'</small></div><i class="sub-arrow" aria-hidden="true"></i><div class="sub-pills">'+pills+'</div></summary><div class="sub-fold-body">'+subBody(x,t)+(x.data.audio?audioHtml(x.data.audio):"")+'<div class="sub-actions">'+(x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+((x.data.interactive&&!x.data.hasOpen)?"":'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(dr?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>')+'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button></div></div></details>'}).join("");
  openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(unsent(tid).length?'<button class="btn primary" id="sendAllGo" onclick="midadSendAll(\''+tid+'\')">إرسال النتائج للطلبة ('+unsent(tid).length+')</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
 };
 /* تسليمات مصحَّحة آلياً بالكامل ولم تُرسل نتيجتها بعد */

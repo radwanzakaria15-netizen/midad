@@ -389,6 +389,15 @@ html body .mobile-nav i.mdbadge2{position:absolute!important;top:2px!important;l
 .sub-head b{display:block;font-size:16px}
 .sub-head small{display:block;color:#78857d;font-size:12px;margin-top:2px}
 .sub-pills{display:flex;gap:6px;flex-wrap:wrap}
+.sub-fold{display:block}
+.sub-fold>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.sub-fold>summary::-webkit-details-marker{display:none}
+.sub-fold>summary .sub-name{display:inline-block}
+.sub-fold>summary .sub-pills{grid-column:1/-1}
+.sub-arrow{width:40px;height:40px;border-radius:12px;border:1px solid var(--line,#e2e8e3);display:grid;place-items:center}
+.sub-arrow::before{content:"";width:9px;height:9px;border:solid #17806f;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.sub-fold[open] .sub-arrow::before{transform:translateY(2px) rotate(225deg)}
+.sub-fold-body{display:grid;gap:12px;margin-top:12px}
 .sub-qa-list{display:grid;gap:12px}
 .sub-qa{border:1px solid #dfe8e2;border-radius:14px;overflow:hidden}
 .sub-q{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#f1f4f2}
