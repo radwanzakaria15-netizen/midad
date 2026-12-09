@@ -66,7 +66,7 @@ function isLowBalance(status, message) {
   return status === 402 || (status >= 400 && LOW_BALANCE_RE.test(String(message || "")));
 }
 
-async function pollinationsChat(env, prompt, options = {}) {
+async function pollinationsOnly(env, prompt, options = {}) {
   if (!env.POLLINATIONS_API_KEY) throw new Error("مفتاح Pollinations غير مضبوط في إعدادات الخادم.");
   const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
     method: "POST",
@@ -100,6 +100,56 @@ async function pollinationsChat(env, prompt, options = {}) {
   if (typeof text !== "string" || !text.trim()) throw new Error("لم تُرجع Pollinations محتوى نصياً.");
   return text.trim();
 }
+
+const GEMINI_SYSTEM_DEFAULT = "أنت مصمم تعلم متخصص في التعليم باللغة العربية. أجب بالعربية الفصحى السليمة، والتزم بالمصدر والمستوى. أخرج كائن JSON صالحاً فقط دون Markdown أو نص خارجه.";
+
+async function geminiChat(env, prompt, options = {}) {
+  const parts = [{ text: prompt }];
+  for (const url of Array.isArray(options.images) ? options.images : []) {
+    const m = /^data:([^;,]+);base64,(.+)$/s.exec(String(url || ""));
+    if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+  }
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (env.GEMINI_MODEL || MODEL) + ":generateContent", {
+    method: "POST",
+    headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: options.system || GEMINI_SYSTEM_DEFAULT }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        temperature: options.temperature ?? 0.35,
+        maxOutputTokens: options.max_tokens ?? 3000,
+        responseMimeType: "application/json"
+      }
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(clean(data?.error?.message || ("Gemini HTTP " + response.status), 400));
+    err.status = response.status;
+    throw err;
+  }
+  const cand = data?.candidates?.[0];
+  if (options.meta) options.meta.finish = cand?.finishReason || "";
+  const text = (cand?.content?.parts || []).map(p => p && p.text || "").join("");
+  if (!text.trim()) throw new Error("لم تُرجع Gemini محتوى نصياً.");
+  return text.trim();
+}
+
+// يستعمل Gemini (الطبقة المجانية) إن وُجد مفتاحه، ويرجع إلى Pollinations عند فشله.
+async function pollinationsChat(env, prompt, options = {}) {
+  if (env.GEMINI_API_KEY) {
+    try { return await geminiChat(env, prompt, options); }
+    catch (error) {
+      if (!env.POLLINATIONS_API_KEY) {
+        if (error && error.status === 429) throw new Error("تم تجاوز الحد المجاني لـ Gemini مؤقتاً. انتظر قليلاً ثم أعد المحاولة.");
+        throw error;
+      }
+    }
+  }
+  return pollinationsOnly(env, prompt, options);
+}
+
+function hasAI(env) { return !!(env.GEMINI_API_KEY || env.POLLINATIONS_API_KEY); }
 
 function bytesToBase64(bytes) {
   let binary = "";
@@ -230,7 +280,7 @@ async function gradeSubmission(input, env, origin) {
     const confidence = ["high", "medium", "low"].includes(parsed.confidence) ? parsed.confidence : "medium";
     return json({ result: { score, max: maxScore, note: clean(parsed.note, 1000), breakdown, confidence, review: clean(parsed.review, 300) } }, 200, origin);
   } catch (error) {
-    return json({ error: "تعذر الاتصال بخدمة Pollinations: " + clean(error && error.message ? error.message : "خطأ غير معروف", 300) }, 502, origin);
+    return json({ error: "تعذر الاتصال بخدمة الذكاء الاصطناعي: " + clean(error && error.message ? error.message : "خطأ غير معروف", 300) }, 502, origin);
   }
 }
 
@@ -397,8 +447,8 @@ Example: ${example}`;
       }
     }
     if (request.method === "GET" && path === "/") return Response.redirect(APP_URL, 302);
-    if (request.method === "GET" && path === "/health") return json({ ok: true, service: "Midad Pollinations Worker", model: "openai/gpt-5.4-nano", keyConfigured: !!env.POLLINATIONS_API_KEY }, 200, origin);
-    if (request.method === "GET") return json({ ok: true, service: "Midad Pollinations Worker", model: "openai/gpt-5.4-nano", keyConfigured: !!env.POLLINATIONS_API_KEY }, 200, origin);
+    if (request.method === "GET" && path === "/health") return json({ ok: true, service: "Midad Pollinations Worker", model: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || MODEL) : "openai/gpt-5.4-nano", keyConfigured: hasAI(env) }, 200, origin);
+    if (request.method === "GET") return json({ ok: true, service: "Midad Pollinations Worker", model: env.GEMINI_API_KEY ? (env.GEMINI_MODEL || MODEL) : "openai/gpt-5.4-nano", keyConfigured: hasAI(env) }, 200, origin);
     if (request.method !== "POST") return json({ error: "طريقة الطلب غير مدعومة." }, 405, origin);
     let input;
     try { input = await request.json(); } catch { return json({ error: "بيانات الطلب غير صالحة." }, 400, origin); }
@@ -431,8 +481,7 @@ Example: ${example}`;
     if (templateRequest && !docType) return json({ error: "نوع القالب غير صالح. اختر واجباً أو بحثاً أو اختباراً أو امتحاناً." }, 400, origin);
     if (kind === "experience" && !mode) return json({ error: "حدد نمط التجربة التعليمية." }, 400, origin);
     if (kind === "task" && content.length < 80) return json({ error: "أرسل نصاً واضحاً لا يقل عن 80 حرفاً لإنشاء المهمة." }, 400, origin);
-    if (kind === "experience" && !env.POLLINATIONS_API_KEY) return json({ error: "مفتاح Pollinations غير مضبوط في إعدادات الخادم." }, 503, origin);
-    if (!env.POLLINATIONS_API_KEY) return json({ error: "لم يُضبط مفتاح Pollinations السري في إعدادات الخادم." }, 503, origin);
+    if (!hasAI(env)) return json({ error: "لم يُضبط مفتاح Gemini أو Pollinations في إعدادات الخادم." }, 503, origin);
 
     let format, task;
     if (kind === "experience") {
@@ -629,7 +678,7 @@ Example: ${example}`;
       return json({ result: parsed }, 200, origin);
     } catch (error) {
       const detail = clean(error && error.message ? error.message : "خطأ غير معروف", 300);
-      const provider = "Pollinations";
+      const provider = env.GEMINI_API_KEY ? "Gemini" : "Pollinations";
       return json({ error: "تعذر الاتصال بخدمة " + provider + ": " + detail }, 502, origin);
     }
   }
