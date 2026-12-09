@@ -199,6 +199,22 @@ main,#main{animation:none!important;filter:none!important}
 .task-saved-head{--task-accent:#66836d;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:color-mix(in srgb,var(--task-accent) 12%,white);color:var(--task-accent);font-size:12px}.task-saved-head b{font-size:11px}.task-saved-body{padding:16px}.task-saved-body h3{font-size:16px;color:#304b39;margin:0 0 12px}.task-saved-body p{font-size:12px;color:#728075;margin:5px 0}
 .task-score-chip{display:inline-block;margin:9px 0;padding:6px 10px;border-radius:8px;background:#edf3ed;color:#52735a;font-size:11px;font-weight:800}
 .task-form-banner{--task-accent:#66836d;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;margin-bottom:18px;border-radius:15px;background:color-mix(in srgb,var(--task-accent) 11%,white);border-right:5px solid var(--task-accent);color:var(--task-accent)}.task-form-banner span{display:block;font-size:11px;opacity:.8}.task-form-banner strong{display:block;font-size:19px;margin-top:4px}.task-form-banner i{font-style:normal;font-size:29px;opacity:.7}
+/* نموذج إنشاء النشاط: تخطيط مضغوط بعمودين */
+#taskCreateForm .task-form-banner{padding:9px 14px;margin-bottom:12px;border-radius:13px}
+#taskCreateForm .task-form-banner strong{font-size:16px;margin-top:1px}
+#taskCreateForm .task-form-banner i{font-size:22px}
+#taskCreateForm .task-form-icon{transform:scale(.7);margin:-8px}
+#taskCreateForm .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 10px!important}
+#taskCreateForm .form-field{gap:4px;min-width:0}
+#taskCreateForm .form-field.full{grid-column:1/-1!important}
+#taskCreateForm .form-field label{font-size:11.5px}
+#taskCreateForm .form-field input,#taskCreateForm .form-field select{min-height:42px!important;padding:8px 11px!important;font-size:14px!important}
+#taskCreateForm .form-field textarea{min-height:0!important;padding:10px 12px;font-size:14px}
+#taskCreateForm .form-field small,#taskCreateForm .muted.full{font-size:10.5px;line-height:1.5}
+#taskCreateForm .form-field:has(>#taskTargetClass){grid-column:1/-1}
+#taskCreateForm .form-field:has(>#taskTargetClass):has(~ .form-field>#taskDueDate){grid-column:auto}
+#taskCreateForm .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#taskCreateForm .modal-actions .btn.primary{grid-column:1/-1}
 .task-download-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.task-file-heading{display:flex;gap:13px;align-items:center;padding:16px;border-radius:14px;margin-bottom:17px}.task-file-heading.questions{background:#edf4ee;color:#537d68}.task-file-heading.answers{background:#edf2f8;color:#5579a8;margin-top:25px}.task-file-heading.research{background:#f2eef7;color:#806aa0}.task-file-heading>span{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:#fff;font-weight:900}.task-file-heading small{font-size:11px;opacity:.8}.task-file-heading h3{font-size:16px;margin:4px 0}.task-file-heading p{font-size:11px;margin:0}
 .task-file-preview{max-height:58vh;overflow:auto}.task-file-preview h4{font-size:14px;color:#526b58}.task-question-list,.task-answer-list,.task-research-list{padding-right:25px;line-height:1.9}.task-question-list li,.task-answer-list li,.task-research-list li{padding:9px 0;border-bottom:1px solid #edf0ec;font-size:13px}.task-answer-list li p{margin:5px 0;color:#54685a;white-space:pre-wrap}.task-answer-list li span{font-size:11px;color:#5579a8;font-weight:800}.task-total-score{padding:12px;border-radius:10px;background:#edf4ed;color:#315b3e;font-weight:900;text-align:center}.task-research-list li{font-size:15px;color:#55486a}
 @media(max-width:650px){.task-kind-grid,.task-saved-grid{grid-template-columns:1fr}.task-kind-card{padding:18px}.task-kind-card p{min-height:0}.task-download-row{flex-direction:column}.task-download-row .btn{width:100%}}
@@ -770,7 +786,7 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./revision.js?v=20261209-revision-dash-1"></script>
 <script src="./source-chunker.js?v=sentence-chunks-20261129-1"></script>
 <script src="./source-summary-view.js?v=summary-review-approval-20261202-1"></script>
-<script src="./sections.js?v=20261209-icons-3"></script>
+<script src="./sections.js?v=20261209-compact-form-1"></script>
 <script src="./ui-effects.js?v=20261204-nojitter-1"></script>
 <script src="./midad-customize.js?v=20261207-drag-fix-1"></script>
 <script src="./student-portal.js?v=20261209-pub-1"></script>
@@ -782,7 +798,7 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./qr-lib.js?v=20261204-qr-1"></script><script src="./midad-join.js?v=20261208-leave-1"></script><script src="./midad-cloud.js?v=20261118-cloud-sync-refresh-1"></script>
 <script src="./supabase-auth.js?v=20261208-login-1"></script>
 <script src="./experience.js?v=20261123-custom-level-1"></script>
-<script src="./midad-interaction.js?v=20261209-upload-4mb-1"></script>
+<script src="./midad-interaction.js?v=20261209-subs-fast-1"></script>
 <script src="./midad-reports.js?v=20261208-reports-2"></script>
 <script src="./student-auth.js?v=20261120-auth-1"></script>
 <script src="./midad-redesign.js?v=20261120-redesign-1"></script>

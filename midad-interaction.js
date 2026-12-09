@@ -1021,7 +1021,10 @@ window.midadStudentCard=async function(sid,backTid){
 const openSubs=new Set();
 window.midadSubToggle=function(el){el.open?openSubs.add(el.dataset.k):openSubs.delete(el.dataset.k)};
 window.midadSubs=async function(tid){
- const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;await pull();
+ const t=(db.activities||[]).find(x=>x.id===tid);if(!t)return;
+ if(!lastPull)await pull();
+ const sig=()=>JSON.stringify(of("submission",tid).concat(of("feedback",tid)).map(x=>[x.k,x.created]));
+ const draw=()=>{
  const a=t.assignment||{},sts=db.students.filter(s=>a.scope==="student"?s.id===a.studentId:s.classId===a.classId),subs=of("submission",tid),fbs=of("feedback",tid);
  const rows=sts.map(s=>{const x=subs.find(y=>y.studentId===s.id),f=fbs.find(y=>y.studentId===s.id),dr=aiDrafts[tid+":"+s.id];
   if(!x)return '<article class="sub-card sub-empty"><div class="sub-head"><div>'+nameBtn(s,tid)+'<small>لم يسلّم بعد</small></div></div></article>';
@@ -1029,6 +1032,10 @@ window.midadSubs=async function(tid){
   const k=tid+":"+s.id;
   return '<details class="sub-card sub-fold" data-k="'+E(k)+'" ontoggle="midadSubToggle(this)"'+(openSubs.has(k)?" open":"")+'><summary class="sub-head"><div>'+nameBtn(s,tid)+'<small>سُلّم '+day(x.created)+'</small></div><i class="sub-arrow" aria-hidden="true"></i><div class="sub-pills">'+pills+'</div></summary><div class="sub-fold-body">'+subBody(x,t)+(x.data.audio?audioHtml(x.data.audio):"")+'<div class="sub-actions">'+(x.data.file?'<a class="btn light small" download="'+E(x.data.file.name)+'" href="'+E(x.data.file.data)+'">تنزيل الملف</a>':"")+((x.data.interactive&&!x.data.hasOpen)?"":'<button class="btn light small" onclick="midadAiOne(\''+tid+'\',\''+E(s.id)+'\')">'+(dr?"مراجعة تصحيح الذكاء":"✦ تصحيح بالذكاء")+'</button>')+'<button class="btn secondary small" onclick="midadFb(\''+tid+'\',\''+E(s.id)+'\')">'+(f?"تعديل الملاحظة":"إرجاع بنقطة وملاحظة")+'</button></div></div></details>'}).join("");
  openModal("تسليمات: "+E(t.title||t.category),subs.length+" من "+sts.length+" سلّموا",'<div class="list">'+(rows||'<p class="muted">لا يوجد طلبة مستهدفون.</p>')+'</div><div class="modal-actions">'+(subs.length?'<button class="btn secondary" onclick="midadAiAll(\''+tid+'\')">✦ تصحيح الكل بالذكاء</button>':"")+(unsent(tid).length?'<button class="btn primary" id="sendAllGo" onclick="midadSendAll(\''+tid+'\')">إرسال النتائج للطلبة ('+unsent(tid).length+')</button>':"")+(window.midadOpenGradePublisher?'<button class="btn primary" onclick="closeModal();midadOpenGradePublisher(\''+tid+'\')">تصحيح وإرسال النقاط</button>':"")+'<button class="btn light" onclick="closeModal()">إغلاق</button></div>',true);
+ };
+ /* تُعرض النافذة فوراً من البيانات المحفوظة، ثم تُحدَّث بصمت إن وصل جديد من الخادم */
+ const before=sig();draw();
+ pull().then(()=>{const h=document.querySelector("#modal h2");if(sig()!==before&&h&&h.textContent.indexOf("تسليمات")===0&&document.getElementById("modalBackdrop").classList.contains("show"))draw()});
 };
 /* تسليمات مصحَّحة آلياً بالكامل ولم تُرسل نتيجتها بعد */
 function unsent(tid){const f=of("feedback",tid);return of("submission",tid).filter(x=>x.data.interactive&&!x.data.hasOpen&&!f.some(y=>y.studentId===x.studentId))}
