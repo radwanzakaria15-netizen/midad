@@ -18,7 +18,8 @@ test("normalize drops invalid items and keeps valid ones",()=>{
   assert.equal(s.who.length,1);
   assert.equal(s.spot.length,2);
   assert.equal(s.spot[0].scope,"word");
-  assert.equal(s.spot[1].scope,"all");
+  assert.equal(s.spot[1].scope,"correct");
+  assert.equal(s.spot[1].sentence,"جملة صحيحة");
   assert.equal(s.odd.length,1);
   assert.equal(s.mcq.length,1);
 });
