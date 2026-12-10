@@ -129,10 +129,9 @@ html body.midad-night .dz-page th{background:#eef1ee!important;color:#1d2a24!imp
 html body.midad-night .dz-page td{color:#1d2a24!important}
 html body.midad-night .dz-page input,html body.midad-night .dz-page textarea,html body.midad-night .dz-page select{background:#fff!important;color:#1d2a24!important;border-color:#cfd8d3!important}
 
-/* شعار «مداد» في بطاقة الترحيب */
-html body.midad-night .paper-stack span{background:#e9f7f3!important;border-color:rgba(255,255,255,.55)!important;box-shadow:0 14px 26px -12px rgba(0,0,0,.5)!important}
-html body.midad-night .paper-stack span:nth-child(2){background:#9fe3d6!important}
-html body.midad-night .paper-stack span:nth-child(3){background:linear-gradient(145deg,#ffd27a,#f2a93b)!important;color:#3a2200!important;font-weight:900;text-shadow:none}
+/* شعار «مداد» في بطاقة الترحيب: يبقى أبيض كما في الوضع النهاري */
+html body.midad-night .paper-stack span{background:#eef2ef!important;border-color:rgba(255,255,255,.7)!important;box-shadow:0 14px 26px -12px rgba(0,0,0,.45)!important}
+html body.midad-night .paper-stack span:nth-child(3){background:#eef2ef!important;color:#0b5750!important;text-shadow:none}
 
 /* أزرار الإغلاق في النوافذ (كانت مربعاً أبيض باهتاً) */
 html body.midad-night .close,
@@ -176,3 +175,106 @@ html body.midad-night.student-mode .mobile-nav button.active,
 html body.midad-night.student-mode .student-nav button.active{color:var(--n-accent)!important}
 /* الإشعار السفلي لا يغطي شريط التنقل */
 @media(max-width:900px){html body.midad-night .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+
+
+/* ==========================================================
+   منصتي (المساحة الشخصية) في الوضع الليلي
+   ========================================================== */
+html body.midad-night .px-hero{background:linear-gradient(125deg,#1f5e55,#2a7a6c 70%,#2f8a79)!important;border-color:#2f7d70!important}
+html body.midad-night .px-hero small,html body.midad-night .px-hero h1{color:#fff!important}
+html body.midad-night .px-hero p{color:rgba(255,255,255,.85)!important}
+html body.midad-night .px-hero .btn.light{background:rgba(14,26,24,.55)!important;color:#e8f3ef!important;border:1px solid rgba(255,255,255,.25)!important}
+
+/* بطاقات الإحصاء */
+html body.midad-night .px-stats>div,
+html body.midad-night .px-stats>div:nth-child(n){background:var(--n-card2)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-stats small{color:var(--n-mute)!important}
+html body.midad-night .px-stats>div:nth-child(1) b{color:#7fb8ea!important}
+html body.midad-night .px-stats>div:nth-child(2) b{color:#c3a6f0!important}
+html body.midad-night .px-stats>div:nth-child(3) b{color:#f0b184!important}
+html body.midad-night .px-stats>div:nth-child(4) b{color:#8fe0c9!important}
+html body.midad-night .px-stats>div:nth-child(1) small{color:#8fb0cc!important}
+html body.midad-night .px-stats>div:nth-child(2) small{color:#b0a0cc!important}
+html body.midad-night .px-stats>div:nth-child(3) small{color:#cba58a!important}
+
+/* اللوحات القابلة للطيّ */
+html body.midad-night .px-panel,
+html body.midad-night .px-collapsible{background:var(--n-card)!important;border-color:var(--n-line)!important;box-shadow:none!important;color:var(--n-text)!important}
+html body.midad-night .px-panel>header h2,
+html body.midad-night .px-panel-summary h2,
+html body.midad-night .px-panel-summary h3,
+html body.midad-night .px-panel h2,html body.midad-night .px-panel h3{color:var(--n-text)!important}
+html body.midad-night .px-panel>header p,
+html body.midad-night .px-panel-summary p,
+html body.midad-night .px-panel-summary small+*{color:var(--n-mute)!important}
+html body.midad-night .px-panel>header small,
+html body.midad-night .px-panel-summary small{background:#233b34!important;color:#8fe0c9!important;border:0!important}
+html body.midad-night .px-collapse-chevron{background:var(--n-card3)!important;color:var(--n-soft)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-heading-icon{background:var(--n-card3)!important;color:var(--n-accent)!important}
+html body.midad-night .px-panel-body{background:transparent!important;border-color:var(--n-line)!important}
+html body.midad-night .px-sub>b{color:var(--n-text)!important}
+html body.midad-night .px-sub>small{color:var(--n-mute)!important}
+
+/* الجداول الشخصية */
+html body.midad-night .px-personal-timetable,
+html body.midad-night .px-timetable{background:var(--n-card2)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-timetable>b{color:var(--n-text)!important}
+html body.midad-night .px-timetable>small{color:var(--n-mute)!important}
+html body.midad-night .px-tt{background:var(--n-card)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-tt-head,html body.midad-night .px-tt-head *{color:var(--n-soft)!important}
+html body.midad-night .px-tt-head b{color:var(--n-text)!important}
+html body.midad-night .px-tt-tools button,html body.midad-night .px-tt-tools .px-action{color:var(--n-accent)!important}
+html body.midad-night .px-tt .px-tt-grid{background:var(--n-card)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-tt .px-tt-grid thead th{background:#1d4a44!important;color:#bff1e8!important;border-color:var(--n-line)!important}
+html body.midad-night .px-tt .px-tt-grid .px-tt-time{background:#1d4a44!important;color:#d6f5ee!important;border-color:var(--n-line)!important}
+html body.midad-night .px-tt .px-tt-grid td{background:var(--n-card2)!important;color:var(--n-text)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-tt .px-tt-grid td:empty{background:var(--n-card)!important}
+html body.midad-night .px-tt-img{background:var(--n-card2)!important}
+html body.midad-night .px-word-editor{background:var(--n-card2)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
+html body.midad-night .px-word-title,html body.midad-night .px-word-grid input{background:var(--n-card)!important;color:var(--n-text)!important;border-color:var(--n-line)!important}
+html body.midad-night .px-days>div{background:var(--n-card2)!important;color:var(--n-soft)!important}
+html body.midad-night .px-days span,html body.midad-night .px-today span{background:var(--n-card3)!important;color:var(--n-text)!important}
+html body.midad-night .px-days span small{color:var(--n-mute)!important}
+html body.midad-night .px-today{background:var(--n-card2)!important}
+html body.midad-night .px-today>b{color:var(--n-soft)!important}
+
+/* فارغ، مواعيد، ملاحظات، تنبيهات، مهام */
+html body.midad-night .px-empty{background:var(--n-card2)!important;border-color:#4b6a5e!important}
+html body.midad-night .px-empty b,html body.midad-night .midad-personal-mode .px-panel .px-empty b{color:var(--n-text)!important}
+html body.midad-night .px-empty span,html body.midad-night .midad-personal-mode .px-panel .px-empty span{color:var(--n-mute)!important}
+html body.midad-night .px-event,html body.midad-night .px-task,html body.midad-night .px-alert,html body.midad-night .px-check-row{
+  background:var(--n-card2)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
+html body.midad-night .px-event b,html body.midad-night .px-task-copy b,html body.midad-night .px-alert b,
+html body.midad-night .midad-personal-mode .px-panel .px-alert b{color:var(--n-text)!important}
+html body.midad-night .px-event small,html body.midad-night .px-event p,html body.midad-night .px-alert p,
+html body.midad-night .px-task-copy small,html body.midad-night .px-task-copy p,
+html body.midad-night .midad-personal-mode .px-panel .px-alert p{color:var(--n-mute)!important}
+html body.midad-night .px-alert.lesson{background:#1c3042!important;border-color:#2f4b63!important}
+html body.midad-night .px-alert.lesson b,html body.midad-night .midad-personal-mode .px-panel .px-alert.lesson b{color:#b7d7f0!important}
+html body.midad-night .px-alert.lesson p,html body.midad-night .midad-personal-mode .px-panel .px-alert.lesson p{color:#8aa8c0!important}
+html body.midad-night .px-alert{background:#3a3220!important;border-color:#6b5a30!important}
+html body.midad-night .px-alert b{color:#f3deb0!important}
+html body.midad-night .px-alert p{color:#c4b07f!important}
+html body.midad-night .px-check{background:var(--n-card3)!important;border-color:#4b6a5e!important;color:var(--n-accent)!important}
+html body.midad-night .px-note{background:linear-gradient(145deg,var(--n-card2),color-mix(in srgb,var(--nc,#335) 22%,var(--n-card)))!important;border-color:var(--n-line)!important}
+html body.midad-night .px-note h3{color:var(--n-text)!important}
+html body.midad-night .px-note p{color:var(--n-soft)!important}
+html body.midad-night .px-note>small{color:var(--n-mute)!important}
+html body.midad-night .px-action{color:var(--n-accent)!important}
+html body.midad-night .px-privacy{background:var(--n-card2)!important;color:var(--n-mute)!important;border:1px solid var(--n-line)!important}
+html body.midad-night .px-privacy,html body.midad-night [class*="px-"][class*="privacy"]{border-radius:12px}
+
+/* عناوين لوحات منصتي (كانت بألوان داكنة/باهتة) */
+html body.midad-night .px-panel>header h2,
+html body.midad-night .px-panel>header h2 *:not(.px-heading-icon):not(.px-heading-toggle),
+html body.midad-night .midad-personal-mode .px-panel>header h2,
+html body.midad-night .px-panel:nth-of-type(n)>header h2{color:var(--n-text)!important}
+html body.midad-night .px-heading-toggle,html body.midad-night .px-bottom-toggle{
+  background:var(--n-card3)!important;color:var(--n-soft)!important;border:1px solid var(--n-line)!important}
+html body.midad-night .px-heading-toggle[aria-expanded]{background:var(--n-card3)!important}
+html body.midad-night .px-panel:nth-of-type(1)>header small{background:#1d3550!important;color:#9cc8f0!important}
+html body.midad-night .px-panel:nth-of-type(2)>header small{background:#2e2548!important;color:#c9b3f2!important}
+html body.midad-night .px-panel:nth-of-type(3)>header small{background:#44301f!important;color:#f0c096!important}
+html body.midad-night .px-panel:nth-of-type(4)>header small{background:#1d3f35!important;color:#9ee6cf!important}
+html body.midad-night .px-panel>header,html body.midad-night .px-panel>header h2{opacity:1!important}
+html body.midad-night .px-panel>header h2{color:#e8f3ef!important;-webkit-text-fill-color:#e8f3ef!important}
