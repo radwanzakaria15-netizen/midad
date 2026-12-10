@@ -160,7 +160,7 @@ function news(st){
 }
 async function notify(list){
  const text=list.length===1?list[0].t:"لديك "+list.length+" مستجدات في ساحة القسم";
- toast(text);
+ toast(text);try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}
  try{
   if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
   const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();

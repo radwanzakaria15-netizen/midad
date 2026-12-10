@@ -7,7 +7,7 @@
     try{const b=JSON.parse(options?.body||'{}');return digits(b.code||b.passkey?.code||b.google?.code)}catch{return''}
   }
   window.fetch=function(url,options){
-    if(typeof url!=='string'||!/^\/api\/student(-action|-auth|-classes)?([?]|$)/.test(url))return orig(url,options);
+    if(typeof url!=='string'||!/^\/api\/(student(-action|-auth|-classes)?|push)([?]|$)/.test(url))return orig(url,options);
     const code=codeOf(url,options),key=code&&sessionStorage.getItem('midad_skey_'+code);
     return orig(url,key?{...options,headers:{...(options?.headers||{}),'X-Student-Key':key}}:options);
   };
