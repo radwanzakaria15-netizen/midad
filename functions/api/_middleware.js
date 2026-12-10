@@ -4,7 +4,7 @@ const cors={
   'Access-Control-Allow-Headers':'Content-Type,Authorization,X-Student-Key',
   'Access-Control-Max-Age':'86400'
 };
-const GUARDED=/^\/api\/(student|student-action|student-auth|student-classes)\/?$/;
+const GUARDED=/^\/api\/(student|student-action|student-auth|student-classes|push)\/?$/;
 const digits=v=>String(v??'').replace(/\D/g,'');
 export const sha256=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(b=>b.toString(16).padStart(2,'0')).join('');
 export const sessionKey=hash=>sha256('session:'+hash);

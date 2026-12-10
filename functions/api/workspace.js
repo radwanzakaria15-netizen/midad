@@ -1,5 +1,6 @@
 import {googleUser} from './_middleware.js';
 import {tasksForStudent,answerKey} from './_activities.js';
+import {notify} from './_push.js';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 let joinReady=null;
 const ensureJoinTables=env=>joinReady||(joinReady=env.DB.batch([
@@ -83,7 +84,19 @@ export async function onRequest(context){
       const payload=publicStudentWorkspace(workspace,student);
       statements.push(env.DB.prepare('INSERT OR REPLACE INTO midad_students(student_code,owner_id,student_id,payload_json,updated_at) VALUES(?,?,?,?,?)').bind(code,owner,String(student.id),JSON.stringify(payload),now));
     }
+    const before=(await env.DB.prepare('SELECT student_code,payload_json FROM midad_students WHERE owner_id=?').bind(owner).all()).results;
     await env.DB.batch(statements);
+    const news=new Map();
+    for(const row of before){
+      const student=workspace.students.find(s=>String(s?.studentCode||'')===row.student_code);if(!student)continue;
+      const old=JSON.parse(row.payload_json),now2=publicStudentWorkspace(workspace,student),msgs=[];
+      for(const [list,label] of [['lessons','درس جديد'],['activities','نشاط جديد']]){
+        const ids=new Set((old[list]||[]).map(x=>x.id));
+        for(const x of now2[list]||[])if(!ids.has(x.id))msgs.push(label+': '+String(x.title||x.category||'').slice(0,100));
+      }
+      if(msgs.length)news.set(row.student_code,msgs.length===1?msgs[0]:'لديك '+msgs.length+' مستجدات في مِداد');
+    }
+    if(news.size)await notify(env,code=>news.get(code));
     return json({ok:true,updatedAt:now,studentsPublished:statements.length-baseCount});
   }catch(error){
     if(String(error?.message||'').includes('UNIQUE'))return json({error:'يوجد تكرار في معرّف طالب من ستة أرقام. غيّر المعرّف المكرر ثم أعد الحفظ.'},409);

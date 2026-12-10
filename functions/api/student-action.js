@@ -2,6 +2,7 @@
    الجدول (مرة واحدة، وإن أنشأته سابقاً فلا حاجة لإعادة إنشائه):
    wrangler d1 execute <اسم-القاعدة> --remote --command "CREATE TABLE IF NOT EXISTS midad_student_actions(k TEXT PRIMARY KEY, id TEXT, type TEXT, student_id TEXT, student_name TEXT, class_id TEXT, ref_id TEXT, data TEXT, created TEXT); CREATE INDEX IF NOT EXISTS idx_msa_class ON midad_student_actions(class_id);"
    أنواع الصفوف: announcement (من الأستاذ؛ kind = notice|poll|question|material، مع topic وscheduledAt وaudience) · submission · vote · comment (من الطلبة) */
+import {notify} from "./_push.js";
 import {isTyped,isPublished,gradeAnswers} from "./_activities.js";
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const out=r=>({k:r.k,id:r.id,type:r.type,studentId:r.student_id,studentName:r.student_name,classId:r.class_id,refId:r.ref_id,data:JSON.parse(r.data||"{}"),created:r.created});
@@ -117,6 +118,11 @@ async function teacherOp(request,env,o){
   const data=JSON.stringify({kind,title,body:String(it.body||"").slice(0,3000),options,commentsOpen:kind==="question"?true:(kind==="quiz"?false:it.commentsOpen!==false),questions,topic,scheduledAt,audience,audio:cleanAudio(it.audio),attachment:(att.url||att.link||att.data)?att:null});
   const created=isNaN(Date.parse(it.created))?new Date().toISOString():new Date(it.created).toISOString();
   await Q(env,"INSERT INTO midad_student_actions(k,id,type,student_id,student_name,class_id,ref_id,data,created) VALUES(?,?,'announcement','teacher','',?,'',?,?) ON CONFLICT(k) DO UPDATE SET data=excluded.data,class_id=excluded.class_id,created=excluded.created",id,id,classId,data,created).run();
+  if(!ex&&!(it.scheduledAt&&it.scheduledAt>new Date().toISOString())){
+    const {results}=await Q(env,"SELECT student_code,student_id,payload_json FROM midad_students").all();
+    const to=new Set(results.filter(r=>{try{const st=JSON.parse(r.payload_json).students[0];return st.classId===classId&&(!(it.audience&&it.audience.length)||it.audience.includes(r.student_id))}catch(e){return false}}).map(r=>r.student_code));
+    await notify(env,code=>to.has(code)?"إعلان جديد: "+title:null);
+  }
   return J({ok:true});
 }
 /* الأستاذ ينشر التوقيت والبرنامج (جدول + ملفات) لقسم معيّن */
