@@ -107,6 +107,23 @@ let st={turnMode:(function(){try{return localStorage.getItem("midad_play_turn")=
 
 function loadSaved(){try{const t=localStorage.getItem(KEY);return t?normalizeSet(JSON.parse(t)):null}catch(_){return null}}
 function saveSet(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}}
+/* مكتبة المجموعات: كل مجموعة تُنشأ تبقى محفوظة (آخر 40) */
+const LIB="midad_play_lib",LIB_MAX=40;
+function libLoad(){
+  let l=[];
+  try{l=JSON.parse(localStorage.getItem(LIB)||"[]");if(!Array.isArray(l))l=[]}catch(_){l=[]}
+  l=l.map(e=>{try{return e&&e.id?{id:String(e.id),at:Number(e.at)||0,set:normalizeSet(e.set)}:null}catch(_){return null}}).filter(Boolean);
+  if(!l.length){const old=loadSaved();if(old&&!old.demo){l=[{id:"l"+Date.now().toString(36),at:Date.now(),set:old}];libSave(l)}}
+  return l;
+}
+function libSave(l){try{localStorage.setItem(LIB,JSON.stringify(l))}catch(_){}}
+function libAdd(s){if(!s||s.demo)return null;const l=libLoad(),e={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),set:s};l.unshift(e);libSave(l.slice(0,LIB_MAX));return e.id}
+function libDel(id){libSave(libLoad().filter(e=>e.id!==id))}
+const fmtDate=t=>{try{return new Date(t).toLocaleDateString("ar",{day:"numeric",month:"short"})}catch(_){return""}};
+function libHTML(){
+  const l=libLoad();if(!l.length)return "";
+  return '<div class="pl-lib"><span class="pl-lbl">مجموعاتي المحفوظة ('+l.length+')</span>'+l.map(e=>'<div class="pl-lib-row"><button type="button" class="pl-btn ghost pl-lib-open" onclick="midadPlay(\'open\',\''+esc(e.id)+'\')"><b>'+esc(e.set.title)+'</b><small>'+esc(e.set.difficulty?"مستوى "+e.set.difficulty+" · ":"")+esc(fmtDate(e.at))+'</small></button><button type="button" class="pl-btn ghost pl-lib-del" aria-label="حذف المجموعة" onclick="midadPlay(\'del\',\''+esc(e.id)+'\')">✕</button></div>').join("")+'</div>';
+}
 function bests(){try{return JSON.parse(localStorage.getItem(BEST)||"{}")||{}}catch(_){return {}}}
 function saveBest(id,pct){try{const b=bests();if(!(b[id]>=pct)){b[id]=pct;localStorage.setItem(BEST,JSON.stringify(b))}}catch(_){}}
 const say=m=>{try{window.toast(m)}catch(_){}};
@@ -143,7 +160,7 @@ const css=`
 .pl-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pl-btn.main{width:100%;padding:16px;font-size:16px;color:#fff;background:linear-gradient(135deg,#5b3fa8,#1f8f7a)}.pl-btn.main:disabled{opacity:.65;cursor:wait}
 .pl-btn.main:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(120%);animation:plShine 3.2s ease-in-out infinite}
-.pl-btn.gold{background:linear-gradient(135deg,#f6c453,#f2a134);color:#3b2a05}.pl-btn.ghost{background:transparent;border:1.5px solid var(--line)}.pl-btn.block{width:100%;margin-top:10px}
+.pl-btn.gold{background:linear-gradient(135deg,#f6c453,#f2a134);color:#3b2a05}.pl-btn.ghost{background:transparent;border:1.5px solid var(--line)}.pl-btn.block{width:100%;margin-top:10px}.pl-lib{margin-top:14px}.pl-lib-row{display:flex;gap:6px;margin-top:8px}.pl-lib-open{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:9px 12px;min-width:0}.pl-lib-open b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pl-lib-open small{font-size:10.5px;opacity:.65}.pl-lib-del{flex:0 0 auto;padding:0 12px;color:#c8553d}
 .pl-btn.know{background:linear-gradient(135deg,#d9f3e8,#c4ebd9);color:#16573f}.pl-btn.dont{background:linear-gradient(135deg,#fbe8e5,#f6d6d2);color:#8c2e29}
 .pl-notice{margin:12px 0 0;font-size:12.5px;line-height:1.8;color:var(--muted)}
 .pl-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.pl-top h2{margin:0;font-size:20px;color:var(--deep)}
@@ -237,7 +254,7 @@ function setupHTML(){
   '<span class="pl-lbl">عدد العناصر لكل لعبة</span><div class="pl-row" id="plCount">'+[5,8,10].map(n=>'<button type="button" data-n="'+n+'" class="'+(st.count===n?"on":"")+'" onclick="midadPlay(\'count\','+n+')">'+n+'</button>').join("")+'</div>'+
   '<button type="button" class="pl-btn main" id="plGo" onclick="midadPlay(\'generate\')">أنشئ الألعاب ←</button><p class="pl-notice" id="plNotice"></p></section></div>'+
   '<aside><section class="pl-card"><h3>جاهز للعرض؟</h3><p class="pl-sub">لا تحتاج إلى مصدر أو إنترنت</p><button type="button" class="pl-btn gold block" onclick="midadPlay(\'demo\')">جرّب بأسئلة تجريبية</button>'+
-  (saved?'<button type="button" class="pl-btn ghost block" onclick="midadPlay(\'last\')">افتح آخر مجموعة: '+esc(saved.title)+'</button>':'')+'</section></aside></div></div>';
+  libHTML()+'</section></aside></div></div>';
 }
 function hubHTML(){
   const b=bests();
@@ -350,7 +367,7 @@ async function generate(){
     const res=await fetch(endpoint,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"play",lessonTitle:"المصدر التعليمي",difficulty:st.diff,questionCount:st.count,content,image:st.src==="image"?st.image:"",sourceType:st.src})});
     const payload=await res.json().catch(()=>({}));
     if(!res.ok){let m=payload.error||"تعذر إنشاء الألعاب.";if(/تحديد نوع المخرج/.test(m))m+=" حدّث ملف gemini-worker.js على Cloudflare ثم أعد المحاولة.";throw new Error(m)}
-    set=normalizeSet(payload.result||payload);set.difficulty=set.difficulty||st.diff;saveSet(set);view="hub";g=null;render();
+    set=normalizeSet(payload.result||payload);set.difficulty=set.difficulty||st.diff;saveSet(set);libAdd(set);view="hub";g=null;render();
   }catch(e){const m=e&&e.name==="AbortError"?"انتهت مهلة الطلب. أعد المحاولة.":(e.message||"تعذر إنشاء الألعاب.");if(notice)notice.textContent="تعذر التوليد: "+m;say(m)}
   finally{clearTimeout(timer);busy=false;if(btn){btn.disabled=false;btn.textContent="أنشئ الألعاب ←"}}
 }
@@ -372,6 +389,8 @@ window.midadPlay=function(action,arg){
     case "generate":generate();return;
     case "demo":set=normalizeSet(DEMO);view="hub";g=null;render();return;
     case "last":{const s=set||loadSaved();if(!s){say("لا توجد مجموعة محفوظة.");return}set=s;view="hub";g=null;render();return}
+    case "open":{const e=libLoad().find(x=>x.id===arg);if(!e){say("المجموعة غير موجودة.");return}set=e.set;saveSet(set);view="hub";g=null;render();return}
+    case "del":{if(!confirm("حذف هذه المجموعة نهائياً؟"))return;libDel(arg);render();return}
     case "setup":view="setup";g=null;render();return;
     case "hub":view="hub";g=null;render();return;
     case "home":document.documentElement.classList.remove("pl-full","pl-wait");clearUI();g=null;window.navigate("home");return;

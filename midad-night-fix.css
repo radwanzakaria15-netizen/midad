@@ -278,3 +278,56 @@ html body.midad-night .px-panel:nth-of-type(3)>header small{background:#44301f!i
 html body.midad-night .px-panel:nth-of-type(4)>header small{background:#1d3f35!important;color:#9ee6cf!important}
 html body.midad-night .px-panel>header,html body.midad-night .px-panel>header h2{opacity:1!important}
 html body.midad-night .px-panel>header h2{color:#e8f3ef!important;-webkit-text-fill-color:#e8f3ef!important}
+
+
+/* ==========================================================
+   الجولة الثالثة — منصتي في الوضع الليلي
+   1) رأس القسم يبقى أبيض بعد اللمس (hover عالق على الجوال)
+   2) بطاقة الملاحظة بقيت ورقة فاتحة بنص فاتح غير مقروء
+   3) أزرار تعديل/حذف ومربع إتمام المهمة بيضاء
+   ========================================================== */
+html body.midad-night .px-panel-summary,
+html body.midad-night .px-panel-summary:hover,
+html body.midad-night .px-panel-summary:active,
+html body.midad-night .px-panel-summary:focus,
+html body.midad-night .px-collapsible[open]>.px-panel-summary,
+html body.midad-night.midad-personal-mode .px-panel-summary,
+html body.midad-night.midad-personal-mode .px-panel-summary:hover{
+  background:transparent!important;color:var(--n-text)!important;-webkit-tap-highlight-color:transparent}
+html body.midad-night.midad-personal-mode .px-panel-summary h2,
+html body.midad-night.midad-personal-mode .px-panel-summary h2 *:not(.px-heading-icon){color:var(--n-text)!important;-webkit-text-fill-color:var(--n-text)!important}
+html body.midad-night.midad-personal-mode .px-panel-summary p{color:var(--n-mute)!important}
+html body.midad-night.midad-personal-mode .px-panel-summary>div>small{background:#233b34!important;color:#8fe0c9!important}
+html body.midad-night.midad-personal-mode .px-collapse-chevron,
+html body.midad-night.midad-personal-mode .px-collapsible[open] .px-collapse-chevron{
+  background:var(--n-card3)!important;color:var(--n-soft)!important;border-color:var(--n-line)!important}
+html body.midad-night.midad-personal-mode .px-panel-body{border-top-color:var(--n-line)!important}
+
+/* الملاحظات: ورقة داكنة بخطوط خفيفة ونص واضح */
+html body.midad-night.midad-personal-mode .px-notes .px-note{
+  background:
+    repeating-linear-gradient(to bottom,transparent 0,transparent 27px,rgba(255,255,255,.07) 28px,transparent 29px),
+    color-mix(in srgb,var(--nc,#6b7d73) 16%,var(--n-card2))!important;
+  border-color:var(--n-line)!important;border-right-color:var(--nc,var(--n-accent))!important;
+  box-shadow:none!important}
+html body.midad-night.midad-personal-mode .px-notes .px-note>small{background:var(--n-card3)!important;color:var(--n-soft)!important;border-color:var(--n-line)!important}
+html body.midad-night.midad-personal-mode .px-notes .px-note h3{color:var(--n-text)!important}
+html body.midad-night.midad-personal-mode .px-notes .px-note p{color:var(--n-soft)!important}
+html body.midad-night.midad-personal-mode .px-notes .px-note footer{border-top-color:var(--n-line)!important}
+html body.midad-night.midad-personal-mode .px-notes .px-note footer .px-action,
+html body.midad-night.midad-personal-mode .px-note footer .px-action{
+  background:var(--n-card3)!important;color:var(--n-accent)!important;border-color:var(--n-line)!important}
+
+/* المهام والمواعيد: الأزرار ومربع الإتمام */
+html body.midad-night.midad-personal-mode .px-task,
+html body.midad-night.midad-personal-mode .px-task:hover{background:var(--n-card2)!important;border-color:var(--n-line)!important;box-shadow:none!important}
+html body.midad-night.midad-personal-mode .px-task .px-action,
+html body.midad-night.midad-personal-mode .px-event .px-action,
+html body.midad-night.midad-personal-mode .px-panel .px-event:has(.px-check)>.px-action{
+  background:var(--n-card3)!important;color:var(--n-accent)!important;border:1px solid var(--n-line)!important}
+html body.midad-night.midad-personal-mode .px-task .px-action:last-child{color:#ffb9bf!important}
+html body.midad-night.midad-personal-mode .px-task .px-action:hover{background:#2c4a3f!important}
+html body.midad-night.midad-personal-mode .px-task .px-action:last-child:hover{background:#472226!important}
+html body.midad-night .px-task-check{background:var(--n-card3)!important;border-color:#4b6a5e!important;color:#fff!important}
+html body.midad-night .px-task.is-done .px-task-check{background:#2e8f6b!important;border-color:#2e8f6b!important}
+html body.midad-night .px-task.is-done .px-task-copy b{color:var(--n-mute)!important}
