@@ -215,13 +215,24 @@
     const member=sessionStorage.getItem(OPEN);sessionStorage.removeItem(OPEN);
     if(member&&read()){
       opening=true;window.midadChooseRole('student');
+      /* إن تعلّق الفتح أو فشل: نعرض زر إعادة المحاولة بدل الانتظار بلا نهاية */
+      const stuck=()=>{
+        if(!opening)return;booted();
+        const main=document.getElementById('main');
+        main.innerHTML='<div data-mc style="text-align:center;padding:40px 16px"><p>تعذر فتح القسم. تحقق من الاتصال.</p><button type="button" class="btn primary">إعادة المحاولة</button> <button type="button" class="btn light">أقسامي</button></div>';
+        const [retry,list]=main.querySelectorAll('button');
+        retry.onclick=()=>{sessionStorage.setItem(OPEN,member);location.reload()};
+        list.onclick=()=>{window.midadForgetStudentView?.();location.reload()};
+      };
+      const timer=setTimeout(stuck,15000);
       window.midadStudentLogin(member).then(ok=>{
+        clearTimeout(timer);
         opening=false;booted();
         if(!ok){window.midadStudentGate(document.getElementById('main'));return}
         const back=document.createElement('button');back.id='midadBackClasses';back.className='btn light';back.textContent='→ أقسامي';
         back.onclick=()=>{window.midadForgetStudentView?.();location.reload()};
         document.querySelector('.topbar')?.appendChild(back);
-      });
+      }).catch(e=>{console.error(e);clearTimeout(timer);stuck()});
     }else{
       if(sessionStorage.getItem(PENDING)||sessionStorage.getItem(ACTIVE))window.midadChooseRole('student');
       /* العائد من Google يبقى مغطى حتى يكتمل دخوله. */
