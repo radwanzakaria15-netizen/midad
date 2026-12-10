@@ -96,7 +96,7 @@ const esc=v=>window.esc?window.esc(v==null?"":String(v)):String(v==null?"":v).re
 const KEY="midad_play_last",BEST="midad_play_best",MIN_CHARS=80,MAX_CHARS=17000;
 const GAMES=[
  {id:"who",name:"من أنا؟",desc:"بطاقات مراجعة تتكشف تلميحاتها تدريجياً. كلما عرفت مبكراً زادت نقاطك.",color:"#7a5cc0",ico:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'},
- {id:"spot",name:"اكتشف الخطأ",desc:"جملة فيها كلمة خاطئة، أو جملة خاطئة كلها. اضغط على الخطأ.",color:"#c8553d",ico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M9 9l4 4M13 9l-4 4"/>'},
+ {id:"spot",name:"اكتشف الخطأ",desc:"جملة فيها كلمة خاطئة، أو جملة صحيحة كلها. اضغط على الخطأ أو اختر أنها صحيحة.",color:"#c8553d",ico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M9 9l4 4M13 9l-4 4"/>'},
  {id:"odd",name:"برا الحوار",desc:"كلمات من مجال واحد إلا واحدة دخيلة. اعثر على الغريبة.",color:"#1f8f7a",ico:'<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="7" cy="17" r="2.5"/><rect x="14.5" y="14.5" width="5" height="5" rx="1"/>'},
  {id:"mcq",name:"اختر الإجابة الصحيحة",desc:"أسئلة متعددة الخيارات، لكل سؤال أربع إجابات محتملة.",color:"#3b6fb6",ico:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'}
 ];
@@ -187,9 +187,9 @@ const css=`
 .pl-turn{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:900;color:#fff;animation:plPop .4s}.pl-turn.red{background:#d63c44}.pl-turn.blue{background:#2f64d4}
 .pl-btn.red{background:linear-gradient(135deg,#ef5a5f,#c9303a);color:#fff}.pl-btn.blue{background:linear-gradient(135deg,#4a90f0,#2755c4);color:#fff}
 .pl-win{margin:6px 0 4px;padding:22px 16px;border-radius:22px;text-align:center;color:#fff;animation:plFlip .6s both}.pl-win.red{background:linear-gradient(135deg,#ef5a5f,#c9303a)}.pl-win.blue{background:linear-gradient(135deg,#4a90f0,#2755c4)}.pl-win.tie{background:linear-gradient(135deg,#6b5aa8,#1f8f7a)}.pl-win b{display:block;font-size:26px;margin-bottom:6px}.pl-win span{font-size:15px;font-weight:800}
-body.pl-full .sidebar,body.pl-full .mobile-nav,body.pl-full .side-bottom,body.pl-full .footer-note{display:none!important}
-body.pl-full .shell{display:block!important;width:100%;max-width:980px;margin:0 auto;padding:10px clamp(12px,3vw,24px) 28px!important}
-body.pl-full main{padding-bottom:0!important}
+html.pl-full body .sidebar,html.pl-full body .mobile-nav,html.pl-full body.midad-authenticated .mobile-nav,html.pl-full body .side-bottom,html.pl-full body .footer-note{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.pl-full body .shell{display:block!important;width:100%;max-width:980px;margin:0 auto;padding:10px clamp(12px,3vw,24px) 28px!important}
+html.pl-full body main{padding-bottom:0!important}
 .pl-home{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 0;background:linear-gradient(var(--bg,#f5eee4) 75%,transparent)}
 .pl-home button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--white,#fff);color:var(--deep);font:800 14px/1 inherit;cursor:pointer;box-shadow:var(--shadow-sm);transition:.18s}
 .pl-home button:hover{transform:translateX(3px)}.pl-home button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pl-home span{font-size:15px;font-weight:900;color:var(--deep)}
@@ -301,7 +301,7 @@ function questionBody(){
   if(g.revealed)h+=feedback(g.correct,g.correct?"إجابة صحيحة!":"إجابة خاطئة.",it.explanation?esc(it.explanation):"")+nextBtn();
   return h;
 }
-function confetti(){const cs=["#5b3fa8","#1f8f7a","#f2b134","#c8553d","#3b6fb6","#7a5cc0"];let h='<div class="pl-conf" aria-hidden="true">';for(let i=0;i<40;i++)h+='<i style="left:'+Math.round(Math.random()*100)+'%;background:'+cs[i%cs.length]+';animation-delay:'+(Math.random()*.9).toFixed(2)+'s;animation-duration:'+(2+Math.random()*1.6).toFixed(2)+'s"></i>';return h+'</div>'}
+function confetti(){const cs=["#5b3fa8","#1f8f7a","#f2b134","#c8553d","#3b6fb6","#7a5cc0"];let h='<div class="pl-conf" aria-hidden="true">';for(let i=0;i<40;i++){const r1=(i*37%100),r2=((i*53)%90)/100,r3=2+((i*29)%16)/10;h+='<i style="left:'+r1+'%;background:'+cs[i%cs.length]+';animation-delay:'+r2.toFixed(2)+'s;animation-duration:'+r3.toFixed(2)+'s"></i>'}return h+'</div>'}
 function gameHTML(){
   const m=gameMeta(g.id);
   const head='<div class="pl-top"><button type="button" class="pl-btn ghost" onclick="midadPlay(\'hub\')">‹ الألعاب</button><h2>'+esc(m.name)+'</h2>'+(g.mode==="teams"?'<div class="pl-teams"><span class="pl-team red'+(!g.done&&activeTeam()==="red"?" turn":"")+(g.bump==="red"?" bump":"")+'">أحمر '+g.red+'</span><span class="pl-team blue'+(!g.done&&activeTeam()==="blue"?" turn":"")+(g.bump==="blue"?" bump":"")+'">أزرق '+g.blue+'</span></div>':'<span class="pl-score'+(g.bump?" bump":"")+'" style="--c:'+m.color+'">النقاط: '+g.score+' / '+g.max+'</span>')+'</div>';
@@ -374,7 +374,7 @@ window.midadPlay=function(action,arg){
     case "last":{const s=set||loadSaved();if(!s){say("لا توجد مجموعة محفوظة.");return}set=s;view="hub";g=null;render();return}
     case "setup":view="setup";g=null;render();return;
     case "hub":view="hub";g=null;render();return;
-    case "home":document.body.classList.remove("pl-full");g=null;window.navigate("home");return;
+    case "home":document.documentElement.classList.remove("pl-full","pl-wait");clearUI();g=null;window.navigate("home");return;
     case "buzz":if(g&&isFast()&&!g.buzzed&&!g.revealed&&(arg==="red"||arg==="blue")){g.buzzed=arg;g.turn=arg;render()}return;
     case "tmode":st.turnMode=arg==="turns"?"turns":"fast";try{localStorage.setItem("midad_play_turn",st.turnMode)}catch(_){}document.querySelectorAll("#plTurn button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.turnMode));return;
     case "mode":st.mode=arg==="teams"?"teams":"solo";try{localStorage.setItem(MODE,st.mode)}catch(_){}document.querySelectorAll("#plMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===st.mode));{const tt=$("plTurn");if(tt)tt.style.display=st.mode==="teams"?"":"none"}return;
@@ -405,16 +405,35 @@ function afterRender(){
   if(g){g.fresh=false;g.newClue=-1;g.bump=false}
   const big=$("plBig");if(big){const to=Number(big.dataset.pct)||0,t0=performance.now();(function step(n){const k=Math.min(1,(n-t0)/1200);big.textContent=Math.round(to*(1-Math.pow(1-k,3)))+"%";if(k<1)requestAnimationFrame(step)})(t0)}
 }
+const UI="midad_play_ui";let restored=false;
+function persistUI(){try{sessionStorage.setItem(UI,JSON.stringify({view,g:view==="game"?g:null,demo:set&&set.demo?set:null}))}catch(_){}}
+function clearUI(){try{sessionStorage.removeItem(UI)}catch(_){}}
+function restoreUI(){
+  if(restored)return;restored=true;
+  try{
+    const o=JSON.parse(sessionStorage.getItem(UI)||"null");if(!o)return;
+    if(o.demo&&!set)set=normalizeSet(o.demo);
+    if(!set)set=loadSaved();
+    if(o.view==="setup"||!set){view="setup";g=null;return}
+    const gg=o.g;
+    if(o.view==="game"&&gg&&gameMeta(gg.id)&&Array.isArray(gg.items)&&gg.items.length&&arr(set[gg.id]).length&&Number.isInteger(gg.i)&&gg.i>=0&&gg.i<=gg.items.length){g=gg;g.fresh=false;g.bump=false;g.newClue=-1;view="game";return}
+    view="hub";g=null;
+  }catch(_){}
+}
 const oldRender=window.render,oldNavigate=window.navigate;
 window.render=function(){
   if(page==="play"){
-    document.body.classList.add("pl-full");document.getElementById("main").innerHTML=playPage();afterRender();
+    const H=document.documentElement,mainEl=document.getElementById("main"),html=playPage();
+    H.classList.add("pl-full");
+    /* لا نعيد رسم المحتوى إذا لم يتغير (يمنع الرعشة وضياع النص المكتوب عند استدعاء render من سكربتات أخرى) */
+    if(!(mainEl.dataset.plSig===html&&mainEl.querySelector(".pl-wrap")))mainEl.innerHTML=html;
+    mainEl.dataset.plSig=html;afterRender();persistUI();H.classList.remove("pl-wait");
     document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
     if($("teacherName"))$("teacherName").textContent=(typeof db!=="undefined"&&db&&db.teacher)||"الأستاذ";
-  }else{document.body.classList.remove("pl-full");oldRender()}
+  }else{document.documentElement.classList.remove("pl-full","pl-wait");const m0=document.getElementById("main");if(m0)delete m0.dataset.plSig;oldRender()}
 };
 window.navigate=function(p){
-  if(p==="play"){page="play";if(!set)set=loadSaved();view=set?"hub":"setup";g=null;render();window.scrollTo({top:0,behavior:"smooth"})}
-  else{document.body.classList.remove("pl-full");oldNavigate(p)}
+  if(p==="play"){page="play";const first=!restored;if(!set)set=loadSaved();view=set?"hub":"setup";g=null;restoreUI();if(first&&view==="game"){}render();window.scrollTo({top:0,behavior:"smooth"})}
+  else{document.documentElement.classList.remove("pl-full","pl-wait");clearUI();oldNavigate(p)}
 };
 })();

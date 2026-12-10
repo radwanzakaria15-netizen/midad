@@ -2,7 +2,7 @@
    يجب تحميله بعد بقية السكربتات لأنه يغلّف render و navigate. */
 (() => {
   const TEACHER='midad_view',STUDENT='midad_student_view';
-  const PAGES=['home','classes','students','attendance','lessons','activities','assessments','library','reports','settings','schedule','announce','revision','experience'];
+  const PAGES=['home','classes','students','attendance','lessons','activities','assessments','library','reports','settings','schedule','announce','revision','experience','play'];
   const get=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
   const set=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const drop=k=>{try{sessionStorage.removeItem(k)}catch(e){}};

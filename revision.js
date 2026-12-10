@@ -5,6 +5,37 @@ const $=id=>document.getElementById(id), arr=v=>Array.isArray(v)?v:[];
 const esc=v=>window.esc?window.esc(v==null?"":String(v)):String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LET=["أ","ب","ج","د","هـ","و"],MIN_CHARS=80;
+/* ===== حفظ المراجعات محلياً: لا تُحذف عند التحديث أو لعب Desk Dash، ولا يحذفها إلا زر «حذف» ===== */
+const SAVE_KEY="midad_revision_saved_",MAX_SAVED=20;
+let loadedFor=null;
+const modeKey=()=>document.body.classList.contains("student-mode")?"student":"teacher";
+function readStore(k){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY+(k||modeKey()))||"null");return s&&Array.isArray(s.list)?s:{list:[],cur:""}}catch(_){return{list:[],cur:""}}}
+function writeStore(s,key){const k=SAVE_KEY+(key||modeKey());try{localStorage.setItem(k,JSON.stringify(s))}catch(_){try{s.list=s.list.slice(0,3);localStorage.setItem(k,JSON.stringify(s))}catch(__){}}}
+function snapshot(){return{answers,blankAnswers,blankChecked,matchAnswers,matchChecked,matchOrder,flashIndex,flashSide}}
+function resetState(){answers={};blankAnswers={};blankChecked=false;matchAnswers={};matchChecked=false;matchOrder=[];flashIndex=0;flashSide=false}
+function applyEntry(e){
+  active=e.rev;const s=e.state||{};resetState();
+  answers=s.answers||{};blankAnswers=s.blankAnswers||{};blankChecked=!!s.blankChecked;matchAnswers=s.matchAnswers||{};matchChecked=!!s.matchChecked;
+  matchOrder=Array.isArray(s.matchOrder)&&s.matchOrder.length?s.matchOrder:arr(e.rev&&e.rev.data&&e.rev.data.matchPairs).map((_,i)=>i);
+  flashIndex=Number(s.flashIndex)||0;flashSide=!!s.flashSide;
+}
+function ensureLoaded(){
+  const k=modeKey();if(loadedFor===k)return;
+  if(loadedFor!==null)save();
+  loadedFor=k;const s=readStore(),e=s.list.find(x=>x&&x.rev&&x.rev.id===s.cur)||s.list[0];
+  if(e&&e.rev&&e.rev.data&&Array.isArray(e.rev.data.questions))applyEntry(e);else{active=null;resetState()}
+}
+function save(){
+  if(!active||loadedFor===null)return;
+  const s=readStore(loadedFor),entry={rev:active,state:snapshot(),updated:Date.now()},i=s.list.findIndex(x=>x&&x.rev&&x.rev.id===active.id);
+  if(i>=0)s.list[i]=entry;else s.list.unshift(entry);
+  s.cur=active.id;s.list=s.list.slice(0,MAX_SAVED);writeStore(s,loadedFor);
+}
+function savedCard(){
+  const s=readStore();if(!s.list.length)return"";
+  return '<section class="rv-card"><div class="rv-card-h"><div><h3>مراجعاتي المحفوظة</h3><p>تبقى على هذا الجهاز حتى تحذفها بنفسك</p></div></div>'+
+  s.list.map(x=>{const r=x.rev,qs=r.data.questions.length,done=Object.keys((x.state&&x.state.answers)||{}).length;
+    return '<div class="rv-hist rv-saved'+(r.id===s.cur&&active&&active.id===r.id?" is-cur":"")+'"><div><b>'+esc(r.title)+'</b><small>'+new Date(r.created).toLocaleDateString("ar-DZ")+' · '+done+'/'+qs+' سؤال</small></div><span class="rv-saved-acts"><button type="button" class="rv-btn soft" onclick="revisionOpenSaved(\''+esc(r.id)+'\')">فتح</button><button type="button" class="rv-btn gold" onclick="revisionOpenSaved(\''+esc(r.id)+'\',true)">'+ico.play+'Dash</button><button type="button" class="rv-btn soft" aria-label="حذف المراجعة" onclick="revisionDeleteSaved(\''+esc(r.id)+'\')">حذف</button></span></div>'}).join("")+'</section>'}
 const css=`
 .rv-hero{--rv-a:#0d3b36;--rv-b:#14a394;position:relative;display:grid;grid-template-columns:1.3fr .7fr;gap:22px;align-items:center;padding:28px 30px;margin-bottom:18px;border-radius:28px;color:#fff;overflow:hidden;background:linear-gradient(125deg,var(--rv-a) 0%,color-mix(in srgb,var(--rv-a) 45%,var(--rv-b)) 52%,var(--rv-b) 100%);box-shadow:var(--shadow)}
 body.student-mode .rv-hero,body.student-mode .rv-dash{--rv-a:#17365c;--rv-b:#4a8fd6}
@@ -87,6 +118,7 @@ body.midad-night .rv-opt.correct{background:#173a2d;color:#bfead6}body.midad-nig
 .rv-topic{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.rv-topic:last-child{border:0}
 @media(max-width:980px){.rv-layout{grid-template-columns:1fr}.rv-side{position:static}}
 @media(max-width:760px){.rv-hero{grid-template-columns:1fr;padding:22px 20px}.rv-hero-art{display:none}.rv-hero h2{font-size:23px}.rv-dashbar{grid-template-columns:1fr;gap:12px;padding:14px}.rv-dashbar-art{max-width:320px;width:100%;margin:auto}.rv-summary{grid-template-columns:1fr;justify-items:center;text-align:center}.rv-summary>div:last-child{width:100%}.rv-card{padding:16px}.rv-match{flex-direction:column;align-items:stretch}.rv-match select{max-width:none}}
+.rv-saved{gap:8px;flex-wrap:wrap}.rv-saved.is-cur{border-inline-start:4px solid var(--rv-b,#14a394);padding-inline-start:10px}.rv-saved-acts{display:flex;gap:6px;flex-wrap:wrap}.rv-saved-acts .rv-btn{padding:7px 12px;font-size:12px;border-radius:11px}
 `;
 if(!document.getElementById("midad-revision-style")){const st=document.createElement("style");st.id="midad-revision-style";st.textContent=css;document.head.appendChild(st)}
 function history(){try{return JSON.parse(localStorage.getItem("midad_revision_history")||"[]")}catch(_){return []}}
@@ -116,7 +148,7 @@ function historyCard(){
  const h=history().slice(-3).reverse();
  return '<section class="rv-card"><div class="rv-card-h"><div><h3>آخر محاولاتك</h3><p>تُحفظ على هذا الجهاز فقط</p></div></div>'+
  (h.length?h.map(x=>'<div class="rv-hist"><div><b>'+esc(x.title)+'</b><small>'+new Date(x.created).toLocaleDateString("ar-DZ")+'</small></div><span class="rv-tag '+(x.percent>=70?"good":"")+'">'+x.percent+'%</span></div>').join("")+'<button class="rv-link" onclick="revisionShowHistory()">عرض كل السجل ←</button>':'<div class="rv-empty">لا توجد محاولات بعد. أكمل مراجعة واحفظ نتيجتها لتظهر هنا.</div>')+'</section>'}
-function revisionPage(){return pageHead("التعلّم الذكي","مساعد المراجعة الذكي","اختر مصدر المراجعة ثم أنشئ اختباراً وبطاقات وأنشطة تدريبية.")+
+function revisionPage(){ensureLoaded();return pageHead("التعلّم الذكي","مساعد المراجعة الذكي","اختر مصدر المراجعة ثم أنشئ اختباراً وبطاقات وأنشطة تدريبية.")+
 '<section class="rv-hero"><div><span class="rv-eyebrow">MIDAD AI · SMART REVISION</span><h2>حوّل أي درس إلى مراجعة تفاعلية</h2><p>أدخل النص أو الملف الذي تريد مراجعته، فيُنشئ مِداد أسئلة وبطاقات وفراغات ومطابقة، ثم تلعب بها Desk Dash.</p>'+
 '<ol class="rv-steps"><li><b>١</b>المصدر</li><li><b>٢</b>الإعداد</li><li><b>٣</b>المراجعة واللعب</li></ol>'+
 '<div class="rv-hero-cta"><button class="rv-btn gold" onclick="revisionPlayDash(\''+(active?"mine":"demo")+'\')">'+ico.play+'جرّب لعبة Desk Dash</button></div></div><div class="rv-hero-art">'+heroArt()+'</div></section>'+
@@ -133,7 +165,7 @@ function revisionPage(){return pageHead("التعلّم الذكي","مساعد 
 [["revMCQ","mcq","اختيار من متعدد"],["revTF","tf","صح أو خطأ"],["revCards","cards","بطاقات مراجعة"],["revBlanks","blanks","إكمال الفراغات"],["revMatching","match","المطابقة"]].map(t=>'<label class="rv-type"><input type="checkbox" id="'+t[0]+'" checked><span class="rv-type-ic">'+ico[t[1]]+'</span><span>'+t[2]+'</span><span class="rv-tick">'+ico.tick+'</span></label>').join("")+
 '</div><input type="hidden" id="revCount" value="10"><div class="rv-count" role="group" aria-label="عدد الأسئلة">'+[5,10,15,20,25,30].map(n=>'<button type="button" data-n="'+n+'" class="'+(n===10?"on":"")+'" aria-pressed="'+(n===10)+'" onclick="midadRevSetCount('+n+')">'+n+'</button>').join("")+'</div><small class="rv-hint" style="margin:0">عدد الأسئلة التقريبي</small>'+
 '<button class="rv-btn rv-cta" onclick="revisionGenerate()">إنشاء المراجعة ←</button><p class="rv-notice" id="revNotice" role="status">سيُستخدم مساعد الذكاء الاصطناعي المرتبط بإعدادات مِداد.</p></section>'+
-'</div><aside class="rv-side">'+dashCard()+historyCard()+'</aside></div>'}
+'</div><aside class="rv-side">'+dashCard()+savedCard()+historyCard()+'</aside></div>'}
 function currentText(){const type=$("revSourceType")?.value||"text";return(type==="file"?$("revFileText"):type==="video"?$("revVideoTranscript"):$("revSource"))?.value||""}
 window.midadRevMeter=function(){const n=currentText().trim().length,bar=$("revMeterBar"),txt=$("revMeterText");if(!bar||!txt)return;bar.firstElementChild.style.width=Math.min(100,n/MIN_CHARS*100)+"%";bar.classList.toggle("ok",n>=MIN_CHARS);txt.textContent=n>=MIN_CHARS?n+" حرفاً — يكفي لبدء المراجعة":n+" / "+MIN_CHARS+" حرفاً كحدّ أدنى"};
 window.midadRevSetCount=function(n){const h=$("revCount");if(h)h.value=String(n);document.querySelectorAll(".rv-count button").forEach(b=>{const on=Number(b.dataset.n)===n;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})};
@@ -155,6 +187,7 @@ d.matchPairs=arr(d.matchPairs).map(x=>({left:String(x.left||""),right:String(x.r
 if(!d.questions.length&&!d.flashcards.length&&!d.fillBlanks.length&&!d.matchPairs.length)throw Error("صيغة المراجعة التي أعادها المساعد غير مكتملة.");return d
 }
 window.revisionGenerate=async function(){
+ensureLoaded();
 const type=$("revSourceType")?.value||"text",source=(type==="file"?$("revFileText")?.value:type==="video"?$("revVideoTranscript")?.value:$("revSource")?.value)||"",url=type==="video"?$("revUrl")?.value.trim()||"":"",title="المصدر التعليمي",subject="",level="",count=Number($("revCount")?.value||10),mcq=$("revMCQ")?.checked,tf=$("revTF")?.checked,cards=$("revCards")?.checked,blanks=$("revBlanks")?.checked,matching=$("revMatching")?.checked;
 if(source.trim().length<MIN_CHARS){toast(type==="video"?"أدخل تفريغ الفيديو بما لا يقل عن 80 حرفاً.":"أدخل نصاً لا يقل عن 80 حرفاً.");return}
 if(type==="video"&&!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)){toast("أدخل رابط YouTube صحيحاً يبدأ بـ HTTPS.");return}
@@ -164,11 +197,12 @@ try{
 const endpoint=db?.aiEndpoint||"";if(!endpoint)throw Error("لم يُضبط رابط خدمة الذكاء الاصطناعي في إعدادات مِداد.");
 const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"revision",lessonTitle:title,subject,level,content:source,sourceUrl:url,sourceType:type,questionCount:count,include:{mcq,tf,flashcards:cards,blanks,matching}})});
 const payload=await res.json();if(!res.ok)throw Error(payload.error||"تعذر إنشاء المراجعة.");
-const data=normalize(payload.result||payload);active={id:uid(),title:data.title||"مراجعة المصدر",subject,level,source,data,sourceUrl:url,sourceType:type,created:new Date().toISOString()};answers={};blankAnswers={};blankChecked=false;matchAnswers={};matchChecked=false;matchOrder=(data.matchPairs||[]).map((_,i)=>i).sort(()=>Math.random()-.5);flashIndex=0;flashSide=false;page="revision-result";render();
+const data=normalize(payload.result||payload);active={id:uid(),title:data.title||"مراجعة المصدر",subject,level,source,data,sourceUrl:url,sourceType:type,created:new Date().toISOString()};answers={};blankAnswers={};blankChecked=false;matchAnswers={};matchChecked=false;matchOrder=(data.matchPairs||[]).map((_,i)=>i).sort(()=>Math.random()-.5);flashIndex=0;flashSide=false;save();page="revision-result";render();
 }catch(e){if(notice)notice.textContent="تعذر التوليد الذكي: "+e.message;toast(e.message||"تعذر إنشاء المراجعة")}
 finally{if(button){button.disabled=false;button.textContent="إنشاء المراجعة ←"}}
 };
 window.revisionPlayDash=function(mode){
+ensureLoaded();save();
 const D=window.MidadDeskDash;if(!D){toast("تعذر تحميل لعبة Desk Dash.");return}
 const useMine=mode==="mine"&&active&&active.data;
 if(mode==="mine"&&!useMine){toast("أنشئ مراجعة أولاً، أو جرّب الأسئلة التجريبية.");return}
@@ -181,7 +215,7 @@ return '<article class="rv-q '+(done?(a===q.correctIndex?"is-right":"is-wrong"):
 q.options.map((o,j)=>{const cls=done?(j===q.correctIndex?"correct":a===j?"wrong":""):"";return '<button class="rv-opt '+cls+'" '+(done?"disabled":"")+' onclick="revisionAnswer('+i+','+j+')"><i>'+(LET[j]||j+1)+'</i><span>'+esc(o)+'</span></button>'}).join("")+'</div>'+
 (done?'<div class="rv-fb"><b>'+(a===q.correctIndex?"أحسنت، إجابة صحيحة.":"تحتاج إلى مراجعة هذه الفكرة.")+'</b><br>'+esc(q.explanation)+'</div>':"")+'</article>'}
 function resultPage(){
-if(!active)return revisionPage();const qs=active.data.questions,done=Object.keys(answers).length,score=qs.filter((q,i)=>answers[i]===q.correctIndex).length,pct=done?Math.round(score/done*100):0;
+ensureLoaded();if(!active)return revisionPage();const qs=active.data.questions,done=Object.keys(answers).length,score=qs.filter((q,i)=>answers[i]===q.correctIndex).length,pct=done?Math.round(score/done*100):0;
 let n=0;try{n=Math.min(12,window.MidadDeskDash?window.MidadDeskDash.buildPool(active.data,{max:99}).length:0)}catch(_){}
 return pageHead("مراجعة مخصصة",esc(active.title),"أجب عن الأسئلة ثم راجع تفسير الإجابات واكتشف المفاهيم التي تحتاج إلى تدريب.")+
 (n>=2?'<section class="rv-dashbar"><div class="rv-dashbar-art">'+dashArt()+'</div><div><h3>حوّل هذه المراجعة إلى لعبة</h3><p>'+n+' سؤالاً جاهزاً للعبة Desk Dash: اركض، اعبر البوابة الصحيحة، واجمع النقاط.</p></div><button class="rv-btn gold" onclick="revisionPlayDash(\'mine\')">'+ico.play+'العب الآن</button></section>':'')+
@@ -197,9 +231,9 @@ function topicAnalysis(qs,a){const map={};qs.forEach((q,i)=>{const k=q.topic||"�
 function flashcardPanel(){const cards=active.data.flashcards,c=cards[flashIndex%cards.length];return '<section class="rv-card" style="margin-bottom:14px"><div class="rv-card-h"><div><h3>بطاقات المراجعة</h3><p>اضغط على البطاقة لإظهار الإجابة</p></div><span class="rv-tag good" style="margin-inline-start:auto">'+'<bdi dir="ltr">'+(flashIndex+1)+' / '+cards.length+'</bdi></span></div><div class="rv-flash" role="button" tabindex="0" onclick="revisionFlip()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();revisionFlip()}"><div><span class="rv-side-tag">'+(flashSide?"الإجابة":"السؤال")+'</span><h2>'+esc(flashSide?c.back:c.front)+'</h2><small>اضغط للقلب</small></div></div><div class="rv-row"><button class="rv-btn soft" onclick="revisionPrevCard()">السابق</button><button class="rv-btn solid" onclick="revisionNextCard()">التالي</button></div></section>'}
 function fillBlankPanel(){const items=active.data.fillBlanks||[];if(!items.length)return "";return '<section class="rv-card" style="margin-bottom:14px"><div class="rv-card-h"><div><h3>إكمال الفراغات</h3><p>اكتب الكلمة أو العبارة المناسبة في كل فراغ، ثم اضغط على التصحيح.</p></div></div>'+items.map((x,i)=>'<div class="rv-fill"><b>'+(i+1)+'. '+esc(x.sentence.replace(/_{2,}|□+/g,'……'))+'</b><input value="'+esc(blankAnswers[i]||'')+'" placeholder="اكتب الإجابة هنا" aria-label="إجابة الفراغ '+(i+1)+'" oninput="revisionBlankInput('+i+',this.value)" '+(blankChecked?'disabled':'')+'>'+(blankChecked?'<div class="rv-fb"><b>الإجابة: '+esc(x.answer)+'</b><br>'+esc(x.explanation)+'</div>':'')+'</div>').join('')+(blankChecked?'<span class="rv-tag good">تم التصحيح</span>':'<button class="rv-btn solid" onclick="revisionCheckBlanks()">تصحيح الفراغات</button>')+'</section>'}
 function matchingPanel(){const items=active.data.matchPairs||[];if(!items.length)return "";return '<section class="rv-card" style="margin-bottom:14px"><div class="rv-card-h"><div><h3>نشاط المطابقة</h3><p>اختر من القائمة ما يناسب كل عنصر.</p></div></div>'+items.map((x,i)=>'<div class="rv-match"><b>'+esc(x.left)+'</b><select aria-label="مطابقة '+esc(x.left)+'" onchange="revisionMatchInput('+i+',this.value)" '+(matchChecked?'disabled':'')+'><option value="">اختر المطابقة</option>'+matchOrder.map(j=>'<option value="'+j+'" '+(String(matchAnswers[i]??'')===String(j)?'selected':'')+'>'+esc(items[j].right)+'</option>').join('')+'</select>'+(matchChecked?'<span class="rv-tag '+(Number(matchAnswers[i])===i?'good':'')+'">'+(Number(matchAnswers[i])===i?'صحيح':'الصواب: '+esc(x.right))+'</span>':'')+'</div>').join('')+(matchChecked?'<span class="rv-tag good">اكتمل التصحيح</span>':'<button class="rv-btn solid" style="margin-top:12px" onclick="revisionCheckMatching()">تصحيح المطابقة</button>')+'</section>'}
-window.revisionBlankInput=(i,v)=>{blankAnswers[i]=v};
+window.revisionBlankInput=(i,v)=>{blankAnswers[i]=v;save()};
 window.revisionCheckBlanks=()=>{blankChecked=true;render()};
-window.revisionMatchInput=(i,v)=>{matchAnswers[i]=v};
+window.revisionMatchInput=(i,v)=>{matchAnswers[i]=v;save()};
 window.revisionCheckMatching=()=>{matchChecked=true;render()};
 
 window.revisionAnswer=(i,j)=>{if(answers[i]!==undefined)return;answers[i]=j;render()};
@@ -209,9 +243,21 @@ window.revisionPrevCard=()=>{flashIndex=(flashIndex-1+active.data.flashcards.len
 window.revisionBack=()=>{page="revision";render()};
 window.revisionSaveAttempt=function(){if(!active)return;const qs=active.data.questions,correct=qs.filter((q,i)=>answers[i]===q.correctIndex).length,h=history();h.push({id:active.id,title:active.title,subject:active.subject,created:active.created,score:correct,total:qs.length,percent:Math.round(correct/qs.length*100),weak:qs.filter((q,i)=>answers[i]!==q.correctIndex).map(q=>q.topic)});try{localStorage.setItem("midad_revision_history",JSON.stringify(h.slice(-100)))}catch(_){}toast("حُفظت نتيجة المراجعة على هذا الجهاز.");revisionShowHistory()};
 window.revisionShowHistory=function(){const h=history().reverse(),body=h.length?h.map(x=>'<div class="rv-hist"><div><b>'+esc(x.title)+'</b><small>'+new Date(x.created).toLocaleDateString("ar-DZ")+' · '+esc(x.subject||"")+'</small></div><span class="rv-tag '+(x.percent>=70?"good":"")+'">'+x.percent+'% ('+x.score+'/'+x.total+')</span></div>').join(""):'<div class="rv-empty"><strong>لا توجد محاولات محفوظة</strong><br>أكمل اختباراً واحفظ نتيجته لتظهر هنا.</div>';openModal("سجل المراجعة","نتائج محفوظة محلياً على هذا الجهاز.",body+'<div class="modal-actions"><button class="btn light" onclick="closeModal()">إغلاق</button></div>',true)};
+window.revisionOpenSaved=function(id,dash){
+  ensureLoaded();save();const s=readStore(),e=s.list.find(x=>x&&x.rev&&x.rev.id===id);if(!e){toast("تعذر العثور على المراجعة المحفوظة.");return}
+  s.cur=id;writeStore(s);applyEntry(e);
+  if(dash){window.revisionPlayDash("mine");page="revision";render();return}
+  page="revision-result";render();window.scrollTo({top:0,behavior:"smooth"});
+};
+window.revisionDeleteSaved=function(id){
+  ensureLoaded();if(!window.confirm("حذف هذه المراجعة المحفوظة نهائياً؟"))return;
+  const s=readStore();s.list=s.list.filter(x=>!(x&&x.rev&&x.rev.id===id));
+  if(active&&active.id===id){const n=s.list[0];if(n){s.cur=n.rev.id;applyEntry(n)}else{s.cur="";active=null;resetState()}}
+  writeStore(s);page="revision";render();toast("حُذفت المراجعة.");
+};
 const oldRender=window.render,oldNavigate=window.navigate;
 window.revisionPage=revisionPage;
-window.render=function(){if(page==="revision"||page==="revision-result"){document.getElementById("main").innerHTML=page==="revision"?revisionPage():resultPage();document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page==="revision"));if($("teacherName"))$("teacherName").textContent=db?.teacher||"الأستاذ";if($("avatar"))$("avatar").textContent=(db?.teacher||"أ").trim().charAt(0)}else oldRender()};
+window.render=function(){if(page==="revision"||page==="revision-result"){document.getElementById("main").innerHTML=page==="revision"?revisionPage():resultPage();if(page==="revision-result")save();document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page==="revision"));if($("teacherName"))$("teacherName").textContent=db?.teacher||"الأستاذ";if($("avatar"))$("avatar").textContent=(db?.teacher||"أ").trim().charAt(0)}else oldRender()};
 window.navigate=function(p){if(p==="revision"){page="revision";render();window.scrollTo({top:0,behavior:"smooth"})}else oldNavigate(p)};
 function addNav(root,mobile){if(!root||root.querySelector('[data-page="revision"]'))return;const b=document.createElement("button");b.dataset.page="revision";b.innerHTML=mobile?'<span>▤</span>مراجعة':'<span class="ni">▤</span>مساعد المراجعة';b.onclick=()=>navigate("revision");if(mobile){const a=root.querySelector('[data-page="activities"]');root.insertBefore(b,a||null)}else{const a=root.querySelector('[data-page="assessments"]');(a||root.lastElementChild)?.insertAdjacentElement("afterend",b)}}
 addNav(document.querySelector(".sidebar .nav:nth-of-type(3)"),false);addNav(document.querySelector(".mobile-nav"),true);

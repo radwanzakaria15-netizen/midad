@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add('midad-boot');setTimeout(function(){document.documentElement.classList.remove('midad-boot')},10000)</script>
+<script>document.documentElement.classList.add('midad-boot');setTimeout(function(){document.documentElement.classList.remove('midad-boot')},10000)</script><script>try{if(localStorage.getItem('midad_role')==='teacher'&&!sessionStorage.getItem('midad_student_active')&&JSON.parse(sessionStorage.getItem('midad_view'))==='play'){var h=document.documentElement;h.classList.add('pl-full','pl-wait');setTimeout(function(){if(!document.querySelector('.pl-wrap'))h.classList.remove('pl-full','pl-wait')},6000)}}catch(e){}</script><style>html.pl-full body .sidebar,html.pl-full body .mobile-nav,html.pl-full body.midad-authenticated .mobile-nav,html.pl-full body .side-bottom,html.pl-full body .footer-note{display:none!important}html.pl-full body .shell{display:block!important;padding-top:10px!important}html.pl-wait body main{visibility:hidden}</style>
 <style>html.midad-boot body::after{content:'مِداد…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#eef5f3;color:#0d3b36;font:900 28px Tajawal,Cairo,sans-serif}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5eee4"><title>مِداد — مساحة الأستاذ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -783,8 +783,8 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./games.js"></script>
 <script src="./attendance.js?v=20261207-fix-2"></script>
 <script src="./desk-dash.js?v=20261209-dash-1"></script>
-<script src="./revision.js?v=20261209-revision-dash-1"></script>
-<script src="./play.js?v=20261210-play-5"></script>
+<script src="./revision.js?v=20261210-revision-save-1"></script>
+<script src="./play.js?v=20261210-play-6"></script>
 <script src="./source-chunker.js?v=sentence-chunks-20261129-1"></script>
 <script src="./source-summary-view.js?v=summary-review-approval-20261202-1"></script>
 <script src="./sections.js?v=20261209-compact-form-1"></script>
@@ -803,7 +803,7 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./midad-reports.js?v=20261208-reports-2"></script>
 <script src="./student-auth.js?v=20261120-auth-1"></script>
 <script src="./midad-redesign.js?v=20261120-redesign-1"></script>
-<script src="./midad-state.js?v=20261209-state-1"></script>
+<script src="./midad-state.js?v=20261210-state-2"></script>
 <script>(function(){var w=document.getElementById('midadWelcome');if(!w)return;w.querySelector('.midad-logo-word').innerHTML='<svg viewBox="100 225 230 125" role="img" aria-label="مِداد"><path d="M283 305C276 282 304 272 310 290C314 306 294 311 283 305H258" transform="translate(0.0 0.0)"/><path d="M283 305C276 282 304 272 310 290C314 306 294 311 283 305H258" transform="translate(1.6 -1.6)"/><path d="M283 305C276 282 304 272 310 290C314 306 294 311 283 305H258" transform="translate(3.2 -3.2)"/><path d="M283 305C276 282 304 272 310 290C314 306 294 311 283 305H258" transform="translate(4.8 -4.8)"/><path d="M283 305C276 282 304 272 310 290C314 306 294 311 283 305H258" transform="translate(6.4 -6.4)"/><path d="M239 262C256 274 267 292 258 305C250 312 234 309 222 304" transform="translate(0.0 0.0)"/><path d="M239 262C256 274 267 292 258 305C250 312 234 309 222 304" transform="translate(1.6 -1.6)"/><path d="M239 262C256 274 267 292 258 305C250 312 234 309 222 304" transform="translate(3.2 -3.2)"/><path d="M239 262C256 274 267 292 258 305C250 312 234 309 222 304" transform="translate(4.8 -4.8)"/><path d="M239 262C256 274 267 292 258 305C250 312 234 309 222 304" transform="translate(6.4 -6.4)"/><path d="M196 238Q201 272 199 307" transform="translate(0.0 0.0)"/><path d="M196 238Q201 272 199 307" transform="translate(1.6 -1.6)"/><path d="M196 238Q201 272 199 307" transform="translate(3.2 -3.2)"/><path d="M196 238Q201 272 199 307" transform="translate(4.8 -4.8)"/><path d="M196 238Q201 272 199 307" transform="translate(6.4 -6.4)"/><path d="M148 262C165 274 177 292 168 305C155 313 128 312 112 300" transform="translate(0.0 0.0)"/><path d="M148 262C165 274 177 292 168 305C155 313 128 312 112 300" transform="translate(1.6 -1.6)"/><path d="M148 262C165 274 177 292 168 305C155 313 128 312 112 300" transform="translate(3.2 -3.2)"/><path d="M148 262C165 274 177 292 168 305C155 313 128 312 112 300" transform="translate(4.8 -4.8)"/><path d="M148 262C165 274 177 292 168 305C155 313 128 312 112 300" transform="translate(6.4 -6.4)"/><path d="M303 327L279 337" transform="translate(0.0 0.0)"/><path d="M303 327L279 337" transform="translate(1.6 -1.6)"/><path d="M303 327L279 337" transform="translate(3.2 -3.2)"/><path d="M303 327L279 337" transform="translate(4.8 -4.8)"/><path d="M303 327L279 337" transform="translate(6.4 -6.4)"/></svg>';var i=w.querySelectorAll('.midad-role-card svg');if(i[0])i[0].innerHTML='<path d="M12 2l6 10-4 7h-4l-4-7z"/><path d="M12 2v9M9 22h6"/><circle cx="12" cy="13" r="1.6"/>';if(i[1])i[1].innerHTML='<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14"/>'})()</script>
 <style id="midad-modal-lock-css">
 /* النافذة المنبثقة: تعلو الشريط السفلي، ولا تتحرك الخلفية عند التمرير */
