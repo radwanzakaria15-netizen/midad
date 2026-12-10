@@ -476,6 +476,37 @@ Example: ${example}`;
     try { input = await request.json(); } catch { return json({ error: "بيانات الطلب غير صالحة." }, 400, origin); }
     const rawKind = clean(input.kind || input.outputType || input.type, 40).toLowerCase();
     if (rawKind === "grade") return await gradeSubmission(input, env, origin);
+    if (rawKind === "remedial") {
+      /* تمارين علاجية فردية مبنية على نقاط ضعف تلميذ واحد */
+      const list = (v, n, m) => (Array.isArray(v) ? v : []).slice(0, n).map(x => clean(x, m)).filter(Boolean);
+      const weaknesses = list(input.weaknesses, 8, 220), weakSubjects = list(input.weakSubjects, 5, 80), weakTopics = list(input.weakTopics, 6, 160);
+      const rLevel = clean(input.level, 100), rCount = Math.max(3, Math.min(10, Number(input.questionCount) || 6));
+      if (!weaknesses.length && !weakSubjects.length && !weakTopics.length) return json({ error: "لا توجد نقاط ضعف محددة لبناء تمارين علاجية عليها." }, 400, origin);
+      if (!hasAI(env)) return json({ error: "لم يُضبط مفتاح Gemini أو Pollinations في إعدادات الخادم." }, 503, origin);
+      const prompt = [
+        "أنت معلم داعم متخصص في المعالجة التربوية. صمّم تمارين علاجية قصيرة لتلميذ واحد بحسب نقاط ضعفه المسجَّلة فقط، وبعربية سليمة مناسبة للمستوى.",
+        "المستوى: " + (rLevel || "غير محدد"),
+        weakSubjects.length ? "المواد التي يضعف فيها: " + weakSubjects.join("، ") : "",
+        weakTopics.length ? "الواجبات أو الدروس التي أخفق فيها: " + weakTopics.join("؛ ") : "",
+        weaknesses.length ? "ملاحظات عن ضعفه:\n- " + weaknesses.join("\n- ") : "",
+        "أخرج بالضبط " + rCount + " تمرين، متدرجة من الأسهل إلى الأصعب، كل تمرين يعالج ضعفاً واحداً من المذكور ويذكر المهارة المعالَجة. لا تختلق معلومات عن التلميذ خارج ما ذُكر، ولا تذكر اسمه. اجعل التمارين قصيرة وواضحة وقابلة للحل دون مصدر خارجي، مع إجابة نموذجية دقيقة لكل تمرين.",
+        "أعد JSON صالحاً فقط دون Markdown أو نص خارجه وفق البنية:",
+        '{"title":"عنوان قصير","tip":"نصيحة موجزة للأستاذ في تقديم المعالجة","exercises":[{"skill":"المهارة المعالَجة","q":"نص التمرين","a":"الإجابة النموذجية"}]}'
+      ].filter(Boolean).join("\n");
+      try {
+        let parsed = null;
+        for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
+          const text = await pollinationsChat(env, attempt ? prompt + "\nمهم: أعد كائن JSON واحداً صالحاً ومكتملاً فقط." : prompt, { temperature: attempt ? 0.2 : 0.4, max_tokens: attempt ? 5000 : 3500, meta: {} });
+          try { parsed = parseModelJson(text); } catch { parsed = null; }
+        }
+        if (!parsed || !Array.isArray(parsed.exercises)) return json({ error: "تعذر قراءة نتيجة التمارين العلاجية. أعد المحاولة." }, 502, origin);
+        const exercises = parsed.exercises.slice(0, rCount).filter(x => x && clean(x.q, 700)).map(x => ({ skill: clean(x.skill, 120), q: clean(x.q, 700), a: clean(x.a, 700) }));
+        if (!exercises.length) return json({ error: "لم تُنشأ تمارين صالحة. أعد المحاولة." }, 502, origin);
+        return json({ result: { title: clean(parsed.title, 160) || "تمارين علاجية", tip: clean(parsed.tip, 400), exercises } }, 200, origin);
+      } catch (error) {
+        return json({ error: "تعذر الاتصال بخدمة الذكاء الاصطناعي: " + clean(error && error.message, 300) }, 502, origin);
+      }
+    }
     const kind = ["experience","assessment","activity","revision","task","play"].includes(rawKind) ? rawKind : ["board","interactive","summary"].includes(rawKind) ? "experience" : "";
     const lessonTitle = clean(input.lessonTitle || input.title || input.topic || "المصدر التعليمي", 180);
     const subject = clean(input.subject, 100);

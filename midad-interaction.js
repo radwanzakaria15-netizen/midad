@@ -1113,4 +1113,12 @@ new MutationObserver(()=>{
   });
  }
 }).observe(main,{childList:true});
+/* مصدر بيانات «تقويم الطالب»: الواجبات وتسليماته وما أُرجع إليه ونتائج اختباراته (يستعمله midad-student-eval.js) */
+window.midadStudentEvalSource=async function(sid,refresh){
+ const st=(db.students||[]).find(x=>x.id===sid);if(!st)return null;
+ if(refresh!==false){try{await pull()}catch(e){}}
+ const tasks=tasksOf(st).map(t=>({task:t,sub:of("submission",t.id).find(x=>x.studentId===sid)||null,fb:of("feedback",t.id).find(x=>x.studentId===sid)||null}));
+ const quizzes=all().filter(a=>a.type==="quiz"&&a.studentId===sid&&a.data&&a.data.total);
+ return{tasks,quizzes};
+};
 })();
