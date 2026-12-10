@@ -21,14 +21,17 @@ function normalizeSet(raw){
   })).filter(x=>x.answer&&x.clues.length>=2);
   const spot=arr(d.spotError||d.spot).map(x=>{
     x=x||{};
-    const sentence=str(x.sentence,400),wrong=str(x.wrong||x.wrongWord,120),correction=str(x.correction||x.correct,300);
-    let scope=(x.scope==="all"||x.allWrong===true||!wrong)?"all":"word";
+    let sentence=str(x.sentence,400);const wrong=str(x.wrong||x.wrongWord,120);let correction=str(x.correction||x.correct,300),explanation=str(x.explanation,400);
+    let scope=(x.scope==="correct"||x.allCorrect===true)?"correct":(x.scope==="all"||x.allWrong===true||!wrong)?"all":"word";
+    if(scope==="all"){/* الصيغ القديمة: جملة خاطئة كلها → نعرض صيغتها الصحيحة كجملة صحيحة */
+      if(!correction)return null;sentence=correction;scope="correct";explanation="";
+    }
     if(scope==="word"){
       const toks=splitWords(sentence).map(cleanToken),w=splitWords(wrong).map(cleanToken);
       if(!w.length||!w.every(t=>t&&toks.includes(t)))scope="invalid";
     }
-    return {sentence,scope,wrong:scope==="word"?wrong:"",correction,explanation:str(x.explanation,400)};
-  }).filter(x=>x.sentence&&x.scope!=="invalid"&&x.correction);
+    return {sentence,scope,wrong:scope==="word"?wrong:"",correction:scope==="word"?correction:"",explanation};
+  }).filter(x=>x&&x.sentence&&x.scope!=="invalid"&&(x.scope==="correct"||x.correction));
   const odd=arr(d.oddOne||d.odd).map(x=>{
     x=x||{};
     const words=Array.from(new Set(arr(x.words||x.items).map(w=>str(w,60)).filter(Boolean))).slice(0,6);
@@ -69,8 +72,8 @@ const DEMO={demo:true,title:"مصطلحات تقنية (أسئلة تجريبي�
   {sentence:"الواقع الافتراضي بيئة رقمية ثنائية الأبعاد صممها الحاسوب.",scope:"word",wrong:"ثنائية",correction:"ثلاثية",explanation:"بيئة الواقع الافتراضي ثلاثية الأبعاد."},
   {sentence:"HTML هي لغة برمجة تحدد وظيفة العناصر في صفحات الويب.",scope:"word",wrong:"برمجة",correction:"ترميز",explanation:"HTML لغة ترميز (Markup) وليست لغة برمجة."},
   {sentence:"الحرف T في كلمة HTML يرمز إلى Transformer.",scope:"word",wrong:"Transformer",correction:"Text",explanation:"الحرف T هنا هو Text، أما Transformer ففي GPT."},
-  {sentence:"الذكاء الاصطناعي كائن حي يفكر بعقل بيولوجي مثل الإنسان.",scope:"all",wrong:"",correction:"الذكاء الاصطناعي أنظمة وبرمجيات من صنع الإنسان تحاكي قدرات العقل.",explanation:"ليس كائناً حياً ولا يملك عقلاً بيولوجياً."},
-  {sentence:"كلمة Pre-trained تعني أن النموذج لم يتدرب على أي بيانات.",scope:"all",wrong:"",correction:"Pre-trained تعني أنه تدرب مسبقاً على كمّ هائل من النصوص.",explanation:"المعنى معكوس تماماً."}],
+  {sentence:"الذكاء الاصطناعي أنظمة وبرمجيات من صنع الإنسان تحاكي قدرات العقل.",scope:"correct",explanation:"الجملة صحيحة."},
+  {sentence:"كلمة Pre-trained تعني أن النموذج تدرب مسبقاً على كمّ هائل من النصوص.",scope:"correct",explanation:"الجملة صحيحة."}],
  oddOne:[
   {theme:"كلمات اسم GPT وما يتصل به",words:["GPT","Transformer","Generative","Pre-trained","HTML"],odd:"HTML",explanation:"HTML لغة ترميز للويب وليست من مصطلحات نماذج اللغة."},
   {theme:"تقنيات صفحات الويب",words:["HTML","CSS","JavaScript","Browser","VR"],odd:"VR",explanation:"VR تقنية واقع افتراضي وليست من أدوات بناء صفحات الويب."},
@@ -100,7 +103,7 @@ const GAMES=[
 const gameMeta=id=>GAMES.find(x=>x.id===id);
 const icon=(g,size)=>'<svg viewBox="0 0 24 24" width="'+(size||26)+'" height="'+(size||26)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+g.ico+'</svg>';
 const MODE="midad_play_mode";
-let st={mode:(function(){try{return localStorage.getItem("midad_play_mode")==="teams"?"teams":"solo"}catch(_){return"solo"}})(),src:"text",diff:"سهل",count:8,image:"",imageName:""},set=null,view="setup",g=null,busy=false;
+let st={turnMode:(function(){try{return localStorage.getItem("midad_play_turn")==="turns"?"turns":"fast"}catch(_){return"fast"}})(),mode:(function(){try{return localStorage.getItem("midad_play_mode")==="teams"?"teams":"solo"}catch(_){return"solo"}})(),src:"text",diff:"سهل",count:8,image:"",imageName:""},set=null,view="setup",g=null,busy=false;
 
 function loadSaved(){try{const t=localStorage.getItem(KEY);return t?normalizeSet(JSON.parse(t)):null}catch(_){return null}}
 function saveSet(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}}
@@ -184,6 +187,14 @@ const css=`
 .pl-turn{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:900;color:#fff;animation:plPop .4s}.pl-turn.red{background:#d63c44}.pl-turn.blue{background:#2f64d4}
 .pl-btn.red{background:linear-gradient(135deg,#ef5a5f,#c9303a);color:#fff}.pl-btn.blue{background:linear-gradient(135deg,#4a90f0,#2755c4);color:#fff}
 .pl-win{margin:6px 0 4px;padding:22px 16px;border-radius:22px;text-align:center;color:#fff;animation:plFlip .6s both}.pl-win.red{background:linear-gradient(135deg,#ef5a5f,#c9303a)}.pl-win.blue{background:linear-gradient(135deg,#4a90f0,#2755c4)}.pl-win.tie{background:linear-gradient(135deg,#6b5aa8,#1f8f7a)}.pl-win b{display:block;font-size:26px;margin-bottom:6px}.pl-win span{font-size:15px;font-weight:800}
+body.pl-full .sidebar,body.pl-full .mobile-nav,body.pl-full .side-bottom,body.pl-full .footer-note{display:none!important}
+body.pl-full .shell{display:block!important;width:100%;max-width:980px;margin:0 auto;padding:10px clamp(12px,3vw,24px) 28px!important}
+body.pl-full main{padding-bottom:0!important}
+.pl-home{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 0;background:linear-gradient(var(--bg,#f5eee4) 75%,transparent)}
+.pl-home button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--white,#fff);color:var(--deep);font:800 14px/1 inherit;cursor:pointer;box-shadow:var(--shadow-sm);transition:.18s}
+.pl-home button:hover{transform:translateX(3px)}.pl-home button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pl-home span{font-size:15px;font-weight:900;color:var(--deep)}
+.pl-buzz{margin:0 0 14px;padding:14px;border-radius:18px;background:var(--cream);border:1.5px dashed var(--line);text-align:center;animation:plPop .4s}.pl-buzz p{margin:0 0 10px;font-size:13.5px;font-weight:800;color:var(--deep)}.pl-buzz .row{display:flex;gap:10px}.pl-buzz .pl-btn{flex:1}
+.pl-opt:disabled.lock,.pl-chip:disabled.lock{opacity:.55}.pl-mode+.pl-mode{margin-top:-6px}
 @keyframes plGrad{50%{background-position:100% 50%}}@keyframes plFloat{50%{transform:translate(18px,14px) scale(1.12)}}
 @keyframes plIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes plSlide{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
@@ -231,13 +242,22 @@ function setupHTML(){
 function hubHTML(){
   const b=bests();
   return '<div class="pl-wrap"><div class="pl-top"><div><h2>'+esc(set.title)+'</h2><span class="pl-tag">'+(set.demo?"أسئلة تجريبية":"مستوى "+esc(set.difficulty||"—"))+'</span></div><button type="button" class="pl-btn ghost" onclick="midadPlay(\'setup\')">مصدر جديد</button></div>'+
-  '<div class="pl-seg pl-mode" id="plMode"><button type="button" data-m="solo" class="'+(st.mode==="solo"?"on":"")+'" onclick="midadPlay(\'mode\',\'solo\')">فريق واحد</button><button type="button" data-m="teams" class="'+(st.mode==="teams"?"on":"")+'" onclick="midadPlay(\'mode\',\'teams\')">فريقان</button></div><div class="pl-tiles">'+GAMES.map(x=>{const n=arr(set[x.id]).length;return '<button type="button" class="pl-tile" style="--c:'+x.color+'" '+(n?"":"disabled")+' onclick="midadPlay(\'start\',\''+x.id+'\')"><span class="ic">'+icon(x,28)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><small><span>'+(n?n+" عنصراً"+(b[x.id]!=null?" · أفضل نتيجة "+b[x.id]+"%":""):"لا توجد عناصر لهذه اللعبة")+'</span>'+(n?'<span class="go">'+SV.back+'</span>':'')+'</small></button>'}).join("")+'</div></div>';
+  '<div class="pl-seg pl-mode" id="plMode"><button type="button" data-m="solo" class="'+(st.mode==="solo"?"on":"")+'" onclick="midadPlay(\'mode\',\'solo\')">فريق واحد</button><button type="button" data-m="teams" class="'+(st.mode==="teams"?"on":"")+'" onclick="midadPlay(\'mode\',\'teams\')">فريقان</button></div><div class="pl-seg pl-mode" id="plTurn" style="display:'+(st.mode==="teams"?"":"none")+'"><button type="button" data-t="fast" class="'+(st.turnMode==="fast"?"on":"")+'" onclick="midadPlay(\'tmode\',\'fast\')">الأسرع</button><button type="button" data-t="turns" class="'+(st.turnMode==="turns"?"on":"")+'" onclick="midadPlay(\'tmode\',\'turns\')">دور بدور</button></div><div class="pl-tiles">'+GAMES.map(x=>{const n=arr(set[x.id]).length;return '<button type="button" class="pl-tile" style="--c:'+x.color+'" '+(n?"":"disabled")+' onclick="midadPlay(\'start\',\''+x.id+'\')"><span class="ic">'+icon(x,28)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><small><span>'+(n?n+" عنصراً"+(b[x.id]!=null?" · أفضل نتيجة "+b[x.id]+"%":""):"لا توجد عناصر لهذه اللعبة")+'</span>'+(n?'<span class="go">'+SV.back+'</span>':'')+'</small></button>'}).join("")+'</div></div>';
 }
 function cur(){return g.items[g.i]}
 function feedback(ok,title,body){return '<div class="pl-fb '+(ok?"ok":"bad")+'" role="status"><span class="fi">'+(ok?SV.check:SV.x)+'</span><div><b>'+esc(title)+'</b>'+body+'</div></div>'}
 function nextBtn(){return '<div class="pl-actions"><button type="button" class="pl-btn main" onclick="midadPlay(\'next\')">'+(g.i+1>=g.items.length?"عرض النتيجة":"التالي")+' '+SV.next+'</button></div>'}
+const isTeams=()=>g.mode==="teams";
+const isFast=()=>isTeams()&&g.turnMode==="fast";
+const activeTeam=()=>!isTeams()||g.id==="who"&&isFast()?null:isFast()?g.buzzed:g.turn;
+const teamName=c=>c==="red"?"الأحمر":"الأزرق";
+function buzzHTML(){
+  if(!(isFast()&&g.id!=="who"&&!g.buzzed&&!g.revealed))return"";
+  return '<div class="pl-buzz"><p>من ضغط أولاً؟ اختر الفريق الأسرع ليجيب</p><div class="row"><button type="button" class="pl-btn red" onclick="midadPlay(\'buzz\',\'red\')">الفريق الأحمر</button><button type="button" class="pl-btn blue" onclick="midadPlay(\'buzz\',\'blue\')">الفريق الأزرق</button></div></div>';
+}
 function questionBody(){
   const it=cur();
+  const locked=isFast()&&g.id!=="who"&&!g.buzzed&&!g.revealed;
   if(g.id==="who"){
     /* الكشف المباشر: لا تُعرض أي تلميحات جديدة، فقط ما ظهر سابقاً ثم الجواب */
     const clues=it.clues,shown=g.shown;
@@ -246,36 +266,37 @@ function questionBody(){
       h+='<div class="pl-actions">'+(g.shown<clues.length?'<button type="button" class="pl-btn ghost" onclick="midadPlay(\'clue\')">'+SV.bulb+'تلميح إضافي</button>':'')+'<button type="button" class="pl-btn main" style="width:auto" onclick="midadPlay(\'reveal\')">'+SV.eye+'اكشف الجواب</button></div>';
     }else{
       const pts=whoPoints(clues.length,g.shown);
-      h+='<div class="pl-answer">'+esc(it.answer)+'</div><p class="pl-hint" style="text-align:center">'+(g.mode==="teams"?'النقاط للفريق الذي عرفها: ':'إن عرفتها قبل الكشف فلك ')+pts+' '+(pts===1?"نقطة":"نقاط")+'.</p>'+(g.mode==="teams"?'<div class="pl-actions"><button type="button" class="pl-btn red" onclick="midadPlay(\'win\',\'red\')">الفريق الأحمر</button><button type="button" class="pl-btn blue" onclick="midadPlay(\'win\',\'blue\')">الفريق الأزرق</button><button type="button" class="pl-btn dont" onclick="midadPlay(\'win\',\'none\')">'+SV.x+'لم يعرفها أحد</button></div>':'<div class="pl-actions"><button type="button" class="pl-btn know" onclick="midadPlay(\'know\',1)">'+SV.check+'عرفتها</button><button type="button" class="pl-btn dont" onclick="midadPlay(\'know\',0)">'+SV.x+'لم أعرفها</button></div>');
+      h+='<div class="pl-answer">'+esc(it.answer)+'</div><p class="pl-hint" style="text-align:center">'+(g.mode==="teams"?'النقاط للفريق الذي عرفها: ':'إن عرفتها قبل الكشف فلك ')+pts+' '+(pts===1?"نقطة":"نقاط")+'.</p>'+(g.mode==="teams"&&g.turnMode==="turns"?'<div class="pl-actions"><button type="button" class="pl-btn '+g.turn+'" onclick="midadPlay(\'win\',\''+g.turn+'\')">'+SV.check+'عرفها الفريق '+teamName(g.turn)+'</button><button type="button" class="pl-btn dont" onclick="midadPlay(\'win\',\'none\')">'+SV.x+'لم يعرفوها</button></div>':g.mode==="teams"?'<div class="pl-actions"><button type="button" class="pl-btn red" onclick="midadPlay(\'win\',\'red\')">الفريق الأحمر</button><button type="button" class="pl-btn blue" onclick="midadPlay(\'win\',\'blue\')">الفريق الأزرق</button><button type="button" class="pl-btn dont" onclick="midadPlay(\'win\',\'none\')">'+SV.x+'لم يعرفها أحد</button></div>':'<div class="pl-actions"><button type="button" class="pl-btn know" onclick="midadPlay(\'know\',1)">'+SV.check+'عرفتها</button><button type="button" class="pl-btn dont" onclick="midadPlay(\'know\',0)">'+SV.x+'لم أعرفها</button></div>');
     }
     return '<p class="pl-q">من أنا؟</p>'+h;
   }
   if(g.id==="spot"){
     const toks=splitWords(it.sentence);
-    let h='<p class="pl-q">اضغط على الكلمة الخاطئة، أو على «الجملة كلها خاطئة».</p><div class="pl-sentence">'+toks.map((t,i)=>{
-      let c="pl-chip";
+    let h='<p class="pl-q">هل في الجملة كلمة خاطئة؟ اضغط عليها، أو اختر «الجملة كلها صحيحة».</p><div class="pl-sentence">'+toks.map((t,i)=>{
+      let c="pl-chip"+(locked?" lock":"");
       if(g.revealed){const w=isWrongToken(it,t);if(w)c+=(g.picked===i?" ok":" mark");else if(g.picked===i)c+=" bad"}
-      return '<button type="button" class="'+c+'" style="animation-delay:'+Math.min(i*.04,.5)+'s" '+(g.revealed?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')">'+esc(t)+'</button>';
+      return '<button type="button" class="'+c+'" style="animation-delay:'+Math.min(i*.04,.5)+'s" '+(g.revealed||locked?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')">'+esc(t)+'</button>';
     }).join("")+'</div>';
-    h+='<button type="button" class="pl-btn ghost" '+(g.revealed?"disabled":"")+' onclick="midadPlay(\'pick\',\'all\')">الجملة كلها خاطئة</button>';
+    let bc="pl-btn ghost";if(g.revealed){if(it.scope==="correct")bc="pl-btn know";else if(g.picked==="correct")bc="pl-btn dont"}
+    h+=buzzHTML()+'<button type="button" class="'+bc+'" '+(g.revealed||locked?"disabled":"")+' onclick="midadPlay(\'pick\',\'correct\')">'+SV.check+'الجملة كلها صحيحة</button>';
     if(g.revealed){
       const ok=g.correct,lead=ok?"أحسنت!":"ليست الإجابة الصحيحة.";
-      const fix=it.scope==="all"?"الجملة خاطئة كلها. الصيغة الصحيحة: "+esc(it.correction):"الكلمة الخاطئة «"+esc(it.wrong)+"» والصحيح «"+esc(it.correction)+"».";
+      const fix=it.scope==="correct"?"الجملة صحيحة ولا خطأ فيها.":"الكلمة الخاطئة «"+esc(it.wrong)+"» والصحيح «"+esc(it.correction)+"».";
       h+=feedback(ok,lead,fix+(it.explanation?" "+esc(it.explanation):""))+nextBtn();
     }
     return h;
   }
   if(g.id==="odd"){
-    let h='<p class="pl-q">أي كلمة من هذه لا تنتمي إلى الباقي؟</p><div class="pl-opts cols">'+it.words.map((w,i)=>{
-      let c="pl-opt";if(g.revealed){if(i===it.oddIndex)c+=" ok";else if(g.picked===i)c+=" bad";else c+=" dim"}
-      return '<button type="button" class="'+c+'" '+(g.revealed?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')">'+esc(w)+'</button>';
+    let h='<p class="pl-q">أي كلمة من هذه لا تنتمي إلى الباقي؟</p>'+buzzHTML()+'<div class="pl-opts cols">'+it.words.map((w,i)=>{
+      let c="pl-opt";if(locked)c+=" lock";if(g.revealed){if(i===it.oddIndex)c+=" ok";else if(g.picked===i)c+=" bad";else c+=" dim"}
+      return '<button type="button" class="'+c+'" '+(g.revealed||locked?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')">'+esc(w)+'</button>';
     }).join("")+'</div>';
     if(g.revealed)h+=feedback(g.correct,g.correct?"أحسنت!":"ليست الإجابة الصحيحة.","الدخيلة هي «"+esc(it.odd)+"»، وباقي الكلمات من مجال: "+esc(it.theme)+"."+(it.explanation?" "+esc(it.explanation):""))+nextBtn();
     return h;
   }
-  let h='<p class="pl-q">'+esc(it.question)+'</p><div class="pl-opts">'+it.options.map((o,i)=>{
-    let c="pl-opt";if(g.revealed){if(i===it.correctIndex)c+=" ok";else if(g.picked===i)c+=" bad";else c+=" dim"}
-    return '<button type="button" class="'+c+'" '+(g.revealed?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')"><span class="lt">'+["أ","ب","ج","د"][i]+'</span><span>'+esc(o)+'</span></button>';
+  let h='<p class="pl-q">'+esc(it.question)+'</p>'+buzzHTML()+'<div class="pl-opts">'+it.options.map((o,i)=>{
+    let c="pl-opt";if(locked)c+=" lock";if(g.revealed){if(i===it.correctIndex)c+=" ok";else if(g.picked===i)c+=" bad";else c+=" dim"}
+    return '<button type="button" class="'+c+'" '+(g.revealed||locked?"disabled":"")+' onclick="midadPlay(\'pick\','+i+')"><span class="lt">'+["أ","ب","ج","د"][i]+'</span><span>'+esc(o)+'</span></button>';
   }).join("")+'</div>';
   if(g.revealed)h+=feedback(g.correct,g.correct?"إجابة صحيحة!":"إجابة خاطئة.",it.explanation?esc(it.explanation):"")+nextBtn();
   return h;
@@ -283,7 +304,7 @@ function questionBody(){
 function confetti(){const cs=["#5b3fa8","#1f8f7a","#f2b134","#c8553d","#3b6fb6","#7a5cc0"];let h='<div class="pl-conf" aria-hidden="true">';for(let i=0;i<40;i++)h+='<i style="left:'+Math.round(Math.random()*100)+'%;background:'+cs[i%cs.length]+';animation-delay:'+(Math.random()*.9).toFixed(2)+'s;animation-duration:'+(2+Math.random()*1.6).toFixed(2)+'s"></i>';return h+'</div>'}
 function gameHTML(){
   const m=gameMeta(g.id);
-  const head='<div class="pl-top"><button type="button" class="pl-btn ghost" onclick="midadPlay(\'hub\')">‹ الألعاب</button><h2>'+esc(m.name)+'</h2>'+(g.mode==="teams"?'<div class="pl-teams"><span class="pl-team red'+(!g.done&&g.id!=="who"&&g.turn==="red"?" turn":"")+(g.bump==="red"?" bump":"")+'">أحمر '+g.red+'</span><span class="pl-team blue'+(!g.done&&g.id!=="who"&&g.turn==="blue"?" turn":"")+(g.bump==="blue"?" bump":"")+'">أزرق '+g.blue+'</span></div>':'<span class="pl-score'+(g.bump?" bump":"")+'" style="--c:'+m.color+'">النقاط: '+g.score+' / '+g.max+'</span>')+'</div>';
+  const head='<div class="pl-top"><button type="button" class="pl-btn ghost" onclick="midadPlay(\'hub\')">‹ الألعاب</button><h2>'+esc(m.name)+'</h2>'+(g.mode==="teams"?'<div class="pl-teams"><span class="pl-team red'+(!g.done&&activeTeam()==="red"?" turn":"")+(g.bump==="red"?" bump":"")+'">أحمر '+g.red+'</span><span class="pl-team blue'+(!g.done&&activeTeam()==="blue"?" turn":"")+(g.bump==="blue"?" bump":"")+'">أزرق '+g.blue+'</span></div>':'<span class="pl-score'+(g.bump?" bump":"")+'" style="--c:'+m.color+'">النقاط: '+g.score+' / '+g.max+'</span>')+'</div>';
   if(g.done&&g.mode==="teams"){
     const w=g.red>g.blue?"red":g.blue>g.red?"blue":"tie";
     const title=w==="tie"?"تعادل!":w==="red"?"فاز الفريق الأحمر":"فاز الفريق الأزرق";
@@ -296,10 +317,10 @@ function gameHTML(){
   }
   const prog='<div class="pl-prog" aria-hidden="true">'+g.items.map((_,i)=>'<i class="'+(i<g.i?"done":i===g.i?"now":"")+'"></i>').join("")+'</div>';
   const streak=g.streak>=2?'<span class="pl-streak">'+SV.flame+g.streak+' متتالية</span>':'';
-  return '<div class="pl-wrap"><div class="pl-game" style="--c:'+m.color+'">'+head+prog+'<section class="pl-card'+(g.fresh?" enter":"")+'"><div class="pl-meta"><span class="n">السؤال '+(g.i+1)+' من '+g.items.length+'</span>'+(g.mode==="teams"?(g.id==="who"?'':'<span class="pl-turn '+g.turn+'">دور الفريق '+(g.turn==="red"?"الأحمر":"الأزرق")+'</span>'):streak)+'</div>'+questionBody()+'</section></div></div>';
+  return '<div class="pl-wrap"><div class="pl-game" style="--c:'+m.color+'">'+head+prog+'<section class="pl-card'+(g.fresh?" enter":"")+'"><div class="pl-meta"><span class="n">السؤال '+(g.i+1)+' من '+g.items.length+'</span>'+(g.mode==="teams"?(isFast()?(g.id==="who"?'':g.buzzed?'<span class="pl-turn '+g.buzzed+'">الفريق '+teamName(g.buzzed)+' يجيب</span>':'<span class="pl-turn" style="background:#6b5aa8">الأسرع يجيب</span>'):'<span class="pl-turn '+g.turn+'">دور الفريق '+teamName(g.turn)+'</span>'):streak)+'</div>'+questionBody()+'</section></div></div>';
 }
 function playPage(){
-  const head=window.pageHead?window.pageHead("لعب","ألعاب المراجعة","أربع ألعاب تُبنى من أي نص أو ملف أو صورة، بثلاثة مستويات صعوبة."):"";
+  const head='<div class="pl-home"><button type="button" onclick="midadPlay(\'home\')">'+SV.back+'الرئيسية</button><span>ألعاب المراجعة</span></div>';
   return head+(view==="setup"?setupHTML():view==="hub"?hubHTML():gameHTML());
 }
 function readImage(file){
@@ -335,9 +356,9 @@ async function generate(){
 }
 function nextItem(){
   if(g.i+1>=g.items.length){g.done=true;if(!g.saved){g.saved=true;if(g.mode!=="teams")saveBest(g.id,Math.round(g.score/Math.max(1,g.max)*100))}}
-  else{g.i++;g.shown=1;g.revealed=false;g.picked=null;g.correct=null;g.fresh=true;g.newClue=-1;g.turn=g.turn==="red"?"blue":"red"}
+  else{g.i++;g.shown=1;g.revealed=false;g.picked=null;g.correct=null;g.fresh=true;g.newClue=-1;g.buzzed=null;g.turn=g.turn==="red"?"blue":"red"}
 }
-function newGame(id){const x=makeGame(id,set);x.mode=st.mode;x.red=0;x.blue=0;x.turn="red";return x}
+function newGame(id){const x=makeGame(id,set);x.mode=st.mode;x.red=0;x.blue=0;x.turn="red";x.turnMode=st.turnMode;x.buzzed=null;return x}
 window.midadPlay=function(action,arg){
   switch(action){
     case "src":{st.src=arg;document.querySelectorAll(".pl-seg button").forEach(b=>b.classList.toggle("on",b.dataset.s===arg));[["text","plSrcText"],["file","plSrcFile"],["image","plSrcImage"]].forEach(([k,id])=>{const el=$(id);if(el)el.style.display=k===arg?"":"none"});meter();return}
@@ -353,7 +374,10 @@ window.midadPlay=function(action,arg){
     case "last":{const s=set||loadSaved();if(!s){say("لا توجد مجموعة محفوظة.");return}set=s;view="hub";g=null;render();return}
     case "setup":view="setup";g=null;render();return;
     case "hub":view="hub";g=null;render();return;
-    case "mode":st.mode=arg==="teams"?"teams":"solo";try{localStorage.setItem(MODE,st.mode)}catch(_){}document.querySelectorAll("#plMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===st.mode));return;
+    case "home":document.body.classList.remove("pl-full");g=null;window.navigate("home");return;
+    case "buzz":if(g&&isFast()&&!g.buzzed&&!g.revealed&&(arg==="red"||arg==="blue")){g.buzzed=arg;g.turn=arg;render()}return;
+    case "tmode":st.turnMode=arg==="turns"?"turns":"fast";try{localStorage.setItem("midad_play_turn",st.turnMode)}catch(_){}document.querySelectorAll("#plTurn button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.turnMode));return;
+    case "mode":st.mode=arg==="teams"?"teams":"solo";try{localStorage.setItem(MODE,st.mode)}catch(_){}document.querySelectorAll("#plMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===st.mode));{const tt=$("plTurn");if(tt)tt.style.display=st.mode==="teams"?"":"none"}return;
     case "start":if(!set||!arr(set[arg]).length)return;g=newGame(arg);view="game";render();return;
     case "restart":if(g){g=newGame(g.id);render()}return;
   }
@@ -365,12 +389,13 @@ window.midadPlay=function(action,arg){
   else if(action==="know"){if(!g.revealed)return;if(arg){g.score+=whoPoints(it.clues.length,g.shown);g.right++;g.streak++;g.bump=true}else g.streak=0;nextItem()}
   else if(action==="pick"){
     if(g.revealed)return;
+    if(isFast()&&!g.buzzed)return;
     let ok=false;
-    if(g.id==="spot")ok=arg==="all"?it.scope==="all":isWrongToken(it,splitWords(it.sentence)[arg]);
+    if(g.id==="spot")ok=arg==="correct"?it.scope==="correct":isWrongToken(it,splitWords(it.sentence)[arg]);
     else if(g.id==="odd")ok=arg===it.oddIndex;
     else if(g.id==="mcq")ok=arg===it.correctIndex;
     else return;
-    g.picked=arg;g.correct=ok;g.revealed=true;if(ok){g.score++;g.right++;g.streak++;g.bump=true;if(g.mode==="teams"){g[g.turn]++;g.bump=g.turn}}else{g.streak=0;try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}
+    g.picked=arg;g.correct=ok;g.revealed=true;if(ok){g.score++;g.right++;g.streak++;g.bump=true;if(g.mode==="teams"){const tm=activeTeam();if(tm){g[tm]++;g.bump=tm}}}else{g.streak=0;try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}
   }
   else if(action==="next"){if(!g.revealed)return;nextItem()}
   render();
@@ -383,13 +408,13 @@ function afterRender(){
 const oldRender=window.render,oldNavigate=window.navigate;
 window.render=function(){
   if(page==="play"){
-    document.getElementById("main").innerHTML=playPage();afterRender();
+    document.body.classList.add("pl-full");document.getElementById("main").innerHTML=playPage();afterRender();
     document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
     if($("teacherName"))$("teacherName").textContent=(typeof db!=="undefined"&&db&&db.teacher)||"الأستاذ";
-  }else oldRender();
+  }else{document.body.classList.remove("pl-full");oldRender()}
 };
 window.navigate=function(p){
   if(p==="play"){page="play";if(!set)set=loadSaved();view=set?"hub":"setup";g=null;render();window.scrollTo({top:0,behavior:"smooth"})}
-  else oldNavigate(p);
+  else{document.body.classList.remove("pl-full");oldNavigate(p)}
 };
 })();
