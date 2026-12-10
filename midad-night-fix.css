@@ -81,9 +81,6 @@ html body.midad-night .dz-card h3,html body.midad-night .dz-card h4,html body.mi
 html body.midad-night .dz-card p,html body.midad-night .dz-card small{color:var(--n-mute)!important}
 html body.midad-night .dz-thumb{background:#fff!important;border-color:#cfd8d3!important}
 html body.midad-night .dz-wrap{background:#101c19!important}
-html body.midad-night .dz-ex{background:var(--n-card2)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
-html body.midad-night .dz-ex *{color:inherit}
-html body.midad-night .dz-note{background:#3b2f19!important;color:#ffd9a0!important}
 /* لا نلمس محتوى الورقة داخل المحرّر */
 html body.midad-night .dz-page,html body.midad-night .dz-page *{color-scheme:light}
 
@@ -116,3 +113,66 @@ html body.midad-night .pill,html body.midad-night .badge,html body.midad-night .
 html body.midad-night .btn.light,html body.midad-night .btn.secondary,html body.midad-night .icon-btn{background:var(--n-card3)!important;color:var(--n-text)!important;border-color:var(--n-line)!important}
 html body.midad-night .modal,html body.midad-night .modal *{scrollbar-color:var(--n-line) transparent}
 html body.midad-night a{color:var(--n-accent)}
+
+
+/* ==========================================================
+   الجولة الثانية
+   ========================================================== */
+
+/* ورقة المعاينة (تصاميم جاهزة + المحرّر): تبقى ورقة بيضاء بالكامل بألوانها الأصلية */
+html body.midad-night .dz-page{background:#fff!important;color:#1d2a24!important}
+html body.midad-night .dz-page .dz-ex{background:#fffaf4!important;border-color:#f1d6b4!important;color:#1d2a24!important}
+html body.midad-night .dz-page .dz-note{background:#fff3e3!important;color:#7a4a14!important}
+html body.midad-night .dz-page .dz-part{background:#f2f1f8!important;color:#1d2a24!important}
+html body.midad-night .dz-page .dz-del{background:#f5e4e1!important;color:#994f49!important}
+html body.midad-night .dz-page th{background:#eef1ee!important;color:#1d2a24!important}
+html body.midad-night .dz-page td{color:#1d2a24!important}
+html body.midad-night .dz-page input,html body.midad-night .dz-page textarea,html body.midad-night .dz-page select{background:#fff!important;color:#1d2a24!important;border-color:#cfd8d3!important}
+
+/* شعار «مداد» في بطاقة الترحيب */
+html body.midad-night .paper-stack span{background:#e9f7f3!important;border-color:rgba(255,255,255,.55)!important;box-shadow:0 14px 26px -12px rgba(0,0,0,.5)!important}
+html body.midad-night .paper-stack span:nth-child(2){background:#9fe3d6!important}
+html body.midad-night .paper-stack span:nth-child(3){background:linear-gradient(145deg,#ffd27a,#f2a93b)!important;color:#3a2200!important;font-weight:900;text-shadow:none}
+
+/* أزرار الإغلاق في النوافذ (كانت مربعاً أبيض باهتاً) */
+html body.midad-night .close,
+html body.midad-night .modal-close,
+html body.midad-night .modal-head button,
+html body.midad-night .modal-head .icon-btn{
+  background:var(--n-card3)!important;color:var(--n-text)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
+html body.midad-night .close svg,html body.midad-night .modal-head button svg{stroke:currentColor;color:var(--n-text)}
+html body.midad-night .modal-head p,html body.midad-night .modal-head small{color:var(--n-mute)!important}
+html body.midad-night .modal-head h2,html body.midad-night .modal-head h3{color:var(--n-text)!important}
+html body.midad-night .modal .btn,html body.midad-night .settings-item,html body.midad-night .modal-body button{color:var(--n-text)}
+
+/* ---------- واجهة التلميذ الليلية ---------- */
+html body.midad-night.student-mode .topbar{background:var(--n-card2)!important;border-color:var(--n-line)!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.6)!important}
+html body.midad-night.student-mode .brand-name,
+html body.midad-night.student-mode .topbar h1,
+html body.midad-night.student-mode .topbar strong{color:var(--n-text)!important}
+html body.midad-night.student-mode .brand small,
+html body.midad-night.student-mode .brand span:not(.brand-mark),
+html body.midad-night.student-mode .topbar small,
+html body.midad-night.student-mode .topbar p{color:var(--n-mute)!important}
+html body.midad-night.student-mode .brand-mark{background:linear-gradient(145deg,#4f8fdc,#2f5fa8)!important;color:#fff!important}
+html body.midad-night.student-mode .student-ann-home,
+html body.midad-night.student-mode .student-detail-shell,
+html body.midad-night.student-mode .student-login-card{
+  background:var(--n-card2)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
+html body.midad-night.student-mode .student-ann-head h3,
+html body.midad-night.student-mode .student-ann-home h3,
+html body.midad-night.student-mode .student-ann-home h2{color:var(--n-text)!important}
+html body.midad-night.student-mode .student-ann-head svg{color:var(--n-accent)!important;stroke:currentColor}
+html body.midad-night.student-mode .student-ann-empty,
+html body.midad-night.student-mode .student-ann-home p{color:var(--n-mute)!important}
+html body.midad-night.student-mode h1,html body.midad-night.student-mode h2{color:var(--n-text)}
+html body.midad-night.student-mode .student-home-tile{background:linear-gradient(145deg,var(--n-card3),var(--n-card2))!important;color:var(--n-text)!important;border-color:var(--n-line)!important}
+html body.midad-night.student-mode .student-tile-icon{background:var(--n-card3)!important;color:var(--n-accent)!important}
+html body.midad-night.student-mode .mobile-nav,
+html body.midad-night.student-mode .student-nav{background:var(--n-card2)!important;border-color:var(--n-line)!important}
+html body.midad-night.student-mode .mobile-nav button,
+html body.midad-night.student-mode .student-nav button{color:var(--n-soft)!important}
+html body.midad-night.student-mode .mobile-nav button.active,
+html body.midad-night.student-mode .student-nav button.active{color:var(--n-accent)!important}
+/* الإشعار السفلي لا يغطي شريط التنقل */
+@media(max-width:900px){html body.midad-night .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
