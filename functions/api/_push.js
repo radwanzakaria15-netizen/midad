@@ -1,4 +1,5 @@
 /* إشعارات Web Push للطلبة: مفاتيح VAPID تُولَّد تلقائياً وتُحفظ في D1. */
+import {ensureLocks} from './_middleware.js';
 const te=new TextEncoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -45,8 +46,9 @@ async function send(env,v,row,text){
 /* messageFor(code) يعيد نص الإشعار أو null. فشل الإشعار لا يُفشل النشر. */
 export async function notify(env,messageFor){
   try{
-    await ensurePush(env);
-    const {results}=await env.DB.prepare('SELECT * FROM midad_push').all();
+    await ensurePush(env);await ensureLocks(env);
+    /* الاشتراك بمعرّف الحساب يشمل كل أقسام الطالب */
+    const {results}=await env.DB.prepare('SELECT p.endpoint,p.sub_json,COALESCE(s.student_code,p.code) code FROM midad_push p LEFT JOIN midad_memberships m ON m.account_code=p.code LEFT JOIN midad_students s ON s.owner_id=m.owner_id AND s.student_id=m.student_id').all();
     const jobs=[],seen=new Set();
     for(const row of results){
       const text=messageFor(row.code);
