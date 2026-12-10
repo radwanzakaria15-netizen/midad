@@ -13,8 +13,10 @@
         sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
       }
       const r=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,subscription:sub})});
-      if(r.ok){done=code;navigator.vibrate?.([200,100,200])}
-    }catch(e){console.warn(e)}
+      done=code;
+      if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'رمز الخطأ '+r.status);
+      navigator.vibrate?.([200,100,200]);window.toast?.('✅ سُجّل هاتفك لاستقبال الإشعارات');
+    }catch(e){done=code;window.toast?.('تعذر تسجيل الإشعارات: '+e.message)}
     busy=false;
   }
   setInterval(()=>{
