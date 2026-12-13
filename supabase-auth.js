@@ -7,6 +7,15 @@
     setItem(key,value){if(localStorage.getItem('midad_auth_remember')==='false'){sessionStorage.setItem(key,value);localStorage.removeItem(key);}else{localStorage.setItem(key,value);sessionStorage.removeItem(key);}},
     removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
   };
+  if(!window.supabase||!window.supabase.createClient){
+    document.documentElement.classList.remove('midad-boot');
+    const box=document.createElement('div');
+    box.setAttribute('style','position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:24px;background:#f1f4f1;color:#25362d;font-family:Cairo,Tajawal,sans-serif;direction:rtl;text-align:center');
+    box.innerHTML='<div><h2 style="margin:0 0 10px">تعذّر تحميل مكتبة تسجيل الدخول</h2><p style="margin:0 0 16px;color:#6f7d74">تحقق من اتصال الإنترنت ثم أعد المحاولة. قد تكون بعض الشبكات تحجب الخدمة.</p><button type="button" onclick="location.reload()" style="padding:12px 26px;border:0;border-radius:12px;background:#2f6f52;color:#fff;font:inherit;font-weight:700">إعادة المحاولة</button></div>';
+    (document.body||document.documentElement).appendChild(box);
+    const sp=document.getElementById('midadSplash');if(sp)sp.remove();
+    return;
+  }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   let busy = false;
   let currentUser = null;
