@@ -4,6 +4,8 @@
   const arm=()=>{if(!history.state?.midadBack)history.pushState({midadBack:1},'')};
   addEventListener('click',()=>{if(Date.now()>leaving)arm()},true);
   function goBack(){
+    const g=document.getElementById('midad-auth-gate');
+    if(g&&getComputedStyle(g).display!=='none'){window.midadGoHome?.();return true}
     if(document.getElementById('modalBackdrop')?.classList.contains('show')){closeModal();return true}
     if(document.body.classList.contains('student-mode')){
       const b=[...document.querySelectorAll('[onclick*="midadStudentTab"]')].find(x=>x.getAttribute('onclick').includes("'home'")&&x.offsetParent&&x.textContent.includes('العودة'));

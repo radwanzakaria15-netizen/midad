@@ -109,6 +109,7 @@
   gate.id = 'midad-auth-gate';
   gate.innerHTML = `
     <div class="ma-wrap">
+      <button type="button" onclick="window.midadGoHome?.()" style="justify-self:start;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text);border-radius:12px;padding:10px 18px;font:800 13px Cairo,Tajawal,sans-serif;cursor:pointer">→ رجوع إلى اختيار أستاذ / طالب</button>
       <div class="ma-brand"><div class="ma-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.8-.9 5.4-.4 8 1.4v12c-2.6-1.8-5.2-2.3-8-1.4z"/><path d="M20 5.5c-2.8-.9-5.4-.4-8 1.4v12c2.6-1.8 5.2-2.3 8-1.4z"/></svg></div><div><strong>مِداد</strong><small>مساحة الأستاذ التعليمية</small></div></div>
       <div class="ma-card">
         <h2 class="ma-title">دخول الأستاذ</h2>
