@@ -27,10 +27,10 @@ export async function onRequestGet({request,env}){
 
 export async function onRequestPost({request,env}){
   await ensure(env);
-  const form=await request.formData(),secret=env.QR_ADMIN_PASSWORD;
-  if(!secret||form.get('password')!==secret){
+  const form=await request.formData(),secret=String(env.QR_ADMIN_PASSWORD||'').trim();
+  if(!secret||String(form.get('password')||'').trim()!==secret){
     await new Promise(r=>setTimeout(r,1500));
-    return page(adminForm(await isOn(env),'كلمة السر خاطئة أو لم تُضبط.'),401);
+    return page(adminForm(await isOn(env),secret?'السرّ موجود، لكن الكلمة التي كتبتها لا تطابقه.':'السرّ QR_ADMIN_PASSWORD لم يصل إلى المنصة: تأكد من الاسم ثم أعد النشر.'),401);
   }
   const state=form.get('state')==='on'?'on':'off';
   await env.DB.prepare("INSERT INTO midad_flags(k,v) VALUES('qr',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(state).run();
