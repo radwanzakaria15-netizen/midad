@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كيف تعمل منصة مِداد</title>
+<meta name="claude:search" content="عرض تقديمي عربي تفاعلي يشرح كيف تعمل منصة مِداد التعليمية في ثلاثة أجزاء: الأستاذ (الدخول، مساحة العمل، توليد الأنشطة بالذكاء الاصطناعي، النشر برمز القسم، الإعلانات، الحضور والتقارير)، ثم الطالب (الانضمام، حل الأنشطة، التصحيح الآلي، ألعاب المراجعة)، ثم المنصة (المكوّنات، حفظ البيانات، العمل دون اتصال). تصميم داكن بألوان أزرق وذهبي مع أزرار التالي والرجوع.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1730;--bg2:#1a2a5c;--gold:#e8b23a;--ink:#f4efe0;--mut:#9aa6c8;--teal:#1fa38a;--green:#3f8f5f;--rose:#e07a5f;--blue:#6f9bff;--card:#ffffff0f;--bd:#ffffff22;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:Tajawal,Arial,sans-serif;background:radial-gradient(ellipse at 30% 20%,var(--bg2),var(--bg) 70%);color:var(--ink)}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.35;animation:fl 14s ease-in-out infinite alternate;pointer-events:none}
+.o1{width:340px;height:340px;background:#24408e;top:-80px;left:-80px}
+.o2{width:300px;height:300px;background:var(--gold);opacity:.12;bottom:-90px;right:-60px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.15)}}
+#prog{position:fixed;top:0;right:0;left:0;height:3px;background:#ffffff14;z-index:30}
+#prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s;margin-inline-start:auto}
+.slide{position:absolute;inset:0 0 70px;display:flex;align-items:center;justify-content:center;padding:14px 18px;opacity:0;pointer-events:none;transform:scale(.97);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.box{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin:auto 0}
+.stp{color:var(--gold);font-weight:700;font-size:14px;letter-spacing:.5px;border:1px solid #e8b23a66;border-radius:20px;padding:3px 14px}
+h2{font-family:'Aref Ruqaa',serif;font-size:clamp(26px,6.4vw,40px);line-height:1.5}
+h1{font-family:'Aref Ruqaa',serif;font-size:clamp(40px,11vw,68px);line-height:1.3}
+h2 mark,h1 mark{background:none;color:var(--gold)}
+.lead{color:var(--mut);font-size:clamp(15px,3.6vw,18px);line-height:1.8}
+.num{font-family:'Aref Ruqaa',serif;font-size:64px;line-height:1;color:#ffffff14;position:fixed;top:14px;right:22px;pointer-events:none;opacity:0;transition:opacity .4s}
+.slide.on .num{opacity:1}
+.r{opacity:0;transform:translateY(18px)}
+.on .r{animation:up .7s var(--d,0s) cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.card{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 16px;font-weight:700;font-size:17px}
+.card small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+.card.hot{border-color:var(--gold);background:#e8b23a1c}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:7px 16px;font-size:15px;font-weight:500}
+.arr{width:2px;height:22px;background:linear-gradient(var(--gold),transparent);position:relative;flex:none}
+.arr::after{content:"";position:absolute;bottom:-1px;left:-4px;border:5px solid transparent;border-top:7px solid var(--gold);border-bottom:0}
+.col{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.col .arr{height:14px;margin-top:-4px}
+.col .card.wi{margin-top:24px;padding-top:30px;position:relative}
+.col .card.wi:first-child{margin-top:24px}
+.ico{position:absolute;top:-23px;left:50%;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;border:3px solid #16224a;display:grid;place-items:center;box-shadow:0 6px 16px #0006;font-size:22px;color:#fff}
+.ico .m{font:700 30px/1 'Aref Ruqaa',serif;color:#fff;padding-bottom:6px}
+.sync{font-size:13px;font-weight:700;color:var(--gold);display:flex;gap:6px;align-items:center}
+.grid{display:grid;gap:10px;width:100%}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.grid .card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px;font-size:15px}
+.grid .card svg.ic{font-size:26px;color:var(--gold)}
+.grid .card small{text-align:center;line-height:1.55}
+.span2{grid-column:1/-1}
+/* cover */
+.lg{width:min(40vw,160px);height:min(40vw,160px);border-radius:28%;background:linear-gradient(135deg,#1b8fa8,#1fa38a);box-shadow:0 20px 70px #1fa38a66;display:grid;place-items:center;font:700 min(22vw,88px)/1 'Aref Ruqaa',serif;color:#fff;padding-bottom:8px;cursor:pointer;margin:0 auto}
+.on .lg{animation:pop 1s cubic-bezier(.2,1.4,.4,1) both,bob 4s 1s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.3) rotate(-30deg);opacity:0}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* idea: scattered tools */
+.tools .card{flex-direction:row;justify-content:center;font-size:14px;transition:.5s}
+.faded .tools .card{opacity:.4;filter:grayscale(.6)}
+/* part divider */
+.part h1{margin:4px 0}
+.pn{font:700 clamp(90px,26vw,150px)/1 'Aref Ruqaa',serif;color:#e8b23a33}
+/* login */
+.login{width:min(300px,92%);padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.avatar{width:66px;height:66px;border-radius:50%;background:#ffffff14;border:1px solid var(--bd);display:grid;place-items:center;font-size:34px;color:var(--gold)}
+.gbtn{width:100%;padding:11px;border-radius:12px;border:1px solid var(--bd);background:#ffffff14;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
+.on .gbtn{animation:press 3.5s 1.6s infinite}
+@keyframes press{0%,40%{background:#ffffff14}50%{background:var(--gold);color:#1c2850;transform:scale(.96)}70%,100%{background:#1f4a38;transform:none}}
+.ok{height:0;overflow:hidden;color:#6fe0a8;font-weight:800;opacity:0}
+.on .ok{animation:okk .5s 3.2s forwards}
+@keyframes okk{to{height:24px;opacity:1}}
+/* pages */
+.gdesc{width:100%;min-height:78px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:#e8b23a1c;border:1px solid var(--gold);border-radius:16px;opacity:0;transform:translateY(8px);transition:.3s}
+.gdesc.on2{opacity:1;transform:none}.gdesc b{font-size:17px}.gdesc span{font-size:14.5px;color:var(--mut);line-height:1.7}
+#g9 .card{cursor:pointer;transition:background .3s,border-color .3s,translate .3s}
+#g9 .card.hl{background:#e8b23a33;border-color:var(--gold);translate:0 -3px}
+/* generic mini chips */
+.out{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;justify-content:center}
+.out span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:#ffffff14;border:1px solid var(--bd);font-weight:500}
+.node{text-align:right;display:flex;gap:12px;align-items:center}
+.node>svg.ic{font-size:24px;color:var(--gold);flex:none}
+.flowc{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+/* publish toggle */
+.pub{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sw{width:60px;height:30px;border-radius:99px;border:1px solid var(--bd);background:#ffffff26;position:relative;flex:none}
+.on .sw{animation:swbg 5s 1.4s infinite}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--ink)}
+.on .sw::after{animation:swk 5s 1.4s infinite}
+@keyframes swbg{0%,25%{background:#ffffff26}35%,90%{background:var(--green)}100%{background:#ffffff26}}
+@keyframes swk{0%,25%{transform:none}35%,90%{transform:translateX(-30px)}100%{transform:none}}
+.stw{position:relative;height:22px;width:104px;font-weight:800;font-size:14px}
+.stw i{position:absolute;right:0;font-style:normal;color:var(--mut)}
+.on .stw i{animation:vis 5s 1.4s infinite}
+.stw i+i{color:#6fe0a8;opacity:0}.on .stw i+i{animation-name:vis2}
+@keyframes vis{0%,25%{opacity:1}30%,90%{opacity:0}100%{opacity:1}}
+@keyframes vis2{0%,25%{opacity:0}35%,90%{opacity:1}100%{opacity:0}}
+/* code */
+.codebox{padding:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.code{font:800 42px/1 Tajawal,sans-serif;letter-spacing:8px;color:var(--gold)}
+/* bars */
+.rep{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 12px 8px}
+.bars{height:120px;display:flex;gap:12px;align-items:flex-end}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.bars i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--teal);height:0}
+.bars div:nth-child(even) i{background:var(--rose)}
+.on .bars i{animation:grow 1s 1s forwards ease-out}
+@keyframes grow{to{height:var(--h)}}
+/* student phone */
+.share{display:flex;align-items:center;gap:16px;justify-content:center}
+.qr{width:96px;height:96px;border-radius:10px;background:#fff;padding:7px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;box-shadow:0 10px 30px #0006;margin:0 auto}
+.qr i{background:#1c2850;border-radius:1px;opacity:0}
+.on .qr i{animation:blk .3s calc(.5s + var(--n)*.025s) forwards}
+@keyframes blk{to{opacity:1}}
+.phone{width:min(210px,52vw);border-radius:24px;border:3px solid #ffffff40;background:#171c33;padding:14px 12px;display:flex;flex-direction:column;gap:7px;text-align:right;box-shadow:0 20px 50px #0007}
+.q{font-weight:800;font-size:17px}
+.opt{border:1px solid var(--bd);background:#ffffff0d;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700}
+.on .opt.good{animation:good 6s 2.4s infinite}
+.on .opt.bad{animation:bad 6s 2.4s infinite}
+@keyframes good{0%,30%{background:#ffffff0d}38%,92%{background:#1f4a38;border-color:#6fe0a8}100%{background:#ffffff0d}}
+@keyframes bad{0%,30%{background:#ffffff0d}38%,60%{background:#55282f;border-color:var(--rose)}70%,100%{background:#ffffff0d}}
+.res{font-weight:800;color:#6fe0a8;opacity:0;text-align:center}
+.on .res{animation:rs 6s 2.4s infinite}
+@keyframes rs{0%,38%{opacity:0}45%,92%{opacity:1}100%{opacity:0}}
+.pts{font-size:36px;font-weight:800;color:var(--gold);line-height:1.1;display:block;margin-top:4px}
+/* game lanes */
+.lanes{position:relative;width:min(300px,90%);height:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lane{border-radius:12px;background:var(--card);border:1px solid var(--bd);position:relative;overflow:hidden}
+.lane em{position:absolute;top:-30px;left:12%;right:12%;font-style:normal;font-weight:800;font-size:13px;padding:3px;border-radius:8px;background:var(--rose);color:#fff}
+.on .lane em{animation:fall 3s linear infinite}
+.lane:nth-child(2) em{animation-delay:1s;background:var(--green)}
+.lane:nth-child(3) em{animation-delay:2s;background:#3a78b8}
+@keyframes fall{to{top:150px}}
+.runner{position:absolute;bottom:6px;width:32%;text-align:center;font-size:30px;color:var(--gold);right:2%}
+.on .runner{animation:run 6s steps(1) infinite}
+@keyframes run{0%{right:2%}33%{right:34%}66%{right:66%}100%{right:2%}}
+/* sync / offline */
+.tap{cursor:pointer;position:relative}
+.tap::after{content:"اضغط للتفاصيل";position:absolute;bottom:5px;left:10px;font-size:10.5px;font-weight:500;color:var(--mut);opacity:.8}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:50;background:#0a0c16d9;display:none;align-items:center;justify-content:center;padding:14px}
+.ov.open{display:flex}
+.ov .bx{background:#cfe6ff;color:#1c2850;border-radius:26px;padding:16px;width:min(460px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 40px #0006,inset 0 -8px 16px #3c5aa02e,inset 0 8px 16px #ffffffb3;animation:up .45s both}
+.ov h3{font-family:'Aref Ruqaa',serif;font-size:24px;flex:1;line-height:1.4}
+.ov h3 small{display:block;font:700 12.5px Tajawal;color:#24408e}
+.hd{display:flex;align-items:center;gap:10px}
+.ov button{font:800 14px Tajawal;border-radius:99px;border:1.5px solid #1c2850;background:#fffdf5;color:#1c2850;cursor:pointer;padding:8px 14px}
+#imx{width:36px;height:36px;padding:0;border-radius:50%}
+.tabs2{display:flex;gap:6px}.tabs2 button{flex:1}.tabs2 button[aria-selected=true]{background:#24408e;color:#fff}
+.pane{background:#fffdf5;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.9;min-height:110px;box-shadow:inset 0 2px 6px #3c5aa026}
+/* final */
+#again{font:800 16px Tajawal;background:var(--gold);color:#1c2850;border:0;border-radius:30px;padding:10px 24px;cursor:pointer;display:flex;gap:6px;align-items:center}
+/* nav */
+#nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;padding:0 14px;z-index:45}
+#nav button{font:700 16px Tajawal;color:var(--ink);background:#ffffff14;border:1px solid #ffffff26;border-radius:30px;padding:10px 0;width:104px;cursor:pointer;transition:.25s}
+#nav button:active{background:var(--gold);color:#1c2850}
+#nav button:disabled{opacity:.3;pointer-events:none}
+#cnt{flex:1;text-align:center;max-width:150px;font-weight:700;font-size:14px;color:var(--mut)}
+#cnt b{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="classes" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/></symbol>
+<symbol id="student" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 4h7a1 1 0 011 1v15a2 2 0 00-2-2H4zM20 4h-7a1 1 0 00-1 1v15a2 2 0 012-2h6z"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="lib" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 3 15-4 1z"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5 5 0 019-1 4 4 0 011 9z"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 20h20"/></symbol>
+<symbol id="run" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M7 21l4-6 3 2 2-6-4-2-3 3M16 11l3 2"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v5h5"/></symbol>
+</defs></svg>
+
+<div class="orb o1"></div><div class="orb o2"></div>
+<div id="prog"><i></i></div>
+<div class="num" id="num"></div>
+
+<!-- 0 غلاف -->
+<section class="slide"><div class="box">
+<div class="lg" onclick="nxt()">م</div>
+<h1 class="r" style="--d:.4s">كيف تعمل منصة <mark>مِداد</mark></h1>
+<p class="lead r" style="--d:.7s">مساحة الأستاذ والمتعلم: كل ما يحتاجه الأستاذ في مكان واحد، وكل ما يحتاجه الطالب برابط واحد.</p>
+<div class="tags"><span class="tag r" style="--d:1.1s">أولاً: الأستاذ</span><span class="tag r" style="--d:1.3s">ثانياً: الطالب</span><span class="tag r" style="--d:1.5s">ثالثاً: المنصة</span></div>
+</div></section>
+
+<!-- 1 الفكرة -->
+<section class="slide" data-fade="1"><div class="box">
+<span class="stp r">الفكرة</span>
+<h2 class="r" style="--d:.1s">بدل التنقل بين دفاتر وجداول وتطبيقات متفرقة</h2>
+<div class="grid g2 tools">
+<div class="card r" style="--d:.4s"><i data-i="cal"></i> دفتر الحضور</div><div class="card r" style="--d:.55s"><i data-i="chart"></i> جداول النقط</div>
+<div class="card r" style="--d:.7s"><i data-i="file"></i> أوراق الأنشطة</div><div class="card r" style="--d:.85s"><i data-i="book"></i> ملفات الدروس</div></div>
+<div class="arr r" style="--d:1.2s"></div>
+<div class="card hot r" style="--d:1.5s;font-family:'Aref Ruqaa',serif;font-size:22px"><i data-i="pen"></i> مِداد: واجهة عربية واحدة</div>
+<p class="lead r" style="--d:1.9s;font-size:13px">اضغط «التالي» لتتلاشى الأدوات المتفرقة وتبقى مِداد.</p>
+</div></section>
+
+<!-- 2 الجزء الأول -->
+<section class="slide"><div class="box part">
+<div class="pn r">١</div>
+<span class="stp r" style="--d:.1s">الجزء الأول</span>
+<h1 class="r" style="--d:.2s">أولاً: <mark>الأستاذ</mark></h1>
+<p class="lead r" style="--d:.5s">من الدخول إلى تجهيز الدرس والنشاط ونشره ومتابعة النتائج.</p>
+<div class="tags"><span class="tag r" style="--d:.8s">الدخول</span><span class="tag r" style="--d:.95s">مساحة العمل</span><span class="tag r" style="--d:1.1s">توليد الأنشطة</span><span class="tag r" style="--d:1.25s">النشر</span><span class="tag r" style="--d:1.4s">المتابعة</span></div>
+</div></section>
+
+<!-- 3 دخول الأستاذ -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · الدخول</span>
+<h2 class="r" style="--d:.1s">يبدأ الأستاذ بحساب <mark>Google</mark></h2>
+<div class="card login r" style="--d:.4s"><div class="avatar"><i data-i="student"></i></div><div class="gbtn"><i data-i="lock"></i> الدخول بحساب Google</div><div class="ok"><i data-i="tick"></i> تم التحقق من الجلسة</div></div>
+<p class="lead r" style="--d:.8s">يتأكد النظام من هوية الأستاذ قبل أن يفتح له مساحته. ومن له حساب قديم يدخل به مرة واحدة ثم يربطه بحساب Google.</p>
+</div></section>
+
+<!-- 4 تسع صفحات -->
+<section class="slide" data-steps="9" id="sPages"><div class="box">
+<span class="stp r">الأستاذ · مساحة العمل</span>
+<h2 class="r" style="--d:.1s">تسع صفحات أساسية تغطي يوم الأستاذ</h2>
+<div class="grid g3" id="g9">
+<div class="card r" data-d="ملخص سريع لأقسامك وآخر نشاطك في نظرة واحدة" style="--d:.3s"><i data-i="home"></i>الرئيسية</div>
+<div class="card r" data-d="إنشاء الأقسام وتوليد رمز لكل قسم" style="--d:.4s"><i data-i="classes"></i>الأقسام</div>
+<div class="card r" data-d="قوائم الطلبة وبطاقة خاصة بكل طالب" style="--d:.5s"><i data-i="student"></i>الطلبة</div>
+<div class="card r" data-d="نصوص الدروس والملفات المرفقة" style="--d:.6s"><i data-i="book"></i>الدروس</div>
+<div class="card r" data-d="توليد التمارين وتعديلها ورفعها" style="--d:.7s"><i data-i="target"></i>الأنشطة</div>
+<div class="card r" data-d="اختبارات قصيرة لقياس المكتسبات" style="--d:.8s"><i data-i="check"></i>التقويمات</div>
+<div class="card r" data-d="تسجيل حضور وغياب كل حصة" style="--d:.9s"><i data-i="cal"></i>الحضور</div>
+<div class="card r" data-d="حفظ المحتوى لإعادة استخدامه لاحقاً" style="--d:1s"><i data-i="lib"></i>المكتبة</div>
+<div class="card r" data-d="نقاط وتسليمات ونتائج كل قسم" style="--d:1.1s"><i data-i="chart"></i>التقارير</div></div>
+<div class="gdesc" id="gdesc"><b></b><span></span></div>
+</div></section>
+
+<!-- 5 أدوات إضافية -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · أدوات إضافية</span>
+<h2 class="r" style="--d:.1s">وأدوات أخرى تكمل عمل الأستاذ</h2>
+<div class="grid g2">
+<div class="card r" style="--d:.3s"><i data-i="clock"></i><b>جدول التوقيت</b><small>حصص أسبوعية، ورفع صورة التوقيت أو البرنامج</small></div>
+<div class="card r" style="--d:.45s"><i data-i="bell"></i><b>الإعلانات والتصويت</b><small>إعلانات للقسم واستطلاعات وتعليقات</small></div>
+<div class="card r" style="--d:.6s"><i data-i="spark"></i><b>مساعد المراجعة</b><small>ألعاب وأسئلة لترسيخ الفهم من أي درس</small></div>
+<div class="card r" style="--d:.75s"><i data-i="home"></i><b>منصتي الشخصية</b><small>مهام وتذكيرات وجداول خاصة بالأستاذ</small></div></div>
+<p class="lead r" style="--d:1.2s">كلها في القائمة نفسها، وما لا يظهر في الشريط الرئيسي تجده تحت «المزيد».</p>
+</div></section>
+
+<!-- 6 توليد المحتوى -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · توليد المحتوى</span>
+<h2 class="r" style="--d:.1s">الأستاذ يضع الدرس، والذكاء الاصطناعي يجهّز التمارين</h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="file"></i><div>نص الدرس أو ملف أو صورة</div></div><div class="arr r" style="--d:.7s"></div>
+<div class="card node hot r" style="--d:1s"><i data-i="lock"></i><div>وسيط آمن<small>ينقل الدرس إلى الذكاء الاصطناعي، ومفاتيحه السرية لا تصل للواجهة</small></div></div><div class="arr r" style="--d:1.3s"></div>
+<div class="card node r" style="--d:1.6s"><i data-i="spark"></i><div>الذكاء الاصطناعي يجهّز التمارين</div></div><div class="arr r" style="--d:1.9s"></div>
+<div class="card node r" style="--d:2.2s"><i data-i="check"></i><div>تظهر للأستاذ للمراجعة والتعديل<div class="out" style="justify-content:flex-start"><span>أسئلة</span><span>أنشطة</span><span>تقويمات</span></div></div></div>
+</div></div></section>
+
+<!-- 7 يقترح ويقرر -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · توليد الأنشطة</span>
+<h2 class="r" style="--d:.1s">الذكاء الاصطناعي <mark>يقترح</mark>، والأستاذ هو من <mark>يقرر</mark></h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="spark"></i><div>اقتراح أولي<small>أسئلة وأجوبة</small></div></div><div class="arr r" style="--d:.8s"></div>
+<div class="card node hot r" style="--d:1.1s"><i data-i="pen"></i><div>تعديل يدوي كامل<small>صحّح صياغة، بدّل جواباً، احذف سؤالاً أو أضف آخر</small></div></div><div class="arr r" style="--d:1.5s"></div>
+<div class="card node r" style="--d:1.8s"><i data-i="target"></i><div>اختيار نوع النشاط<small>عادي · صح/خطأ · ربط بسهم · اختيار من متعدد · مختلط</small></div></div></div>
+</div></section>
+
+<!-- 8 النشر -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · النشر</span>
+<h2 class="r" style="--d:.1s">لا يراها الطالب حتى <mark>تقرر</mark></h2>
+<div class="tags"><span class="tag r" style="--d:.4s">عادي</span><span class="tag r" style="--d:.5s">صح / خطأ</span><span class="tag r" style="--d:.6s">ربط بسهم</span><span class="tag r" style="--d:.7s">اختيار من متعدد</span><span class="tag r" style="--d:.8s">مختلط</span></div>
+<div class="card pub r" style="--d:1.1s"><div style="text-align:right"><b>نشاط جديد</b><small>كل نشاط جديد يُحفظ «غير مرفوع»</small></div><div class="stw"><i>غير مرفوع</i><i>مرفوع للطلبة</i></div><div class="sw"></div></div>
+<p class="lead r" style="--d:1.5s">زر «رفع للطلبة» يفتح النشاط، وزر «إخفاء» يسحبه متى شئت. والخادم يلتزم بهذه القاعدة دائماً.</p>
+</div></section>
+
+<!-- 9 الأقسام والرموز -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · الأقسام</span>
+<h2 class="r" style="--d:.1s">لكل قسم رمزه، ولكل رمز <mark>بوابته</mark></h2>
+<div class="card hot codebox r" style="--d:.4s"><b>السنة الثانية ابتدائي: قسم ب</b><div class="code">A7K9</div>
+<div class="out"><span>رمز نصي</span><span>QR للمسح</span><span>قائمة الطلبة</span></div></div>
+<p class="lead r" style="--d:1s">يشارك الأستاذ الرمز أو الـ QR مع طلبته، ويستطيع تغيير شكل بطاقة القسم (ألوان ورسومات) ليراها الطالب في «أقسامي».</p>
+</div></section>
+
+<!-- 10 الإعلانات -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · الإعلانات والتصويت</span>
+<h2 class="r" style="--d:.1s">تواصل مع القسم دون تطبيق آخر</h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="bell"></i><div>الأستاذ ينشر إعلاناً أو استطلاعاً<small>لقسم معيّن</small></div></div><div class="arr r" style="--d:.8s"></div>
+<div class="card node hot r" style="--d:1.1s"><i data-i="student"></i><div>الطلبة يصوّتون ويعلّقون<small>من صفحة «أقسامي»</small></div></div><div class="arr r" style="--d:1.5s"></div>
+<div class="card node r" style="--d:1.8s"><i data-i="chart"></i><div>يتابع الأستاذ التصويت والتعليقات</div></div></div>
+</div></section>
+
+<!-- 11 الحضور والتقارير -->
+<section class="slide"><div class="box">
+<span class="stp r">الأستاذ · الحضور والتقارير</span>
+<h2 class="r" style="--d:.1s">تابع كل طالب وكل قسم</h2>
+<div class="rep r" style="--d:.4s"><div class="bars"><div><i style="--h:82%"></i><span>الحضور</span></div><div><i style="--h:64%"></i><span>النقاط</span></div><div><i style="--h:90%"></i><span>التسليمات</span></div><div><i style="--h:48%"></i><span>المراجعة</span></div></div></div>
+<div class="card r" style="--d:1.2s;text-align:right"><b>بطاقة الطالب</b>
+<div class="out" style="justify-content:flex-start"><span>حضور الحصص</span><span>مجموع النقاط</span><span>التسليمات</span><span>آخر نشاط</span><span>تقرير الأولياء</span></div></div>
+<p class="lead r" style="--d:1.6s;font-size:14.5px">الأعمدة للتوضيح فقط، وتظهر في المنصة أرقام قسمك الحقيقية. في «التسليمات» يضغط الأستاذ على اسم الطالب ليفتح بطاقته، ويُعدّ تقريراً أسبوعياً للأولياء.</p>
+</div></section>
+
+<!-- 12 الجزء الثاني -->
+<section class="slide"><div class="box part">
+<div class="pn r">٢</div>
+<span class="stp r" style="--d:.1s">الجزء الثاني</span>
+<h1 class="r" style="--d:.2s">ثانياً: <mark>الطالب</mark></h1>
+<p class="lead r" style="--d:.5s">كيف ينضم الطالب، وماذا يرى، وكيف يُصحَّح عمله ويراجع دروسه.</p>
+<div class="tags"><span class="tag r" style="--d:.8s">الانضمام</span><span class="tag r" style="--d:.95s">حل الأنشطة</span><span class="tag r" style="--d:1.1s">التصحيح</span><span class="tag r" style="--d:1.25s">ألعاب المراجعة</span></div>
+</div></section>
+
+<!-- 13 الانضمام -->
+<section class="slide"><div class="box">
+<span class="stp r">الطالب · الانضمام</span>
+<h2 class="r" style="--d:.1s">ينضم الطالب <mark>مرة واحدة</mark></h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="student"></i><div>يدخل ببوابة الطالب<small>Google أو اسم مستخدم وكلمة مرور</small></div></div><div class="arr r" style="--d:.8s"></div>
+<div class="card node r" style="--d:1.1s"><i data-i="key"></i><div>يكتب رمز القسم أو يمسح الـ QR<small>من هاتفه</small></div></div><div class="arr r" style="--d:1.5s"></div>
+<div class="card node hot r" style="--d:1.8s"><i data-i="home"></i><div>يجد أنشطة قسمه كلما رفع الأستاذ جديداً<small>دون إعادة إدخال الرمز</small></div></div></div>
+</div></section>
+
+<!-- 14 حل النشاط -->
+<section class="slide"><div class="box">
+<span class="stp r">الطالب · حل النشاط</span>
+<h2 class="r" style="--d:.1s">من رمز القسم إلى أول سؤال</h2>
+<div class="share">
+<div class="r" style="--d:.3s;text-align:center"><div class="qr" id="qr"></div><div style="margin-top:8px;font-weight:800;letter-spacing:2px;color:var(--gold)">الرمز: A7K9</div></div>
+<div class="phone r" style="--d:.8s"><div style="font-size:12px;color:var(--gold);font-weight:700">أقسامي &gt; نشاط جديد</div><div class="q">7 + 5 = ؟</div>
+<div class="opt bad">11</div><div class="opt good">12</div><div class="opt">13</div><div class="res">إجابة صحيحة</div></div></div>
+<p class="lead r" style="--d:1.4s">بعد الانضمام تظهر للطالب الأنشطة المرفوعة فقط، ويجيب عنها من هاتفه أو حاسوبه.</p>
+</div></section>
+
+<!-- 15 التصحيح -->
+<section class="slide" data-hook="pts"><div class="box">
+<span class="stp r">الطالب · التصحيح الآلي</span>
+<h2 class="r" style="--d:.1s">محاولة واحدة، وتصحيح <mark>على الخادم</mark></h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="student"></i><div>الطالب يرسل إجابته<small>محاولة واحدة للأنشطة التفاعلية</small></div></div><div class="arr r" style="--d:.8s"></div>
+<div class="card node hot r" style="--d:1.1s"><i data-i="lock"></i><div>الخادم يقارنها بمفتاح الإجابة<small>مفاتيح الإجابة محفوظة عنده ولا تصل للطالب</small></div></div><div class="arr r" style="--d:1.5s"></div>
+<div class="card node r" style="--d:1.8s"><i data-i="check"></i><div>إرسال النقاط<span class="pts" id="pts">0</span></div></div></div>
+</div></section>
+
+<!-- 16 ما يراه الطالب -->
+<section class="slide"><div class="box">
+<span class="stp r">الطالب · أقسامي</span>
+<h2 class="r" style="--d:.1s">صفحة «أقسامي» على نمط <mark>Classroom</mark></h2>
+<div class="grid g2">
+<div class="card r" style="--d:.3s"><i data-i="classes"></i><b>أقسامي</b><small>كل قسم بألوانه ورسمته، ويُفتح وحده</small></div>
+<div class="card r" style="--d:.45s"><i data-i="target"></i><b>الأنشطة</b><small>المرفوعة فقط من الأستاذ</small></div>
+<div class="card r" style="--d:.6s"><i data-i="bell"></i><b>الإعلانات</b><small>وتصويت وتعليقات</small></div>
+<div class="card r" style="--d:.75s"><i data-i="clock"></i><b>جدول التوقيت</b><small>حصص القسم وملفاته</small></div>
+<div class="card r" style="--d:.9s"><i data-i="file"></i><b>تسليم الأعمال</b><small>نصاً أو ملفاً حتى 4 ميغابايت</small></div>
+<div class="card r" style="--d:1.05s"><i data-i="chart"></i><b>نقاطي</b><small>نتائجه وتسليماته</small></div></div>
+</div></section>
+
+<!-- 17 المراجعة واللعب -->
+<section class="slide"><div class="box">
+<span class="stp r">الطالب · المراجعة واللعب</span>
+<h2 class="r" style="--d:.1s">المراجعة تتحول إلى <mark>لعبة</mark></h2>
+<div class="lanes r" style="--d:.4s"><div class="lane"><em>صح</em></div><div class="lane"><em>خطأ</em></div><div class="lane"><em>جواب</em></div><div class="runner"><i data-i="run"></i></div></div>
+<div class="r" style="font-size:13.5px;color:var(--mut);font-weight:700;--d:.6s">لعبة جري بثلاثة ممرات وأسئلتها من درسك</div>
+<div class="grid g2">
+<div class="card r" style="--d:.9s;flex-direction:row;justify-content:center"><i data-i="check"></i>صح / خطأ</div><div class="card r" style="--d:1.05s;flex-direction:row;justify-content:center"><i data-i="target"></i>إجابة من متعدد</div>
+<div class="card r span2" style="--d:1.2s;flex-direction:row;justify-content:center"><i data-i="spark"></i>بطاقات سريعة</div></div>
+<p class="lead r" style="--d:1.6s">تعمل بنص أو ملف أو صورة، وبأسئلة تجريبية دون إنترنت كخطة بديلة.</p>
+</div></section>
+
+<!-- 18 الجزء الثالث -->
+<section class="slide"><div class="box part">
+<div class="pn r">٣</div>
+<span class="stp r" style="--d:.1s">الجزء الثالث</span>
+<h1 class="r" style="--d:.2s">ثالثاً: <mark>المنصة</mark></h1>
+<p class="lead r" style="--d:.5s">ما يجري خلف الكواليس: المكوّنات، وحفظ البيانات، والعمل دون إنترنت، والأمان.</p>
+<div class="tags"><span class="tag r" style="--d:.8s">المكوّنات</span><span class="tag r" style="--d:.95s">التخزين</span><span class="tag r" style="--d:1.1s">دون اتصال</span><span class="tag r" style="--d:1.25s">الأمان</span></div>
+</div></section>
+
+<!-- 19 المكوّنات -->
+<section class="slide"><div class="box">
+<span class="stp r">المنصة · المكوّنات</span>
+<h2 class="r" style="--d:.1s">أربع قطع تعمل معاً</h2>
+<div class="grid g2">
+<div class="card tap r" data-info="web" role="button" tabindex="0" style="--d:.3s"><i data-i="laptop"></i><b>واجهة المتصفح</b><small>عربية RTL، تحفظ عملك على الجهاز</small></div>
+<div class="card tap r" data-info="supabase" role="button" tabindex="0" style="--d:.45s"><i data-i="lock"></i><b>Supabase</b><small>حساب الأستاذ والتحقق من الجلسة</small></div>
+<div class="card tap r" data-info="cf" role="button" tabindex="0" style="--d:.6s"><i data-i="db"></i><b>Cloudflare Pages وD1</b><small>دوال الخادم وقاعدة البيانات</small></div>
+<div class="card tap r" data-info="worker" role="button" tabindex="0" style="--d:.75s"><i data-i="spark"></i><b>Worker وGemini</b><small>وسيط آمن يولّد التمارين</small></div></div>
+<p class="lead r" style="--d:1.2s;font-size:14.5px">ملفات المرفقات الكبيرة ستحتاج لاحقاً ترحيلاً إلى مخزن ملفات منفصل (R2).</p>
+</div></section>
+
+<!-- 20 أين تحفظ البيانات -->
+<section class="slide"><div class="box">
+<span class="stp r">المنصة · خلف الكواليس</span>
+<h2 class="r" style="--d:.1s">أين تُحفظ بياناتك؟</h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="laptop"></i><div>جهازك<small>حفظ فوري على جهازك</small></div></div>
+<div class="sync r" style="--d:.7s"><i data-i="sync"></i> مزامنة عند الحفظ</div>
+<div class="card node hot r" style="--d:1s"><i data-i="gear"></i><div>خدمة المنصة<small>تستقبل إجابات الطلبة وتدير الأنشطة</small></div></div>
+<div class="sync r" style="--d:1.3s"><i data-i="sync"></i></div>
+<div class="card node r" style="--d:1.6s"><i data-i="db"></i><div>مخزن البيانات<small>أعمال الأستاذ ونتائج الطلبة والإجابات الصحيحة</small></div></div></div>
+<div class="tags"><span class="tag r" style="--d:2.1s">دخول آمن بحساب Google</span><span class="tag r" style="--d:2.3s">ذكاء اصطناعي يجهّز التمارين</span></div>
+</div></section>
+
+<!-- 21 دون اتصال -->
+<section class="slide"><div class="box">
+<span class="stp r">المنصة · وإذا ضعف الاتصال؟</span>
+<h2 class="r" style="--d:.1s">العمل لا يتوقف عند انقطاع الإنترنت</h2>
+<div class="flowc">
+<div class="card node r" style="--d:.4s"><i data-i="laptop"></i><div>الحفظ على جهازك أولاً<small>كل تعديل يُحفظ على جهاز الأستاذ فوراً</small></div></div>
+<div class="sync r" style="--d:.8s"><i data-i="sync"></i> عند عودة الاتصال</div>
+<div class="card node hot r" style="--d:1.1s"><i data-i="cloud"></i><div>نسخ على الإنترنت<small>تُنسخ أعمالك عند الحفظ لتجدها في أي مكان</small></div></div></div>
+<div class="tags"><span class="tag r" style="--d:1.6s">أسئلة تجريبية للألعاب دون إنترنت</span></div>
+<p class="lead r" style="--d:1.9s">فتبقى الألعاب والمراجعة متاحة حتى لو تعذّر توليد أسئلة جديدة بالذكاء الاصطناعي.</p>
+</div></section>
+
+<!-- 22 الحلقة كاملة -->
+<section class="slide"><div class="box">
+<h2 class="r">الحلقة كاملة</h2>
+<div class="tags"><span class="tag r" style="--d:.3s">الأستاذ يجهّز</span><span class="tag r" style="--d:.45s">الطالب يتعلم</span><span class="tag r" style="--d:.6s">المنصة تحفظ وتحمي</span></div>
+<div class="tags"><span class="tag r" style="--d:.8s">يدخل الأستاذ</span><span class="tag r" style="--d:.9s">يحضّر الدرس</span><span class="tag r" style="--d:1s">يولّد نشاطاً</span><span class="tag r" style="--d:1.1s">يرفعه</span><span class="tag r" style="--d:1.2s">ينضم الطالب ويجيب</span><span class="tag r" style="--d:1.3s">تصحيح ونقاط</span><span class="tag r" style="--d:1.4s">تقارير</span></div>
+<p class="lead r" style="--d:1.7s">وقت أقل في التحضير والتصحيح، ووقت أكثر للتعليم.</p>
+<div class="card hot r" style="--d:2s;font-family:'Aref Ruqaa',serif;font-size:30px;padding:16px">مِداد</div>
+<button id="again" class="r" style="--d:2.3s"><i data-i="redo"></i> إعادة العرض</button>
+</div></section>
+
+<div id="nav"><button id="nx" onclick="nxt()">التالي ›</button><div id="cnt"></div><button id="pv" onclick="prv()">‹ رجوع</button></div>
+
+<div class="ov" id="im"><div class="bx"><div class="hd"><h3><span id="imt"></span><small id="imd"></small></h3><button id="imx" aria-label="إغلاق">✕</button></div><div class="tabs2"><button data-t="about" aria-selected="true">ما هو؟</button><button data-t="role" aria-selected="false">دوره في مِداد</button></div><div class="pane" id="imp"></div></div></div>
+
+<script>
+(function(){
+function ico(root){[].forEach.call(root.querySelectorAll('i[data-i]'),function(e){e.outerHTML='<svg class="ic"><use href="#'+e.dataset.i+'"/></svg>'})}
+ico(document);
+var S=[].slice.call(document.querySelectorAll('.slide')),cur=-1,step=-1,stepTm,ptsTm,
+ cnt=document.getElementById('cnt'),prog=document.querySelector('#prog i'),
+ AR=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
+/* QR decor */
+var q=document.getElementById('qr'),h='';for(var n=0;n<49;n++){var c=(n%7<2&&n<14)||(n%7>4&&n<14)||(n%7<2&&n>34);h+=(c||Math.sin(n*12.9898)>0.1)?'<i style="--n:'+n+'"></i>':'<i style="--n:'+n+';background:transparent"></i>'}q.innerHTML=h;
+/* pages steps */
+var cards=[].slice.call(document.querySelectorAll('#g9 .card')),gd=document.getElementById('gdesc');
+function setStep(k){step=k;cards.forEach(function(e,j){e.classList.toggle('hl',j===k)});var on=k>=0&&cards[k];gd.classList.toggle('on2',!!on);if(on){gd.firstChild.textContent=cards[k].textContent.trim();gd.lastChild.textContent=cards[k].dataset.d}}
+cards.forEach(function(e,j){e.onclick=function(){clearInterval(stepTm);setStep(j)}});
+function autoStep(){clearInterval(stepTm);stepTm=setInterval(function(){if(step<cards.length-1)setStep(step+1);else clearInterval(stepTm)},1700)}
+/* points counter */
+function counter(){var el=document.getElementById('pts'),v=0;clearInterval(ptsTm);clearTimeout(ptsTm);el.textContent=0;ptsTm=setTimeout(function(){ptsTm=setInterval(function(){v++;el.textContent=v;if(v>=10)clearInterval(ptsTm)},110)},2200)}
+function go(n){
+ if(n<0||n>=S.length)return;cur=n;
+ S.forEach(function(s,i){s.classList.remove('faded');s.classList.toggle('on',i===n)});
+ clearInterval(stepTm);step=-1;setStep(-1);
+ if(S[n].id==='sPages'){stepTm=setTimeout(function(){setStep(0);autoStep()},1600)}
+ if(S[n].dataset.hook==='pts')counter();
+ cnt.innerHTML='<b>'+AR(n+1)+'</b> / '+AR(S.length);
+ prog.style.width=((n+1)/S.length*100)+'%';
+ document.getElementById('pv').disabled=n===0;document.getElementById('nx').disabled=n===S.length-1;
+}
+window.nxt=function(){
+ var s=S[cur];
+ if(s.dataset.fade&&!s.classList.contains('faded')){s.classList.add('faded');return}
+ if(s.id==='sPages'&&step<cards.length-1){clearInterval(stepTm);setStep(step+1);return}
+ go(cur+1)};
+window.prv=function(){
+ if(S[cur].id==='sPages'&&step>0){clearInterval(stepTm);setStep(step-1);return}
+ go(cur-1)};
+document.getElementById('again').onclick=function(){go(0)};
+/* overlays */
+var INFO={
+web:{t:'واجهة المتصفح',d:'ما يراه الأستاذ والطالب',about:'<p>واجهة عربية تُكتب من اليمين إلى اليسار وتعمل داخل المتصفح، ولا تحتاج تثبيت برنامج. تعمل على الهاتف والحاسوب.</p>',role:'<p>تحفظ كل تعديل على جهاز الأستاذ فوراً، فيستمر العمل مع ضعف الاتصال، ثم تُزامَن النسخة مع الخدمة عند الحفظ.</p>'},
+supabase:{t:'Supabase',d:'الحسابات وتسجيل الدخول',about:'<p>خدمة تمنح التطبيق خلفية جاهزة: نظام حسابات وتسجيل دخول وقاعدة بيانات PostgreSQL.</p>',role:'<p>في هذه المرحلة هي المسؤولة عن حساب الأستاذ (Google) والتحقق من جلسته. أما بيانات مساحة العمل وسجلات الطلبة المنشورة فتُحفظ في D1.</p>'},
+cf:{t:'Cloudflare Pages وD1',d:'الاستضافة والدوال وقاعدة البيانات',about:'<p><b>Pages</b> تنشر الموقع وتشغّل دوال الخادم، و<b>D1</b> قاعدة بيانات SQL تعمل على شبكة Cloudflare.</p>',role:'<p>تستقبل مزامنة مساحة الأستاذ، وتعرض للطلبة الأنشطة المرفوعة فقط، وتصحّح إجاباتهم على الخادم، وتحتفظ بمفاتيح الإجابة بعيداً عن الطالب.</p>'},
+worker:{t:'Worker وGemini',d:'وسيط توليد التمارين',about:'<p><b>Worker</b> برنامج صغير يعمل على Cloudflare، يتلقى الطلبات من المنصة ويكلّم نموذج الذكاء الاصطناعي نيابة عنها.</p>',role:'<p>يستقبل نص الدرس ويطلب من النموذج توليد الأسئلة بالأنواع المختلفة. المفاتيح السرية تبقى عنده، فلا توضع في ملفات الواجهة.</p>'}};
+var im=document.getElementById('im'),imp=document.getElementById('imp'),tb=im.querySelectorAll('.tabs2 button'),icur;
+function imShow(t){imp.innerHTML=INFO[icur][t];[].forEach.call(tb,function(b){b.setAttribute('aria-selected',b.dataset.t===t?'true':'false')})}
+[].forEach.call(tb,function(b){b.onclick=function(){imShow(b.dataset.t)}});
+function closeAll(){im.classList.remove('open')}
+document.getElementById('imx').onclick=closeAll;
+im.addEventListener('click',function(e){if(e.target===im)closeAll()});
+[].forEach.call(document.querySelectorAll('.tap'),function(n){
+ function open(){var k=n.dataset.info;icur=k;document.getElementById('imt').textContent=INFO[k].t;document.getElementById('imd').textContent=INFO[k].d;imShow('about');im.classList.add('open')}
+ n.onclick=open;n.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});
+document.addEventListener('keydown',function(e){if(im.classList.contains('open')){if(e.key==='Escape')closeAll();return}if(e.key==='ArrowLeft'||e.key===' ')nxt();if(e.key==='ArrowRight')prv()});
+go(0);
+})();
+</script>
+</body>
+</html>
