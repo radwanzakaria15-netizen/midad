@@ -22,7 +22,7 @@ export async function onRequestGet({request,env}){
   const on=await isOn(env);
   if(new URL(request.url).searchParams.has('admin'))return page(adminForm(on));
   if(on)return new Response(null,{status:302,headers:{Location:TARGET,'Cache-Control':'no-store'}});
-  return page('<h2>المنصة غير مفعّلة بعد</h2><p>أعد مسح الرمز لاحقاً.</p>');
+  return page('<h2 onclick="this.n=(this.n||0)+1;if(this.n>4)location.href=location.pathname+\'?admin\'" style="user-select:none">المنصة غير مفعّلة بعد</h2><p>أعد مسح الرمز لاحقاً.</p>');
 }
 
 export async function onRequestPost({request,env}){
