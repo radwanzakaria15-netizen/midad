@@ -40,6 +40,13 @@ async function modeOf(env,classId){
   const m=r?(JSON.parse(r.data||"{}").mode):"";
   return MODES.includes(m)?m:"passkey";
 }
+async function authorizedStudent(request,env,code){
+  const p=await who(env,code);
+  if(!p)return null;
+  const ids=await teacherClasses(request);
+  if(!ids||!ids.includes(String(p.student.classId||"")))return null;
+  return p;
+}
 async function newChallenge(env,extra){
   await Q(env,"DELETE FROM "+T+" WHERE type='challenge' AND created<?",new Date(Date.now()-10*60000).toISOString()).run();
   const id=rnd(12),challenge=rnd(32);
@@ -149,13 +156,13 @@ export async function onRequestPost({request,env}){
 
     if(b.passkey){
       const a=b.passkey;
-      if(a.step==="options"){                                   // بدء حفظ البصمة (الطالب يملك المعرّف)
-        const p=await who(env,a.code);if(!p)return J({error:"معرّف غير صالح"},401);
+      if(a.step==="options"){                                   // بدء حفظ البصمة: يلزم إثبات أن الطالب ضمن مساحة الأستاذ
+        const p=await authorizedStudent(request,env,a.code);if(!p)return J({error:"تعذر التحقق من الطالب أو أن القسم لا يتبع حساب الأستاذ."},403);
         const c=await newChallenge(env,{studentId:p.student.id});
         return J({...c,rpId,userId:b64u(utf8(String(p.student.id).slice(0,60))),userName:p.student.name||"طالب"});
       }
       if(a.step==="register"){
-        const p=await who(env,a.code);if(!p)return J({error:"معرّف غير صالح"},401);
+        const p=await authorizedStudent(request,env,a.code);if(!p)return J({error:"تعذر التحقق من الطالب أو أن القسم لا يتبع حساب الأستاذ."},403);
         const ch=await takeChallenge(env,a.challengeId);
         if(!ch||ch.studentId!==p.student.id)return J({error:"انتهت صلاحية الطلب، أعد المحاولة."},400);
         if(!clientData(a.clientDataJSON,"webauthn.create",ch.challenge,origin))return J({error:"تعذر التحقق من البصمة."},400);
