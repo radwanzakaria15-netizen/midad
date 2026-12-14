@@ -1,0 +1,119 @@
+/* ==========================================================
+   مِداد — هيكلة «المطوية»: ألواح متجاورة، أبيض وفيروزي
+   ملف شكلي فقط. لإرجاع الشكل السابق احذف سطر ربطه في index.html
+   ========================================================== */
+html:root body{--br:#36aaa6;--br-d:#1f817f;--br-soft:#e6f5f4;--br-line:#cfe8e6;--br-paper:#fff;--br-ink:#173c3d;--br-mute:#5f7f80}
+html:root body.student-mode{--br:#3f86c4;--br-d:#2a649a;--br-soft:#e8f1fa;--br-line:#cfe0f0;--br-ink:#172f45;--br-mute:#5d7389}
+html:root body.midad-night{--br:#2b8f8b;--br-d:#1c6a68;--br-soft:#1d2f2d;--br-line:#2c4744;--br-paper:#16231f;--br-ink:#e7f4f2;--br-mute:#9bbbb7}
+html:root body.midad-night.student-mode{--br:#3a76ad;--br-d:#285785;--br-soft:#1b2a3b;--br-line:#2a3d54;--br-paper:#162230;--br-ink:#e8f0fa;--br-mute:#93a7bf}
+html:root body:not(.midad-night){background:#dfe3e4!important}
+
+/* ---------- الشريط العلوي ---------- */
+html:root body .topbar{background:var(--br-paper)!important;border-bottom:4px solid var(--br)!important;box-shadow:0 8px 20px -14px #0005!important}
+html:root body .brand-mark{border-radius:50%!important;background:var(--br)!important;color:#fff!important;box-shadow:0 0 0 3px var(--br-paper),0 0 0 5px var(--br)!important}
+html:root body .brand-name{color:var(--br-d)!important}
+html:root body.midad-night .brand-name{color:var(--br-ink)!important}
+
+/* ---------- الحاسوب: القائمة الجانبية تصير شريط ألواح أفقياً ---------- */
+@media(min-width:761px){
+ html:root body:not(.midad-personal-mode) .shell{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;max-width:1340px;padding-top:18px!important}
+ html:root body .sidebar{position:static!important;width:auto!important;height:auto!important;min-height:0!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch;justify-content:center;gap:6px!important;overflow:visible!important;padding:8px!important;background:var(--br)!important;border-radius:6px 6px 26px 26px!important;box-shadow:0 14px 26px -18px #0007!important}
+ html:root body .sidebar .side-heading,html:root body .sidebar .nav-label,html:root body .sidebar .side-bottom{display:none!important}
+ html:root body .sidebar .nav{display:contents!important}
+ html:root body .sidebar .nav button,html:root body .sidebar .simple-more-toggle{width:auto!important;min-height:42px!important;margin:0!important;padding:7px 12px!important;gap:8px!important;font-size:14px!important;border-radius:12px!important;color:#fff!important;background:transparent;box-shadow:none!important;transform:none!important;white-space:nowrap}
+ html:root body .sidebar .nav button:hover{background:#ffffff2e!important}
+ html:root body .sidebar .nav button.active{background:#fff!important;color:var(--br-d)!important;font-weight:900}
+ html:root body .sidebar .ni{background:none!important;box-shadow:none!important;width:20px!important;height:20px!important;color:inherit!important}
+ html:root body .sidebar .ni svg{stroke:currentColor}
+}
+
+/* ---------- ترويسة الصفحة: لوح فيروزي بقصّة مائلة ---------- */
+html:root body main .page-head{position:relative;overflow:hidden;background:var(--br)!important;color:#fff;padding:20px 24px!important;margin:0 0 16px!important;border-radius:6px 6px 34px 6px}
+html:root body main .page-head::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:#ffffff1f;clip-path:polygon(0 0,62% 0,100% 100%,0 100%);pointer-events:none}
+html:root body main .page-head>*{position:relative;z-index:1}
+html:root body main .page-head h1,html:root body main .page-head p,html:root body main .page-head .eyebrow{color:#fff!important}
+html:root body main .page-head .eyebrow{background:none!important;padding:0!important}
+html:root body main .page-head .btn{background:#fff!important;color:var(--br-d)!important;border:0!important}
+
+/* ---------- الألواح والبطاقات ---------- */
+html:root body main .card,html:root body main .item-card,html:root body main .stat,html:root body main .table-wrap,html:root body main .empty{background:var(--br-paper)!important;border:1px solid var(--br-line)!important;border-radius:6px!important;box-shadow:0 14px 22px -18px #0006!important}
+html:root body main .item-card{position:relative;overflow:hidden;border-top:8px solid var(--br)!important;border-bottom-left-radius:28px!important}
+html:root body main .empty{border-style:dashed!important}
+html:root body main .section-title{border-bottom:2px solid var(--br);padding-bottom:9px}
+html:root body main .section-title h3{color:var(--br-d)!important;font-weight:900}
+html:root body.midad-night main .section-title h3{color:var(--br-ink)!important}
+html:root body main th{background:var(--br)!important;color:#fff!important}
+html:root body main .btn.primary{background:var(--br-d)!important;color:#fff!important}
+html:root body .modal{border-radius:6px 6px 30px 6px!important;border-top:10px solid var(--br)!important}
+
+/* ---------- مربعات الاختصارات على هيئة صور المطوية ---------- */
+html:root body main .quick-grid{gap:10px!important}
+html:root body main .quick{display:flex!important;flex-direction:column;align-items:stretch!important;padding:0!important;overflow:hidden;text-align:center!important;background:var(--br-soft)!important;border:3px solid var(--br-paper)!important;outline:1px solid var(--br-line);border-radius:10px!important;box-shadow:none!important}
+html:root body main .quick .qico{margin:14px auto!important;background:var(--br-paper)!important;color:var(--br-d)!important;border-radius:50%!important;width:48px!important;height:48px!important}
+html:root body main .quick .qico svg{stroke:currentColor}
+html:root body main .quick b{background:var(--br);color:#fff!important;padding:6px 4px;margin-top:auto}
+html:root body main .quick small{display:none!important}
+
+/* ---------- الرئيسية: ثلاثة ألواح كالمطوية المفتوحة ---------- */
+html:root body main:has(>.hero) .page-head{text-align:right}
+/* لوح الغلاف */
+html:root body main>.hero{display:flex!important;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:14px;margin:0!important;padding:0!important;overflow:hidden;background:var(--br-paper)!important;border:1px solid var(--br-line)!important;border-radius:6px!important;box-shadow:0 14px 22px -18px #0006!important}
+html:root body main>.hero::before,html:root body main>.hero::after{content:""!important;display:block!important;position:static!important;width:100%!important;height:30px!important;flex:none;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--br)!important}
+html:root body main>.hero::before{order:-1;clip-path:polygon(0 0,100% 0,100% 100%,0 35%)}
+html:root body main>.hero::after{order:9;clip-path:polygon(0 0,100% 65%,100% 100%,0 100%)}
+html:root body main>.hero .hero-art{display:flex!important;order:0;min-height:0!important}
+html:root body main>.hero .paper-stack{transform:none!important;width:118px!important;height:118px!important;filter:none!important}
+html:root body main>.hero .paper-stack span{display:none!important}
+html:root body main>.hero .paper-stack span:last-child{display:grid!important;place-items:center;position:absolute;inset:0!important;transform:none!important;border-radius:50%!important;background:var(--br-soft)!important;border:6px solid var(--br)!important;color:var(--br-d)!important;font-size:30px!important;font-weight:900}
+html:root body main>.hero .hero-copy{order:1;padding:0 18px}
+html:root body main>.hero .hero-kicker{color:var(--br-mute)!important;background:none!important}
+html:root body main>.hero h2{color:var(--br-d)!important;font-size:25px!important;line-height:1.55!important;margin:8px 0!important;text-shadow:none!important}
+html:root body.midad-night main>.hero h2{color:var(--br-ink)!important}
+html:root body main>.hero p{color:var(--br-mute)!important;margin:0 auto 12px!important}
+html:root body main>.hero .hero-actions{justify-content:center}
+html:root body main>.hero .hero-actions .btn{background:var(--br-soft)!important;color:var(--br-d)!important;border:1px solid var(--br-line)!important}
+html:root body main>.hero .hero-actions .btn.primary{background:var(--br)!important;color:#fff!important;width:100%}
+html:root body.midad-night main>.hero .hero-actions .btn:not(.primary){color:var(--br-ink)!important}
+/* الإحصاءات: دوائر كشعارات المطوية */
+html:root body main>.stats{margin:0!important;gap:10px!important}
+html:root body main>.stats .stat{flex-direction:column;text-align:center;gap:7px!important;padding:14px 8px!important}
+html:root body main>.stats .stat-icon{border-radius:50%!important;background:var(--br)!important;color:#fff!important;box-shadow:0 0 0 3px var(--br-paper),0 0 0 4px var(--br)!important}
+html:root body main>.stats .stat-icon svg{stroke:currentColor}
+
+@media(min-width:1080px){
+ html:root body main:has(>.hero){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 3px;align-items:stretch;align-content:start}
+ html:root body main:has(>.hero)>*{grid-column:1/-1}
+ html:root body main:has(>.hero)>.page-head{order:-2}
+ html:root body main:has(>.hero)>.hero{grid-column:1;order:-1}
+ html:root body main:has(>.hero)>.grid-two{display:contents!important}
+ html:root body main:has(>.hero)>.grid-two>.card{grid-column:auto;order:-1;margin:0!important}
+ html:root body main:has(>.hero)>.grid-two>.card:only-child{grid-column:2/-1}
+ /* اللوح الأخير فيروزي مصمت مثل لوح «الرؤية والرسالة» */
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2){background:var(--br)!important;color:#fff}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) :is(h3,p,b,small,.text-link){color:#fff!important}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .section-title{border-color:#fff}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .list-row{border-color:#ffffff45!important;background:transparent!important}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .mini-icon{background:#fff!important;color:var(--br-d)!important}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .empty{background:#ffffff1f!important;border-color:#ffffff80!important}
+ html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .empty *{color:#fff!important}
+ html:root body main:has(>.hero)>.stats{margin-top:14px!important}
+}
+@media(max-width:1079px){html:root body main>.hero{margin-bottom:14px!important}html:root body main>.stats{margin-bottom:14px!important}}
+
+/* ---------- الهاتف ---------- */
+@media(max-width:760px){
+ html:root body main .page-head{padding:15px 16px!important;border-radius:6px 6px 26px 6px}
+ html:root body .mobile-nav{border-top:4px solid var(--br)!important}
+ html:root body .mobile-nav button.active{color:var(--br-d)!important}
+ html:root body .mobile-nav button.active span{background:var(--br)!important;color:#fff!important}
+ html:root body.midad-night .mobile-nav button.active{color:var(--br-ink)!important}
+}
+
+/* ---------- ضبط دقيق ---------- */
+@media(min-width:761px){
+ html:root body .sidebar .nav button,html:root body .sidebar .simple-more-toggle{padding:7px 9px!important;gap:6px!important;font-size:13px!important}
+}
+html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .empty .btn{background:#fff!important;color:var(--br-d)!important}
+html:root body main:has(>.hero)>.grid-two>.card:nth-child(2) .empty .btn *{color:var(--br-d)!important}
+html:root body main .task-kind-card{border-radius:6px 6px 6px 28px!important;border:1px solid var(--br-line)!important;border-top:8px solid var(--br)!important;box-shadow:0 14px 22px -18px #0006!important}
+html:root body.midad-night main .quick .qico,html:root body.midad-night main>.hero .paper-stack span:last-child{color:#bfeee9!important}
