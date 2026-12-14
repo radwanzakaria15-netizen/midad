@@ -108,17 +108,55 @@ let st={turnMode:(function(){try{return localStorage.getItem("midad_play_turn")=
 function loadSaved(){try{const t=localStorage.getItem(KEY);return t?normalizeSet(JSON.parse(t)):null}catch(_){return null}}
 function saveSet(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}}
 /* مكتبة المجموعات: كل مجموعة تُنشأ تبقى محفوظة (آخر 40) */
-const LIB="midad_play_lib",LIB_MAX=40;
+const LIB="midad_play_lib",LIB_MAX=40,LIB_SYNC_BYTES=250000,LIB_DEL_MAX=200;
+/* المكتبة تُحفظ في ذاكرة الجهاز (LIB) وأيضاً داخل مساحة العمل db.playLib، فتنتقل مع حساب جوجل إلى كل الأجهزة.
+   المحذوفات تُسجَّل في db.playLibDel كي لا تعود من جهاز آخر. */
+function dbRef(){try{return typeof db!=="undefined"&&db&&typeof db==="object"?db:null}catch(_){return null}}
+function libClean(a){
+  return arr(a).map(e=>{try{return e&&e.id?{id:String(e.id),at:Number(e.at)||0,set:normalizeSet(e.set)}:null}catch(_){return null}}).filter(Boolean);
+}
+function libLocal(){
+  try{const l=JSON.parse(localStorage.getItem(LIB)||"[]");return libClean(l)}catch(_){return []}
+}
+function libMerge(...lists){
+  const m=new Map();
+  lists.forEach(l=>libClean(l).forEach(e=>{const o=m.get(e.id);if(!o||e.at>=o.at)m.set(e.id,e)}));
+  return Array.from(m.values()).sort((a,b)=>b.at-a.at);
+}
+function libTrim(l){
+  const out=[];let size=0;
+  for(const e of l.slice(0,LIB_MAX)){const n=JSON.stringify(e).length;if(out.length&&size+n>LIB_SYNC_BYTES)break;out.push(e);size+=n}
+  return out;
+}
+function libMirror(l,dead){
+  const d=dbRef();if(!d)return;
+  const nextLib=libTrim(l),nextDel=Array.from(new Set(arr(dead))).slice(-LIB_DEL_MAX);
+  if(JSON.stringify(d.playLib||[])===JSON.stringify(nextLib)&&JSON.stringify(d.playLibDel||[])===JSON.stringify(nextDel))return;
+  d.playLib=nextLib;d.playLibDel=nextDel;
+  try{if(typeof save==="function")save()}catch(_){}
+}
 function libLoad(){
-  let l=[];
-  try{l=JSON.parse(localStorage.getItem(LIB)||"[]");if(!Array.isArray(l))l=[]}catch(_){l=[]}
-  l=l.map(e=>{try{return e&&e.id?{id:String(e.id),at:Number(e.at)||0,set:normalizeSet(e.set)}:null}catch(_){return null}}).filter(Boolean);
+  const d=dbRef(),dead=new Set(d?arr(d.playLibDel).map(String):[]);
+  let l=libMerge(libLocal(),d?d.playLib:[]).filter(e=>!dead.has(e.id)).slice(0,LIB_MAX);
   if(!l.length){const old=loadSaved();if(old&&!old.demo){l=[{id:"l"+Date.now().toString(36),at:Date.now(),set:old}];libSave(l)}}
+  else if(d)libMirror(l,d.playLibDel);
   return l;
 }
-function libSave(l){try{localStorage.setItem(LIB,JSON.stringify(l))}catch(_){}}
+function libSave(l,dead){
+  try{localStorage.setItem(LIB,JSON.stringify(l))}catch(_){}
+  const d=dbRef();libMirror(l,dead||(d?d.playLibDel:[]));
+}
 function libAdd(s){if(!s||s.demo)return null;const l=libLoad(),e={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),set:s};l.unshift(e);libSave(l.slice(0,LIB_MAX));return e.id}
-function libDel(id){libSave(libLoad().filter(e=>e.id!==id))}
+function libDel(id){const d=dbRef();libSave(libLoad().filter(e=>e.id!==id),(d?arr(d.playLibDel):[]).concat(id))}
+/* تُستدعى عند تسجيل الدخول: تضيف مجموعات هذا الجهاز إلى مساحة العمل قبل دمجها مع السحابة */
+function libAttach(ws){
+  if(!ws||typeof ws!=="object")return ws;
+  const dead=new Set(arr(ws.playLibDel).map(String));
+  ws.playLib=libTrim(libMerge(libLocal(),ws.playLib).filter(e=>!dead.has(e.id)));
+  ws.playLibDel=Array.from(dead);
+  return ws;
+}
+window.MidadPlay.attachLib=libAttach;
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString("ar",{day:"numeric",month:"short"})}catch(_){return""}};
 function libHTML(){
   const l=libLoad();if(!l.length)return "";

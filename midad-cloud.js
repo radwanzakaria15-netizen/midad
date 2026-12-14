@@ -9,8 +9,12 @@
     if(local?.teacher&&local.teacher!=='الأستاذ')merged.teacher=local.teacher;
     if(local?.school)merged.school=local.school;
     if(local?.year&&local.year!=='2026 / 2027')merged.year=local.year;
-    const keys=['classes','students','lessons','activities','assessments','attendance','resources','grades','experiences','schedule','classNotes','announcements'];
+    const keys=['classes','students','lessons','activities','assessments','attendance','resources','grades','experiences','schedule','classNotes','announcements','playLib'];
     for(const key of keys){const a=Array.isArray(remote?.[key])?remote[key]:[],b=Array.isArray(local?.[key])?local[key]:[],map=new Map();a.forEach((v,i)=>map.set(v?.id||'remote-'+key+'-'+i,v));b.forEach((v,i)=>map.set(v?.id||'local-'+key+'-'+i,v));merged[key]=Array.from(map.values())}
+    /* المحذوفات من مكتبة الألعاب: اتحاد القائمتين، ثم إزالة ما حُذف من أي جهاز */
+    const dead=new Set([...(Array.isArray(remote?.playLibDel)?remote.playLibDel:[]),...(Array.isArray(local?.playLibDel)?local.playLibDel:[])].map(String));
+    merged.playLibDel=Array.from(dead).slice(-200);
+    if(Array.isArray(merged.playLib))merged.playLib=merged.playLib.filter(e=>!dead.has(String(e?.id)));
     return merged;
   };
   async function token(){
@@ -31,6 +35,8 @@
   window.midadCloudLoadWorkspace=async(user,localWorkspace)=>{
     activeUser=user;loading=true;
     try{
+      /* أضف مجموعات الألعاب المحفوظة على هذا الجهاز إلى مساحة العمل ليرفعها الحساب */
+      try{window.MidadPlay&&window.MidadPlay.attachLib&&window.MidadPlay.attachLib(localWorkspace)}catch(_){}
       let remote;try{remote=await api('/api/workspace')}catch(error){if(error.status!==404)throw error}
       let result;
       if(!remote?.workspace){result=clone(localWorkspace);await writeCloud(result);if(typeof window.toast==='function')window.toast('تم إنشاء مساحة عملك على Cloudflare.')}

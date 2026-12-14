@@ -359,7 +359,7 @@ html body #midadWelcome .midad-welcome-settings{background:none;border:0;color:#
 <script src="./midad-student-classes.js?v=20261210-retry-1"></script>
 <script>
 let KEY='midad_workspace_v3';
-const defaults={teacher:'الأستاذ',school:'',year:'2026 / 2027',aiEndpoint:'https://hidden-boat-c81b.radwanzakaria15.workers.dev/',classes:[],students:[],lessons:[],activities:[],assessments:[],attendance:[],resources:[],grades:[]};
+const defaults={teacher:'الأستاذ',school:'',year:'2026 / 2027',aiEndpoint:'https://hidden-boat-c81b.radwanzakaria15.workers.dev/',classes:[],students:[],lessons:[],activities:[],assessments:[],attendance:[],resources:[],grades:[],playLib:[],playLibDel:[]};
 const BIG='midad_idb:';let pendingKey='',bigQueue=Promise.resolve();
 let db=load(),page='home',board=null,boardCtx=null,boardDrawing=false,boardTool='pen',boardColor='#563829',boardSize=4,boardHistory=[];
 function parseWorkspace(raw){try{const saved=Object.assign({},defaults,JSON.parse(raw||'{}'));if(!saved.aiEndpoint)saved.aiEndpoint=defaults.aiEndpoint;purgeAlphabetSong(saved);return saved}catch(e){return {...defaults}}}
@@ -789,7 +789,7 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./attendance.js?v=20261207-fix-2"></script>
 <script src="./desk-dash.js?v=20261209-dash-1"></script>
 <script src="./revision.js?v=20261210-revision-save-1"></script>
-<script src="./play.js?v=20261210-play-7"></script>
+<script src="./play.js?v=20261214-play-sync-1"></script>
 <script src="./source-chunker.js?v=sentence-chunks-20261129-1"></script>
 <script src="./source-summary-view.js?v=summary-review-approval-20261202-1"></script>
 <script src="./sections.js?v=20261209-compact-form-1"></script>
@@ -801,7 +801,7 @@ if(pendingKey)hydrate().then(ok=>{if(ok)render()});
 <script src="./midad-grades.js?v=20261113-grades-publish"></script>
 <script src="./midad-class-grades.js?v=20261113-grade-grouping-refresh-1"></script>
 <script src="./midad-schedule-manager.js?v=20261207-img-1"></script>
-<script src="./qr-lib.js?v=20261204-qr-1"></script><script src="./midad-join.js?v=20261208-leave-1"></script><script src="./midad-cloud.js?v=20261118-cloud-sync-refresh-1"></script>
+<script src="./qr-lib.js?v=20261204-qr-1"></script><script src="./midad-join.js?v=20261208-leave-1"></script><script src="./midad-cloud.js?v=20261214-cloud-playlib-1"></script>
 <script src="./supabase-auth.js?v=20261213-back-1"></script>
 <script src="./experience.js?v=20261123-custom-level-1"></script>
 <script src="./midad-interaction.js?v=20261209-subs-fast-1"></script>
