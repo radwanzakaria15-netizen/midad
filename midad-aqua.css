@@ -432,3 +432,77 @@ html:root body.midad-authenticated.midad-customizing .quick:hover{transform:none
 html:root body.midad-authenticated .stat:hover .stat-icon,
 html:root body.midad-authenticated .stat:active .stat-icon,
 html:root body.midad-authenticated .stat:focus-within .stat-icon{transform:translateX(-50%) !important}
+
+/* ==========================================================================
+   تنعيم الرئيسية: بطاقة الترحيب، اختصارات «ابدأ عملاً جديداً»، وبطاقات الإحصائيات
+   أصغر وأكثر أناقة (نفس الألوان والهوية، حجم وظلال أخف)
+   ========================================================================== */
+
+/* ---- بطاقة مِداد (الترحيب) ---- */
+html:root body.midad-authenticated .hero{
+  padding:26px 18px 18px !important;gap:4px;border-radius:22px !important;
+  background:linear-gradient(180deg,#fff,#f4fbfa) !important;
+  box-shadow:0 8px 22px -12px rgba(6,79,73,.28) !important;
+}
+html:root body.midad-authenticated .hero::after{display:none !important}
+html:root body.midad-authenticated .hero::before{height:5px !important;clip-path:none !important;border-radius:22px 22px 0 0;top:0;bottom:auto;
+  background:linear-gradient(90deg,#7fe2d8,#169a90 55%,#055049) !important}
+html:root body.midad-authenticated .hero-art{margin:0 0 6px}
+html:root body.midad-authenticated .paper-stack{width:68px !important;height:68px !important;animation:none !important}
+html:root body.midad-authenticated .paper-stack span:nth-child(3){
+  border-width:4px !important;font-size:17px !important;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px var(--aq-200),0 6px 14px rgba(7,95,90,.22) !important;
+}
+html:root body.midad-authenticated .hero-kicker{font-size:11px !important;opacity:.9}
+html:root body.midad-authenticated .hero h2{font-size:clamp(17px,4.6vw,21px) !important;line-height:1.6 !important;margin:4px 0 4px !important}
+html:root body.midad-authenticated .hero p{font-size:12px !important;line-height:1.85 !important;margin:0 0 12px !important}
+html:root body.midad-authenticated .hero .hero-actions{gap:8px !important}
+html:root body.midad-authenticated .hero .hero-actions .btn{min-height:38px !important;font-size:12.5px !important;padding:0 14px !important;border-radius:12px !important;box-shadow:none !important}
+html:root body.midad-authenticated .hero .hero-actions .btn:first-child{flex:1 1 100%;min-height:42px !important;box-shadow:0 6px 14px -6px rgba(7,95,90,.5) !important}
+html:root body.midad-authenticated .hero .hero-actions .btn.secondary{flex:1 1 calc(50% - 4px)}
+
+/* ---- «ابدأ عملاً جديداً»: عنوان أنحف + اختصارات صغيرة ---- */
+html:root body.midad-authenticated .grid-two > .card > .section-title{padding:16px 18px 26px !important}
+html:root body.midad-authenticated .grid-two > .card > .section-title h3{font-size:17px !important}
+html:root body.midad-authenticated .grid-two > .card > .section-title p{font-size:12px !important}
+html:root body.midad-authenticated .quick-grid{grid-auto-rows:auto !important;gap:10px !important;padding:12px 14px 16px}
+html:root body.midad-authenticated .quick{
+  flex-direction:row !important;align-items:center;justify-content:flex-start;gap:10px;text-align:start;
+  min-height:0;padding:10px 12px !important;border:1px solid #d3ebe8 !important;border-radius:16px !important;
+  background:linear-gradient(180deg,#fff,#f1faf9) !important;box-shadow:0 3px 10px -6px rgba(6,79,73,.3) !important;
+}
+html:root body.midad-authenticated .quick:hover{transform:translateY(-2px);box-shadow:0 8px 16px -8px rgba(6,79,73,.35) !important}
+html:root body.midad-authenticated .quick .qico{
+  flex:0 0 auto;width:38px !important;height:38px !important;margin:0 !important;border-radius:12px !important;
+  background:linear-gradient(145deg,#e9faf8,#c9ece8) !important;color:var(--aq-700) !important;box-shadow:none !important;
+}
+html:root body.midad-authenticated .quick:hover .qico{transform:none}
+html:root body.midad-authenticated .quick .qico svg{width:20px !important;height:20px !important}
+html:root body.midad-authenticated .quick b{
+  align-self:center;margin:0 !important;padding:0 !important;background:none !important;
+  color:var(--aq-800) !important;font-size:12.5px !important;font-weight:800;line-height:1.5;
+}
+
+/* ---- بطاقات الإحصائيات تحت «آخر الدروس» ---- */
+html:root body.midad-authenticated .stats{gap:12px 10px !important}
+html:root body.midad-authenticated .stat{
+  margin-top:20px;padding:28px 8px 12px !important;gap:2px !important;border-radius:18px !important;border-top-width:4px !important;
+  box-shadow:0 4px 12px -8px rgba(6,79,73,.3) !important;
+}
+html:root body.midad-authenticated .stat:hover{transform:translateY(-2px);box-shadow:0 8px 16px -8px rgba(6,79,73,.35) !important}
+html:root body.midad-authenticated .stat .stat-icon{
+  top:-22px;width:42px !important;height:42px !important;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px var(--aq-200),0 6px 12px rgba(7,95,90,.28) !important;
+}
+html:root body.midad-authenticated .stat .stat-icon svg{width:20px !important;height:20px !important}
+html:root body.midad-authenticated .stat strong{font-size:22px !important}
+html:root body.midad-authenticated .stat small{font-size:11px !important}
+
+/* ليلي */
+html:root body.midad-night.midad-authenticated .quick b{color:#e6fffb !important}
+html:root body.midad-night.midad-authenticated .hero{background:linear-gradient(180deg,#143733,#10302d) !important}
+html:root body.midad-authenticated main:has(> .hero) > .hero{padding:26px 18px 18px !important}
+html:root body.midad-authenticated .quick{gap:8px;padding:9px 10px !important}
+html:root body.midad-authenticated .quick .qico{width:34px !important;height:34px !important;border-radius:11px !important}
+html:root body.midad-authenticated .quick .qico svg{width:18px !important;height:18px !important}
+html:root body.midad-authenticated .quick b{font-size:12px !important}
