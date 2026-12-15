@@ -506,3 +506,39 @@ html:root body.midad-authenticated .quick{gap:8px;padding:9px 10px !important}
 html:root body.midad-authenticated .quick .qico{width:34px !important;height:34px !important;border-radius:11px !important}
 html:root body.midad-authenticated .quick .qico svg{width:18px !important;height:18px !important}
 html:root body.midad-authenticated .quick b{font-size:12px !important}
+
+/* ==========================================================================
+   شعار الترحيب: رسم قبعة التخرج فوق الكتب بدل الدائرة المكتوب فيها «مِداد»
+   وبطاقات الإحصائيات: بطاقات أفقية بألوان باستيل هادئة
+   ========================================================================== */
+html:root body.midad-authenticated .paper-stack{width:96px !important;height:96px !important}
+html:root body.midad-authenticated .paper-stack span:nth-child(3){
+  font-size:0 !important;color:transparent !important;border:3px solid #cdeee9 !important;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M17 80C6 66 9 50 22 45c4 13 2 27-5 35z' fill='%2362c796'/><path d='M83 80C94 66 91 50 78 45c-4 13-2 27 5 35z' fill='%2347b383'/><rect x='24' y='72' width='52' height='9' rx='2.5' fill='%230b5750'/><path d='M27 76.5h46' stroke='%23bfeee8' stroke-width='1.4'/><rect x='28' y='63' width='44' height='9' rx='2.5' fill='%232fb5a9'/><path d='M31 67.5h38' stroke='%23e3f8f5' stroke-width='1.4'/><rect x='26' y='54' width='48' height='9' rx='2.5' fill='%23169a90'/><path d='M29 58.5h42' stroke='%23d5f3ef' stroke-width='1.4'/><path d='M34 40v9c0 5 32 5 32 0v-9L50 46z' fill='%230f766e'/><path d='M50 22l31 12-31 12-31-12z' fill='%23073f3a'/><path d='M50 34l24 3v12' fill='none' stroke='%23f59e0b' stroke-width='1.8' stroke-linecap='round'/><rect x='72' y='48' width='4' height='8' rx='1.6' fill='%23f59e0b'/></svg>") center 62%/96% no-repeat,radial-gradient(circle at 50% 30%,#ffffff,#e4f7f4 78%) !important;
+  box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(7,95,90,.3) !important;
+}
+
+html:root body.midad-authenticated .stats{gap:10px !important}
+html:root body.midad-authenticated .stat{
+  flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;text-align:start !important;
+  gap:10px !important;margin-top:0 !important;padding:12px 12px !important;border:1px solid rgba(255,255,255,.9) !important;border-radius:18px !important;
+  background:linear-gradient(145deg,#f2fcf9,#dcf3ee) !important;box-shadow:0 4px 12px -8px rgba(6,79,73,.28) !important;
+  --st:#0f766e;
+}
+html:root body.midad-authenticated .stat:nth-child(2){background:linear-gradient(145deg,#f3f8fe,#dfecf9) !important;--st:#2f6fb0}
+html:root body.midad-authenticated .stat:nth-child(3){background:linear-gradient(145deg,#fff9ee,#fcebcd) !important;--st:#c9741b}
+html:root body.midad-authenticated .stat:nth-child(4){background:linear-gradient(145deg,#f7f4ff,#e7e0fa) !important;--st:#6753c0}
+html:root body.midad-authenticated .stat .stat-icon,
+html:root body.midad-authenticated .stat:hover .stat-icon,
+html:root body.midad-authenticated .stat:active .stat-icon,
+html:root body.midad-authenticated .stat:focus-within .stat-icon{
+  position:static !important;flex:0 0 auto;transform:none !important;width:38px !important;height:38px !important;border-radius:50% !important;
+  background:#fff !important;color:var(--st) !important;box-shadow:0 3px 8px -3px rgba(6,79,73,.3) !important;
+}
+html:root body.midad-authenticated .stat .stat-icon svg{width:19px !important;height:19px !important;stroke:currentColor !important}
+html:root body.midad-authenticated .stat > div:last-child{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+html:root body.midad-authenticated .stat strong{font-size:20px !important;line-height:1.15;color:var(--st) !important}
+html:root body.midad-authenticated .stat small{font-size:11px !important;line-height:1.4;color:#5d7573 !important}
+html:root body.midad-night.midad-authenticated .stat{background:linear-gradient(145deg,#173a36,#10302d) !important;border-color:rgba(255,255,255,.06) !important}
+html:root body.midad-night.midad-authenticated .stat small{color:#a9c7c3 !important}
+html:root body.midad-night.midad-authenticated .stat .stat-icon{background:#0c2826 !important}
