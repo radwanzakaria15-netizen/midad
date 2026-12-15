@@ -1,0 +1,406 @@
+/* ==========================================================================
+   مِداد — الهوية الفيروزية (Aqua Teal) مع تدرّج أغمق وأخفّ
+   طبقة تنسيق فقط: لا تغيّر أي سلوك. تُحمَّل آخر ملف CSS.
+   ========================================================================== */
+:root{
+  --aq-25:#f7fdfc; --aq-50:#eefaf8; --aq-100:#dff5f2; --aq-200:#bfebe6; --aq-300:#8fddd5;
+  --aq-400:#5fd0c5; --aq-500:#2fb5a9; --aq-600:#169a90; --aq-700:#0c7d75;
+  --aq-800:#075f5a; --aq-900:#044340; --aq-950:#032f2d;
+  --aq-ink:#063f3b; --aq-text:#2f4d4a; --aq-muted:#6a8785;
+  --aq-bg-a:#f0f7f6; --aq-bg-b:#d6e8e6;
+  --aq-grad:linear-gradient(135deg,#7fe2d8 0%,#2fb5a9 40%,#0a7168 78%,#055049 100%);
+  --aq-grad-btn:linear-gradient(135deg,#5fd0c5 0%,#169a90 50%,#075f5a 100%);
+  --aq-card-shadow:0 14px 34px rgba(6,79,73,.13),0 2px 6px rgba(6,79,73,.07);
+  --aq-pop:0 8px 18px rgba(7,95,90,.32);
+  --aq-ease:cubic-bezier(.2,.8,.2,1);
+
+  --bg:var(--aq-bg-a); --paper:#fff; --white:#fff; --cream:var(--aq-25); --latte:var(--aq-100);
+  --sand:var(--aq-300); --cocoa:var(--aq-700); --deep:var(--aq-ink); --ink:#16403d;
+  --muted:var(--aq-muted); --line:#d6ebe8; --green:var(--aq-600); --blue:#3b8fa6;
+  --shadow:var(--aq-card-shadow);
+}
+
+html:root body.midad-authenticated{
+  background:
+    radial-gradient(900px 440px at 92% -6%,rgba(95,208,197,.38),transparent 60%),
+    radial-gradient(700px 380px at 4% 100%,rgba(7,95,90,.20),transparent 60%),
+    linear-gradient(160deg,var(--aq-bg-a),var(--aq-bg-b)) fixed !important;
+  color:var(--aq-text);
+}
+
+/* ---------- الشريط العلوي ---------- */
+html:root body.midad-authenticated .topbar{
+  background:rgba(255,255,255,.96) !important;border-bottom:0 !important;
+  box-shadow:0 3px 18px rgba(6,79,73,.11) !important;overflow:visible;
+}
+html:root body.midad-authenticated .topbar::after{
+  content:"";position:absolute;inset:auto 0 -7px 0;height:7px;pointer-events:none;
+  background:linear-gradient(270deg,#055049 0%,#169a90 40%,rgba(127,226,216,0) 64%);
+  clip-path:polygon(0 0,100% 0,100% 100%,38% 30%,0 0);
+}
+html:root body.midad-authenticated .brand-mark{
+  width:54px !important;height:54px !important;border-radius:50% !important;
+  background:var(--aq-grad) !important;color:#fff !important;font-weight:800;
+  box-shadow:0 0 0 4px #fff,0 0 0 6px var(--aq-300),0 8px 16px rgba(7,95,90,.32) !important;
+  transition:transform .35s var(--aq-ease);
+}
+html:root body.midad-authenticated .brand-mark:hover{transform:rotate(-8deg) scale(1.06)}
+html:root body.midad-authenticated .brand-name{color:var(--aq-800) !important;font-weight:900}
+html:root body.midad-authenticated .brand-tag{color:var(--aq-muted) !important}
+
+html:root body.midad-authenticated .search{
+  background:var(--aq-50) !important;border:1px solid #d9eeeb !important;border-radius:18px !important;
+  box-shadow:inset 2px 3px 8px rgba(6,79,73,.09),inset -2px -2px 6px #fff !important;
+  display:flex;align-items:center;gap:8px;color:var(--aq-muted);
+}
+@media(max-width:760px){html:root body.midad-authenticated .search{display:none !important}}
+html:root body.midad-authenticated .search input{background:transparent !important;color:var(--aq-ink)}
+html:root body.midad-authenticated .search .aq-search-ico{display:grid;place-items:center;width:18px;height:18px;flex:none}
+html:root body.midad-authenticated .search .aq-search-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+html:root body.midad-authenticated #personalSpaceButton,
+html:root body.midad-authenticated .topbar .icon-btn,
+html:root body.midad-authenticated #midadThemeButton{
+  background:linear-gradient(145deg,#f7fdfc,#d6f1ee) !important;color:var(--aq-700) !important;
+  border:1px solid #c9ebe7 !important;border-radius:14px !important;
+  box-shadow:0 4px 10px rgba(6,79,73,.11) !important;transition:transform .2s var(--aq-ease),box-shadow .2s;
+}
+html:root body.midad-authenticated #personalSpaceButton:hover,
+html:root body.midad-authenticated .topbar .icon-btn:hover,
+html:root body.midad-authenticated #midadThemeButton:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(6,79,73,.2) !important}
+html:root body.midad-authenticated #personalSpaceButton svg{stroke:currentColor}
+html:root body.midad-authenticated .profile .avatar{
+  background:var(--aq-grad) !important;color:#fff !important;border-radius:50% !important;
+  box-shadow:0 0 0 3px #fff,0 6px 14px rgba(7,95,90,.36) !important;
+}
+html:root body.midad-authenticated .profile .avatar svg{stroke:#fff;fill:none}
+html:root body.midad-authenticated .profile-label b{color:var(--aq-ink)}
+html:root body.midad-authenticated .profile-label small{color:var(--aq-muted)}
+
+/* ---------- الشريط الجانبي ---------- */
+html:root body.midad-authenticated .sidebar{
+  background:
+    radial-gradient(260px 200px at 110% 62%,rgba(255,255,255,.16),transparent 70%),
+    radial-gradient(240px 180px at -10% 0%,rgba(255,255,255,.14),transparent 70%),
+    linear-gradient(172deg,#6fdcd1 0%,#2fb5a9 28%,#0e8279 62%,#054a45 100%) !important;
+  color:#fff !important;border:0 !important;border-radius:30px !important;
+  padding:22px 14px 46px !important;clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 34px));box-shadow:none !important;
+}
+html:root body.midad-authenticated .side-heading{
+  display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+  padding:4px 12px 14px !important;border-bottom:1px solid rgba(255,255,255,.26) !important;
+}
+html:root body.midad-authenticated .side-heading::before{
+  content:"";width:84px;height:84px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#169a90 0 13px,#fff 14px);
+  box-shadow:0 0 0 5px rgba(255,255,255,.34),0 14px 26px rgba(3,47,45,.42);animation:aqFloat 5.5s ease-in-out infinite;
+}
+@keyframes aqFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+html:root body.midad-authenticated .side-heading b{color:#fff !important;font-size:20px !important;font-weight:800;text-shadow:0 2px 8px rgba(3,47,45,.3)}
+html:root body.midad-authenticated .side-heading p{display:none !important}
+html:root body.midad-authenticated .nav-label{
+  color:#fff !important;font-size:11px !important;font-weight:700;opacity:.96;
+  border-inline-start:3px solid rgba(255,255,255,.9);padding:2px 9px !important;margin:12px 4px 4px !important;
+}
+html:root body.midad-authenticated .nav{gap:3px !important}
+html:root body.midad-authenticated .nav button{
+  color:#fff !important;background:transparent !important;box-shadow:none !important;
+  border-radius:13px !important;padding:8px 12px !important;font-weight:700;
+  transition:background .2s,transform .2s var(--aq-ease),color .2s !important;
+}
+html:root body.midad-authenticated .nav button:hover{background:rgba(255,255,255,.17) !important;transform:translateX(-3px)}
+html:root body.midad-authenticated .nav button.active{
+  background:linear-gradient(135deg,#fff,#e3f8f5) !important;color:var(--aq-700) !important;
+  box-shadow:0 8px 18px rgba(3,47,45,.28) !important;transform:none;
+}
+html:root body.midad-authenticated .nav .ni{
+  background:transparent !important;box-shadow:none !important;color:inherit !important;border:0 !important;width:26px !important;height:26px !important;
+}
+html:root body.midad-authenticated .nav button.active .ni{color:var(--aq-600) !important}
+html:root body.midad-authenticated .ni svg{stroke-width:1.6 !important}
+html:root body.midad-authenticated .side-bottom{
+  color:rgba(255,255,255,.84) !important;border-top:1px solid rgba(255,255,255,.24) !important;font-size:10.5px;margin-top:14px;padding-top:12px;
+}
+
+/* ---------- ترويسة الصفحة (البانر) ---------- */
+html:root body.midad-authenticated main > .page-head{
+  position:relative;overflow:hidden;isolation:isolate;padding:30px 36px !important;margin:6px 0 22px !important;
+  border-radius:30px 30px 30px 90px !important;align-items:center !important;
+  background:
+    radial-gradient(circle at 88% 8%,rgba(255,255,255,.26) 0 120px,transparent 121px),
+    radial-gradient(circle at 96% 130%,rgba(255,255,255,.15) 0 150px,transparent 151px),
+    linear-gradient(118deg,#7fe2d8 0%,#2fb5a9 30%,#0c7d75 66%,#055049 100%) !important;
+  box-shadow:0 16px 34px rgba(7,95,90,.32);
+}
+html:root body.midad-authenticated main > .page-head::after{
+  content:"";position:absolute;z-index:-1;left:-60px;bottom:-90px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%);
+}
+html:root body.midad-authenticated main > .page-head h1{
+  color:#fff !important;font-size:clamp(26px,3.4vw,38px) !important;font-weight:900;margin:10px 0 6px !important;text-shadow:0 2px 12px rgba(3,47,45,.3);
+}
+html:root body.midad-authenticated main > .page-head p{color:rgba(255,255,255,.93) !important;margin:0}
+html:root body.midad-authenticated main > .page-head .eyebrow{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;
+  background:rgba(255,255,255,.22) !important;color:#fff !important;font-size:11px !important;letter-spacing:.3px !important;backdrop-filter:blur(6px);
+}
+html:root body.midad-authenticated main > .page-head .eyebrow::before{display:none !important}
+html:root body.midad-authenticated main > .page-head .btn.primary,
+html:root body.midad-authenticated main > .page-head .btn:first-of-type{
+  background:#fff !important;color:var(--aq-700) !important;border:0 !important;box-shadow:0 10px 22px rgba(3,47,45,.28) !important;
+}
+html:root body.midad-authenticated main > .page-head .btn.secondary{
+  background:rgba(255,255,255,.18) !important;color:#fff !important;border:1px solid rgba(255,255,255,.42) !important;
+}
+
+/* ---------- الأزرار ---------- */
+html:root body.midad-authenticated .btn{
+  border-radius:14px !important;font-weight:800;transition:transform .2s var(--aq-ease),box-shadow .2s,filter .2s !important;
+}
+html:root body.midad-authenticated .btn.primary,
+html:root body.midad-authenticated .primary{
+  background:var(--aq-grad-btn) !important;color:#fff !important;border:0 !important;box-shadow:var(--aq-pop) !important;
+}
+html:root body.midad-authenticated .btn.primary:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 12px 22px rgba(7,95,90,.4) !important}
+html:root body.midad-authenticated .btn.secondary,
+html:root body.midad-authenticated .secondary{
+  background:linear-gradient(145deg,#f7fdfc,#daf2ef) !important;color:var(--aq-700) !important;
+  border:1px solid #c6eae6 !important;box-shadow:0 4px 10px rgba(6,79,73,.09) !important;
+}
+html:root body.midad-authenticated .btn.light,
+html:root body.midad-authenticated .light{background:#fff !important;color:var(--aq-700) !important;border:1px solid #cdebe8 !important}
+html:root body.midad-authenticated .btn.secondary:hover,
+html:root body.midad-authenticated .btn.light:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(6,79,73,.16) !important}
+html:root body.midad-authenticated .btn.danger,
+html:root body.midad-authenticated .danger{background:#fdeeed !important;color:#b3463f !important;border:1px solid #f6d3d0 !important}
+html:root body.midad-authenticated .text-link{color:var(--aq-700) !important;font-weight:700}
+
+/* ---------- البطاقات العامة ---------- */
+html:root body.midad-authenticated .card,
+html:root body.midad-authenticated .item-card:not(.class-card),
+html:root body.midad-authenticated .revision-panel{
+  background:linear-gradient(180deg,#fff,var(--aq-25)) !important;border:1px solid #d3ebe8 !important;border-radius:24px !important;box-shadow:var(--aq-card-shadow) !important;
+}
+html:root body.midad-authenticated .item-card:not(.class-card):hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(6,79,73,.2) !important}
+html:root body.midad-authenticated .section-title h3,
+html:root body.midad-authenticated .item-card h3{color:var(--aq-ink) !important;font-weight:800}
+html:root body.midad-authenticated .section-title p,
+html:root body.midad-authenticated .item-card p{color:var(--aq-muted) !important}
+html:root body.midad-authenticated .item-symbol,
+html:root body.midad-authenticated .mini-icon{
+  background:linear-gradient(145deg,#fafffe,#cfefeb) !important;color:var(--aq-700) !important;border-radius:50% !important;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px var(--aq-200),0 6px 12px rgba(6,79,73,.16) !important;
+}
+html:root body.midad-authenticated .item-symbol svg,
+html:root body.midad-authenticated .mini-icon svg{stroke-width:1.6;stroke:currentColor;fill:none}
+html:root body.midad-authenticated .pill{background:var(--aq-100) !important;color:var(--aq-800) !important;border:1px solid var(--aq-200) !important}
+html:root body.midad-authenticated .pill.green{background:#dff6ec !important;color:#0f6f53 !important;border-color:#bfe9d8 !important}
+html:root body.midad-authenticated .pill.blue{background:#e1f0f6 !important;color:#2a6a82 !important;border-color:#c8e1ec !important}
+html:root body.midad-authenticated .pill.rose{background:#fdecea !important;color:#ad4a43 !important;border-color:#f6d2cf !important}
+
+html:root body.midad-authenticated .field-search,
+html:root body.midad-authenticated .filter,
+html:root body.midad-authenticated .form-field input,
+html:root body.midad-authenticated .form-field select,
+html:root body.midad-authenticated .form-field textarea{
+  background:#fff !important;border:1px solid #cfe8e5 !important;border-radius:15px !important;box-shadow:inset 1px 2px 5px rgba(6,79,73,.07) !important;
+}
+html:root body.midad-authenticated .field-search:focus,
+html:root body.midad-authenticated .filter:focus,
+html:root body.midad-authenticated .form-field input:focus,
+html:root body.midad-authenticated .form-field select:focus,
+html:root body.midad-authenticated .form-field textarea:focus{border-color:var(--aq-500) !important;box-shadow:0 0 0 4px rgba(47,181,169,.22) !important;outline:0}
+html:root body.midad-authenticated .form-field label{color:var(--aq-700) !important}
+
+html:root body.midad-authenticated .table-wrap{border:1px solid #d3ebe8 !important;border-radius:20px !important;background:#fff !important;box-shadow:var(--aq-card-shadow) !important}
+html:root body.midad-authenticated th{background:linear-gradient(135deg,#e6f8f5,#c9ece8) !important;color:var(--aq-800) !important}
+html:root body.midad-authenticated td{border-color:#e6f3f1 !important}
+html:root body.midad-authenticated tr:hover td{background:#f4fbfa}
+html:root body.midad-authenticated .status{background:#dcf5ea !important;color:#0f6f53 !important}
+html:root body.midad-authenticated .empty{background:linear-gradient(145deg,#fafffe,#e8f7f5) !important;border:1.5px dashed #9fd9d2 !important;border-radius:22px !important}
+html:root body.midad-authenticated .empty strong{color:var(--aq-ink) !important}
+
+html:root body.midad-authenticated .modal-backdrop{background:rgba(3,47,45,.6) !important;backdrop-filter:blur(8px)}
+html:root body.midad-authenticated .modal{background:#fff !important;border:0 !important;border-radius:28px !important;box-shadow:0 30px 70px rgba(3,47,45,.45) !important}
+html:root body.midad-authenticated .modal-head h2{color:var(--aq-ink) !important}
+html:root body.midad-authenticated .close{background:var(--aq-100) !important;color:var(--aq-700) !important}
+html:root body.midad-authenticated .toast{background:linear-gradient(135deg,#169a90,#044340) !important;border-radius:16px !important}
+
+/* ==========================================================================
+   لوحة التحكم — ثلاثة أعمدة
+   ========================================================================== */
+html:root body.midad-authenticated main:has(> .hero){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+html:root body.midad-authenticated main:has(> .hero) > .page-head{grid-column:1 / -1;margin-bottom:2px !important}
+html:root body.midad-authenticated main:has(> .hero) > .grid-two{display:contents}
+html:root body.midad-authenticated main:has(> .hero) > .footer-note{order:10;grid-column:1 / -1}
+html:root body.midad-authenticated main:has(> .hero) > .stats{grid-column:1 / -1;order:9;margin:6px 0 0 !important}
+
+html:root body.midad-authenticated .hero{
+  position:relative;overflow:hidden;isolation:isolate;display:flex !important;flex-direction:column;align-items:center;text-align:center;
+  padding:84px 26px 74px !important;margin:0 !important;border:1px solid #d3ebe8 !important;border-radius:26px !important;
+  background:linear-gradient(180deg,#fff,var(--aq-25)) !important;box-shadow:var(--aq-card-shadow) !important;gap:6px;
+}
+html:root body.midad-authenticated .hero::before,
+html:root body.midad-authenticated .hero::after{
+  content:"" !important;display:block !important;position:absolute;left:0;right:0;border:0 !important;
+  width:auto !important;height:64px !important;box-shadow:none !important;z-index:-1;
+  background:linear-gradient(120deg,#7fe2d8,#169a90 55%,#055049) !important;
+}
+html:root body.midad-authenticated .hero::before{top:0;bottom:auto;clip-path:polygon(0 0,100% 0,100% 100%,0 42%)}
+html:root body.midad-authenticated .hero::after{bottom:0;top:auto;clip-path:polygon(0 0,100% 58%,100% 100%,0 100%)}
+html:root body.midad-authenticated .hero-art{order:-1;min-height:0 !important;margin:-12px 0 10px;display:grid;place-items:center}
+html:root body.midad-authenticated .paper-stack{position:relative;width:148px !important;height:148px !important;filter:none !important;transform:none !important;animation:aqFloat 6s ease-in-out infinite}
+html:root body.midad-authenticated .paper-stack span:nth-child(1),
+html:root body.midad-authenticated .paper-stack span:nth-child(2){display:none !important}
+html:root body.midad-authenticated .paper-stack span:nth-child(3){
+  position:absolute;inset:0 !important;display:grid !important;place-items:center;border-radius:50% !important;
+  border:10px solid #2fb5a9 !important;background:radial-gradient(circle at 35% 25%,#fff,#e6f8f5) !important;transform:none !important;
+  color:var(--aq-800) !important;font-size:38px !important;font-weight:900;
+  box-shadow:0 0 0 5px #fff,0 0 0 7px var(--aq-200),0 16px 30px rgba(7,95,90,.36) !important;
+}
+html:root body.midad-authenticated .hero-copy{display:flex;flex-direction:column;align-items:center;width:100%}
+html:root body.midad-authenticated .hero-kicker{color:var(--aq-600) !important;font-size:12px !important;font-weight:700;letter-spacing:.2px !important}
+html:root body.midad-authenticated .hero h2{color:var(--aq-ink) !important;font-size:clamp(22px,2.2vw,27px) !important;line-height:1.7 !important;margin:10px 0 8px !important;font-weight:900}
+html:root body.midad-authenticated .hero p{color:#69817f !important;font-size:13px !important;line-height:2 !important;margin:0 0 14px !important;max-width:none}
+html:root body.midad-authenticated .hero .hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px !important;width:100%}
+html:root body.midad-authenticated .hero .hero-actions .btn:first-child{
+  flex:1 1 100%;min-height:48px !important;font-size:14px;background:linear-gradient(120deg,#5fd0c5,#169a90 50%,#065a54) !important;color:#fff !important;border:0 !important;
+}
+html:root body.midad-authenticated .hero .hero-actions .btn.secondary{background:linear-gradient(145deg,#f9fefd,#e0f5f2) !important;color:var(--aq-700) !important;border:1px solid #c6eae6 !important}
+
+html:root body.midad-authenticated .grid-two > .card{position:relative;overflow:hidden;padding:0 !important;display:flex;flex-direction:column}
+html:root body.midad-authenticated .grid-two > .card > .section-title{
+  margin:0 !important;padding:24px 26px 38px !important;
+  background:linear-gradient(120deg,#7fe2d8,#2fb5a9 34%,#0c7d75 74%,#055049);clip-path:polygon(0 0,100% 0,100% 90%,0 100%);
+}
+html:root body.midad-authenticated .grid-two > .card > .section-title h3{color:#fff !important;font-size:20px !important}
+html:root body.midad-authenticated .grid-two > .card > .section-title p{color:rgba(255,255,255,.9) !important}
+html:root body.midad-authenticated .grid-two > .card > .section-title .text-link{color:#fff !important}
+
+html:root body.midad-authenticated .quick-grid{
+  flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(128px,1fr);gap:14px !important;padding:16px 18px 20px;
+}
+html:root body.midad-authenticated .quick{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
+  padding:0 !important;border:0 !important;border-radius:20px !important;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#f9fffe,#d6f1ee) !important;box-shadow:0 8px 18px rgba(6,79,73,.16) !important;
+  transition:transform .25s var(--aq-ease),box-shadow .25s !important;
+}
+html:root body.midad-authenticated .quick:hover{transform:translateY(-5px);box-shadow:0 16px 28px rgba(6,79,73,.28) !important}
+html:root body.midad-authenticated .quick .qico{
+  width:58px !important;height:58px !important;border-radius:50% !important;margin:22px auto 22px !important;
+  background:#fff !important;color:var(--aq-600) !important;box-shadow:0 8px 16px rgba(6,79,73,.24) !important;transition:transform .3s var(--aq-ease);
+}
+html:root body.midad-authenticated .quick:hover .qico{transform:scale(1.1) rotate(-6deg)}
+html:root body.midad-authenticated .quick .qico svg{width:26px !important;height:26px !important;stroke-width:1.5 !important}
+html:root body.midad-authenticated .quick b{
+  align-self:stretch;margin-top:auto;padding:11px 8px;font-size:14px !important;color:#fff !important;font-weight:800;
+  background:linear-gradient(120deg,#5fd0c5,#12877f 55%,#065a54);
+}
+html:root body.midad-authenticated .quick small{display:none !important}
+
+html:root body.midad-authenticated .grid-two > .card:nth-child(2){
+  background:radial-gradient(240px 240px at -8% 108%,rgba(255,255,255,.2),transparent 70%),
+             linear-gradient(172deg,#6fdcd1 0%,#1fa59a 40%,#086660 75%,#044340 100%) !important;border:0 !important;
+}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) > .section-title{background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,0 92%);padding-bottom:34px !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) > .section-title h3{color:var(--aq-ink) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) > .section-title p{color:var(--aq-muted) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) > .section-title .text-link{color:var(--aq-700) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .list{padding:6px 22px 20px}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .list-row{border-color:rgba(255,255,255,.24) !important;padding:14px 0 !important;color:#fff}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .list-row b{color:#fff !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .list-row small{color:rgba(255,255,255,.84) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .list-row .text-link{color:#fff !important;text-decoration:underline}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .mini-icon{background:#fff !important;color:var(--aq-600) !important;border-radius:12px !important;box-shadow:0 6px 12px rgba(3,47,45,.24) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .empty{margin:6px 22px 22px;background:rgba(255,255,255,.13) !important;border:1.5px dashed rgba(255,255,255,.55) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .empty strong{color:#fff !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .empty span{color:rgba(255,255,255,.9) !important}
+html:root body.midad-authenticated .grid-two > .card:nth-child(2) .empty .btn{background:#fff !important;color:var(--aq-700) !important;border:0 !important}
+
+html:root body.midad-authenticated .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px !important}
+html:root body.midad-authenticated .stat{
+  position:relative;overflow:visible;display:flex !important;flex-direction:column;align-items:center;text-align:center;
+  gap:6px !important;padding:44px 16px 18px !important;margin-top:30px;border:1px solid #d3ebe8 !important;border-top:6px solid var(--aq-500) !important;
+  border-radius:24px !important;background:linear-gradient(180deg,#fff,var(--aq-25)) !important;box-shadow:var(--aq-card-shadow) !important;
+  transition:transform .25s var(--aq-ease),box-shadow .25s !important;
+}
+html:root body.midad-authenticated .stat:hover{transform:translateY(-5px);box-shadow:0 20px 38px rgba(6,79,73,.22) !important}
+html:root body.midad-authenticated .stat .stat-icon{
+  position:absolute;top:-36px;left:50%;transform:translateX(-50%);width:64px !important;height:64px !important;border-radius:50% !important;
+  background:var(--aq-grad) !important;color:#fff !important;display:grid;place-items:center;font-size:24px;
+  box-shadow:0 0 0 5px #fff,0 0 0 7px var(--aq-200),0 10px 20px rgba(7,95,90,.38) !important;
+}
+html:root body.midad-authenticated .stat .stat-icon svg{width:27px !important;height:27px !important;stroke:#fff;stroke-width:1.6;fill:none}
+html:root body.midad-authenticated .stat strong{color:var(--aq-800) !important;font-size:30px !important;font-weight:900;line-height:1.1}
+html:root body.midad-authenticated .stat small{color:var(--aq-muted) !important;font-size:12px !important}
+
+/* ---------- الجوال ---------- */
+html:root body.midad-authenticated .mobile-nav{
+  background:rgba(255,255,255,.97) !important;border-top:0 !important;box-shadow:0 -8px 26px rgba(6,79,73,.18) !important;border-radius:22px 22px 0 0;
+}
+html:root body.midad-authenticated .mobile-nav button{color:var(--aq-muted) !important}
+html:root body.midad-authenticated .mobile-nav button.active{color:var(--aq-700) !important;font-weight:800}
+html:root body.midad-authenticated .mobile-nav button.active span{
+  background:linear-gradient(145deg,#e9faf8,#c6ebe7);border-radius:14px;color:var(--aq-700);box-shadow:0 4px 10px rgba(6,79,73,.2);
+}
+@media(max-width:1180px){
+  html:root body.midad-authenticated main:has(> .hero){grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root body.midad-authenticated main:has(> .hero) > .hero{grid-column:1 / -1;padding-top:78px !important}
+  html:root body.midad-authenticated .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  html:root body.midad-authenticated main:has(> .hero){grid-template-columns:1fr;gap:16px}
+  html:root body.midad-authenticated main > .page-head{padding:22px 20px !important;border-radius:24px 24px 24px 56px !important;flex-wrap:wrap}
+  html:root body.midad-authenticated main > .page-head h1{font-size:26px !important}
+  html:root body.midad-authenticated .hero{padding:72px 18px 66px !important}
+  html:root body.midad-authenticated .paper-stack{width:120px !important;height:120px !important}
+  html:root body.midad-authenticated .stats{gap:14px !important}
+  html:root body.midad-authenticated .stat{padding:40px 10px 14px !important}
+  html:root body.midad-authenticated .stat strong{font-size:24px !important}
+  html:root body.midad-authenticated .quick-grid{grid-auto-rows:minmax(116px,1fr)}
+}
+
+/* ---------- الوضع الليلي ---------- */
+html:root body.midad-night.midad-authenticated{
+  background:radial-gradient(800px 400px at 90% -5%,rgba(47,181,169,.24),transparent 60%),linear-gradient(160deg,#061918,#0a2625) fixed !important;color:#d4ece9;
+}
+html:root body.midad-night.midad-authenticated .topbar{background:rgba(8,30,28,.96) !important;box-shadow:0 3px 18px rgba(0,0,0,.45) !important}
+html:root body.midad-night.midad-authenticated .brand-name{color:#8fe3da !important}
+html:root body.midad-night.midad-authenticated .search{background:#0e2e2b !important;border-color:#1b4642 !important}
+html:root body.midad-night.midad-authenticated .search input{color:#d4ece9}
+html:root body.midad-night.midad-authenticated .profile-label b{color:#e3f6f3}
+html:root body.midad-night.midad-authenticated .card,
+html:root body.midad-night.midad-authenticated .item-card:not(.class-card),
+html:root body.midad-night.midad-authenticated .stat,
+html:root body.midad-night.midad-authenticated .hero,
+html:root body.midad-night.midad-authenticated .table-wrap,
+html:root body.midad-night.midad-authenticated .modal{background:#0f2f2c !important;border-color:#1c4642 !important;box-shadow:0 14px 34px rgba(0,0,0,.4) !important}
+html:root body.midad-night.midad-authenticated .hero h2,
+html:root body.midad-night.midad-authenticated .stat strong,
+html:root body.midad-night.midad-authenticated .section-title h3,
+html:root body.midad-night.midad-authenticated .item-card h3,
+html:root body.midad-night.midad-authenticated .modal-head h2{color:#e3f6f3 !important}
+html:root body.midad-night.midad-authenticated .hero p,
+html:root body.midad-night.midad-authenticated .stat small,
+html:root body.midad-night.midad-authenticated .section-title p{color:#93b5b1 !important}
+html:root body.midad-night.midad-authenticated .paper-stack span:nth-child(3){background:#0c2826 !important;color:#8fe3da !important}
+html:root body.midad-night.midad-authenticated .grid-two > .card:nth-child(2) > .section-title{background:#0f2f2c}
+html:root body.midad-night.midad-authenticated .grid-two > .card:nth-child(2) > .section-title h3{color:#e3f6f3 !important}
+html:root body.midad-night.midad-authenticated .quick{background:linear-gradient(180deg,#143733,#10302d) !important}
+html:root body.midad-night.midad-authenticated .quick .qico{background:#0c2826 !important}
+html:root body.midad-night.midad-authenticated .field-search,
+html:root body.midad-night.midad-authenticated .filter,
+html:root body.midad-night.midad-authenticated .form-field input,
+html:root body.midad-night.midad-authenticated .form-field select,
+html:root body.midad-night.midad-authenticated .form-field textarea{background:#0c2826 !important;border-color:#1c4642 !important;color:#d4ece9}
+html:root body.midad-night.midad-authenticated th{background:#143733 !important;color:#8fe3da !important}
+html:root body.midad-night.midad-authenticated td{border-color:#1c4642 !important}
+html:root body.midad-night.midad-authenticated .mobile-nav{background:rgba(8,30,28,.98) !important}
+html:root body.midad-night.midad-authenticated .btn.secondary,
+html:root body.midad-night.midad-authenticated .btn.light{background:#143733 !important;color:#8fe3da !important;border-color:#1c4642 !important}
+
+@media(prefers-reduced-motion:reduce){
+  html:root body.midad-authenticated .side-heading::before,
+  html:root body.midad-authenticated .paper-stack{animation:none !important}
+}
