@@ -215,6 +215,8 @@
     const member=sessionStorage.getItem(OPEN);sessionStorage.removeItem(OPEN);
     if(member&&read()){
       opening=true;window.midadChooseRole('student');
+      /* شاشة «جارٍ فتح القسم» ظهرت الآن، فنكشف الصفحة دون ومضة اختيار الدور */
+      booted();
       /* إن تعلّق الفتح أو فشل: نعرض زر إعادة المحاولة بدل الانتظار بلا نهاية */
       const stuck=()=>{
         if(!opening)return;booted();
