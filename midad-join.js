@@ -203,7 +203,7 @@
   }
   window.midadJoinPull = pull;
   if (!JOIN_TOKEN) {
-    setInterval(() => { if (!document.hidden) pull(); }, 8000);
+    setInterval(() => { if (!document.hidden) pull(); }, (window.midadLite && window.midadLite.on) ? 20000 : 8000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
     setTimeout(pull, 3000);
   }

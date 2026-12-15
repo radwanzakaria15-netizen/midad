@@ -229,11 +229,18 @@ document.addEventListener("change", event => {
   if (!message) field.removeAttribute("aria-invalid");
 }, true);
 ensureNoValidate();
-new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
-  if (node.nodeType === 1) {
-    if (node.matches?.("form")) { node.noValidate = true; node.setAttribute("novalidate", ""); }
-    ensureNoValidate(node);
-  }
-}))).observe(document.documentElement, {childList:true,subtree:true});
+let nvQueue = [], nvRaf = 0;
+new MutationObserver(records => {
+  records.forEach(record => record.addedNodes.forEach(node => { if (node.nodeType === 1) nvQueue.push(node); }));
+  if (nvRaf || !nvQueue.length) return;
+  nvRaf = requestAnimationFrame(() => {
+    const nodes = nvQueue; nvQueue = []; nvRaf = 0;
+    nodes.forEach(node => {
+      if (!node.isConnected) return;
+      if (node.matches?.("form")) { node.noValidate = true; node.setAttribute("novalidate", ""); }
+      ensureNoValidate(node);
+    });
+  });
+}).observe(document.documentElement, {childList:true,subtree:true});
 
 })();

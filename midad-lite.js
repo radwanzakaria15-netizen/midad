@@ -15,7 +15,11 @@ function detect(){
   if(mem&&mem<=2)return true;
   if(cores&&cores<=2)return true;
   if(mem&&mem<=4&&cores&&cores<=4)return true;
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return true;
+  if(window.matchMedia){
+   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return true;
+   /* الهواتف عموماً: المتصفح لا يكشف قدرة الجهاز دائماً (iOS وFirefox لا يعطيان deviceMemory) */
+   if(matchMedia("(pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820)return true;
+  }
  }catch(e){}
  return false;
 }

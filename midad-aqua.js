@@ -21,7 +21,7 @@ function search(){
 function boot(){
   search();swap(document);
   var main=document.getElementById('main');
-  if(main)new MutationObserver(function(){swap(main)}).observe(main,{childList:true,subtree:true});
+  if(main){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;swap(main)})}).observe(main,{childList:true,subtree:true})}
   var m=document.querySelector('meta[name="theme-color"]');
   if(m&&!document.body.classList.contains('midad-night'))m.setAttribute('content','#14877f');
 }

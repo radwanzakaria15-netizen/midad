@@ -1,7 +1,7 @@
 /* مِداد — حركات وانتقالات وأيقونات الواجهة الجديدة (لا يغيّر أي منطق في المنصة) */
 (function(){
 "use strict";
-const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce=(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||!!(window.midadLite&&window.midadLite.on);
 const main=document.getElementById("main");
 if(!main)return;
 document.body.classList.add("md-ready");
