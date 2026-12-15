@@ -567,3 +567,13 @@ html:root body.midad-authenticated .stat:nth-child(4){
   background:linear-gradient(145deg,#f3fcfa,#d7f1ec) !important;--st:#0f766e;
 }
 html:root body.midad-authenticated .stat strong{color:#0b5750 !important}
+
+/* ==========================================================================
+   تناسق الأحجام على الشاشات العريضة: لا تتمدد الصفوف لتملأ ارتفاع الصفحة
+   (كان ارتفاع القائمة الجانبية يوزّع المساحة الزائدة على صفوف الشبكة فتتضخم البطاقات)
+   ========================================================================== */
+html:root body.midad-authenticated main:has(> .hero){align-content:start;grid-auto-rows:auto}
+html:root body.midad-authenticated .stats{align-content:start;grid-auto-rows:auto}
+html:root body.midad-authenticated .quick-grid{align-content:start;flex:none !important}
+html:root body.midad-authenticated .grid-two > .card > *:not(.section-title){flex:none !important}
+html:root body.midad-authenticated .stat{min-height:0;height:auto;align-self:start}
