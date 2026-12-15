@@ -13,6 +13,11 @@ window.saveScheduleEntry=function(e){e.preventDefault();let v=Object.fromEntries
 window.removeScheduleEntry=function(x){const entry=(db.schedule||[]).find(a=>a.id===x),cl=entry&&db.classes.find(c=>c.id===entry.classId);db.schedule=(db.schedule||[]).filter(a=>a.id!==x);if(cl)cl.schedulePublished=false;save();render()};
 function classNotesHtml(st){const ns=(db.classNotes||[]).filter(n=>n.classId===st.classId).slice().reverse();return ns.length?'<section class="card" style="margin-top:14px"><h3>ملاحظات المعلم للقسم</h3>'+ns.map(n=>'<p style="padding:9px;border-bottom:1px solid var(--line)">'+escP(n.text)+'<small style="display:block;color:var(--muted)">'+new Date(n.date).toLocaleDateString("ar-DZ")+'</small></p>').join("")+'</section>':''}
 function studentTasks(st){return (db.activities||[]).filter(x=>x.kind==="task"&&x.published!==false&&x.assignment&&((x.assignment.scope==="student"&&x.assignment.studentId===st.id)||(x.assignment.scope!=="student"&&x.assignment.classId===st.classId))).slice().sort((a,b)=>(b.created||"").localeCompare(a.created||""))}
+function seenTasksKey(){return "midad_act_seen_"+studentId}
+function seenTasks(){try{const v=JSON.parse(localStorage.getItem(seenTasksKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function markTasksSeen(tasks){try{localStorage.setItem(seenTasksKey(),JSON.stringify(Array.from(new Set([...seenTasks(),...tasks.map(x=>x.id)]))))}catch(e){}}
+function newTasksCount(){const st=(db.students||[]).find(x=>x.id===studentId);if(!st)return 0;const seen=seenTasks();return studentTasks(st).filter(x=>!seen.includes(x.id)).length}
+let lastNavIcons=null;
 function studentNotices(st){const tasks=studentTasks(st).map(x=>({id:x.id,title:x.title||x.category,detail:(x.category||"نشاط")+" · "+(x.subject||"")+(x.dueDate?" · التسليم: "+x.dueDate:""),kind:"task",item:x}));const notes=(db.classNotes||[]).filter(n=>n.classId===st.classId).map(n=>({id:"note-"+n.id,title:"تنبيه من المعلم",detail:n.text,kind:"note",date:n.date}));const grades=(db.grades||[]).filter(g=>g.studentId===st.id&&g.published).map(g=>({id:"grade-"+g.id,title:"تم تصحيح واجبك وإرسال النقطة",detail:(g.title||"واجب")+" · النقطة: "+g.score+"/"+g.outOf,kind:"grade",date:g.publishedAt||g.createdAt}));return tasks.concat(notes,grades).sort((a,b)=>(b.date||b.item?.created||"").localeCompare(a.date||a.item?.created||""))}
 function studentPortal(){
  document.body.classList.add("student-mode");
@@ -62,7 +67,7 @@ function studentPortal(){
    out+='<h3>الدروس المتاحة</h3>'+(ls.length?ls.slice().reverse().map(x=>'<div class="schedule-entry"><div><b>'+escP(x.title)+'</b><small style="display:block">'+escP(x.subject||"")+'</small></div><button class="btn light small" onclick="viewLesson(\''+x.id+'\')">فتح الدرس</button></div>').join(""):empty("لا توجد دروس متاحة","ستظهر هنا الدروس التي يضيفها الأستاذ للقسم."));
   }else if(tab==="revision"){
    out+=window.revisionPage?window.revisionPage():"<p>تعذر تحميل المراجعة.</p>";
-  }else if(tab==="activities"){
+  }else if(tab==="activities"){markTasksSeen(tasks);
    out+='<h3>واجباتي وأنشطتي</h3>'+(tasks.length?tasks.map(x=>'<article class="student-task-card"><div class="student-task-icon">▤</div><div class="student-task-main"><b>'+escP(x.title||x.category)+'</b><p>'+escP(x.subject||"")+' · '+escP(x.category||"نشاط")+({tf:" · صح أو خطأ",mc:" · اختيار من متعدد",match:" · ربط بسهم",mixed:" · مختلط"}[x.activityType]||"")+'</p>'+(x.dueDate?'<small>آخر أجل: '+escP(x.dueDate)+'</small>':'')+'<div class="item-actions">'+((x.uploadedFile?.url||x.uploadedFile?.data)?'<a class="btn primary small" target="_blank" rel="noopener" href="'+(x.uploadedFile.url||x.uploadedFile.data)+'" download="'+escP(x.uploadedFile.name||"activity")+'">فتح الملف</a>':(["tf","mc","match","mixed"].includes(x.activityType)?'':'<button class="btn light small" onclick="window.midadStudentTaskInfo(\''+x.id+'\')">عرض النشاط</button>'))+'</div></div></article>').join(""):empty("لا توجد أنشطة مسندة إليك","ستظهر هنا الواجبات والاختبارات والبحوث التي يرفعها الأستاذ لقسمك أو لحسابك."));
   }else if(tab==="schedule"){
    const cl=db.classes.find(x=>x.id===st.classId);
@@ -91,9 +96,10 @@ function studentPortal(){
 }
 function removeStudentNav(){document.getElementById("midadStudentNav")?.remove();document.body.classList.remove("has-student-nav")}
 function studentNav(icons){
+ lastNavIcons=icons;
  let n=document.getElementById("midadStudentNav");
  if(!n){n=document.createElement("nav");n.id="midadStudentNav";n.setAttribute("aria-label","التنقل الرئيسي");document.body.appendChild(n)}
- n.innerHTML=[["home","الرئيسية"],["activities","الأنشطة"],["schedule","البرنامج"]].map(([k,l])=>'<button type="button"'+(tab===k?' class="active" aria-current="page"':'')+' onclick="window.midadStudentTab(\''+k+'\')"><span class="ico">'+icons[k]+'</span><span>'+l+'</span></button>').join("");
+ n.innerHTML=[["home","الرئيسية"],["activities","الأنشطة"],["schedule","البرنامج"]].map(([k,l])=>'<button type="button"'+(tab===k?' class="active" aria-current="page"':'')+' onclick="window.midadStudentTab(\''+k+'\')"><span class="ico">'+icons[k]+(k==="activities"&&newTasksCount()?'<b class="nav-badge" aria-label="'+newTasksCount()+' نشاط جديد">'+newTasksCount()+'</b>':"")+'</span><span>'+l+'</span></button>').join("");
  document.body.classList.add("has-student-nav");
 }
 window.midadStudentLogin=async function(member){const code=String(member||"").replace(/\D/g,"");if(!/^\d{6}$/.test(code)){toast("أدخل المعرّف المكوّن من ستة أرقام.");return}try{const response=await fetch("/api/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code}),cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"تعذر العثور على المعرّف.");if(!payload.student||!payload.workspace)throw new Error("بيانات المتعلم غير مكتملة.");Object.assign(db,payload.workspace);studentId=payload.student.id;tab="home";studentPortal();window.midadVibrate?.();return true}catch(error){toast(error.message||"تعذر الاتصال بفضاء المتعلم.");return false}};
@@ -107,6 +113,24 @@ window.midadParseNoteValue=function(raw,sign){let s=String(raw==null?"":raw).tri
 window.midadRefreshNoteButton=function(sid){const button=document.querySelector('[data-student-note="'+sid+'"]');if(!button)return;const note=(db.attendanceNotes||[]).filter(n=>n.studentId===sid).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];button.classList.remove("note-positive","note-negative");if(note){button.textContent=(note.value>0?"+":"")+note.value;button.classList.add(note.value>0?"note-positive":"note-negative");button.title=note.text||"ملاحظة متابعة"}else{button.textContent="ملاحظة";button.title="إضافة ملاحظة متابعة"}};
 window.saveStudentNote=function(e,sid){e.preventDefault();const f=new FormData(e.target),value=window.midadParseNoteValue(f.get("value"),f.get("sign")),text=String(f.get("text")||"").trim();if(!Number.isFinite(value)||value===0){toast("أدخل رقماً صحيحاً غير صفري، ثم اختر موجب أو سالب.");return}db.attendanceNotes=db.attendanceNotes||[];const entry={id:id(),studentId:sid,classId:db.students.find(x=>x.id===sid)?.classId||"",value,text,date:new Date().toISOString()};db.attendanceNotes.push(entry);if(!save()){db.attendanceNotes.pop();return}window.midadRefreshNoteButton(sid);closeModal();toast("تم تسجيل ملاحظة المتابعة.")};
 window.midadDeleteStudentNote=function(sid){const list=(db.attendanceNotes||[]).filter(n=>n.studentId===sid).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=list[0];if(!last)return false;const old=db.attendanceNotes.slice();db.attendanceNotes=db.attendanceNotes.filter(n=>n.id!==last.id);if(!save()){db.attendanceNotes=old;return false}window.midadRefreshNoteButton(sid);toast("تم حذف الملاحظة.");return true};
+let lastStudentRefresh=0;
+async function refreshStudentData(){
+ if(mode!=="student"||!studentId||document.hidden)return;
+ const st=(db.students||[]).find(x=>x.id===studentId);if(!st||!st.studentCode)return;
+ if(Date.now()-lastStudentRefresh<120000)return;lastStudentRefresh=Date.now();
+ try{
+  const before=newTasksCount();
+  const r=await fetch("/api/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:st.studentCode}),cache:"no-store"});
+  if(!r.ok)return;const j=await r.json().catch(()=>null);if(!j||!j.workspace)return;
+  Object.assign(db,j.workspace);
+  if(tab==="activities")markTasksSeen(studentTasks((db.students||[]).find(x=>x.id===studentId)||st));
+  if(newTasksCount()>before)toast("وصلك نشاط جديد");
+  if(tab==="home"||tab==="activities")studentPortal();else if(lastNavIcons)studentNav(lastNavIcons);
+ }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshStudentData()});
+window.addEventListener("focus",refreshStudentData);
+setInterval(refreshStudentData,300000);
 window.enterStudentMode=function(){mode="student";studentId="";tab="home";studentPortal();document.querySelector(".topbar .search")?.setAttribute("style","display:none");document.querySelector(".topbar .profile")?.setAttribute("style","display:none")};
 window.enterTeacherMode=function(){removeStudentNav();mode="teacher";studentId="";document.body.classList.remove("student-mode");document.querySelector(".sidebar")?.removeAttribute("style");document.querySelector(".mobile-nav")?.removeAttribute("style");document.querySelector(".shell")?.removeAttribute("style");document.querySelector(".topbar .search")?.removeAttribute("style");document.querySelector(".topbar .profile")?.removeAttribute("style");document.querySelectorAll(".role-switch").forEach(b=>b.style.display="");document.querySelectorAll(".role-switch").forEach(b=>b.classList.remove("active"));window.navigate("home")};
 const oldRender=window.render,oldNavigate=window.navigate;
@@ -153,6 +177,7 @@ html body.student-mode .student-ann-home{max-width:850px;margin:0 auto 16px;padd
 .ann-item.latest{background:color-mix(in srgb,var(--cocoa) 13%,transparent);border-inline-start:5px solid var(--cocoa);padding-block:14px}
 .ann-item.latest .ann-top b{font-size:16px}
 .ann-item.latest .ann-body{color:var(--ink);-webkit-line-clamp:3}
+#midadStudentNav .ico{position:relative}#midadStudentNav .nav-badge{position:absolute;top:-5px;inset-inline-end:8px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:20px;background:#d64545;color:#fff;font:800 10px Cairo,Tajawal,sans-serif;box-shadow:0 0 0 2px var(--paper,#fff);animation:navBadgePop .35s ease}@keyframes navBadgePop{from{transform:scale(.3)}60%{transform:scale(1.25)}to{transform:scale(1)}}
 body.has-student-nav #main{padding-bottom:104px}
 #midadStudentNav{position:fixed;inset:auto 0 0 0;z-index:20;display:none;justify-content:space-around;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--paper,#fff);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(36,63,80,.08)}
 body.student-mode #midadStudentNav{display:flex}
