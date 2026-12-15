@@ -542,3 +542,28 @@ html:root body.midad-authenticated .stat small{font-size:11px !important;line-he
 html:root body.midad-night.midad-authenticated .stat{background:linear-gradient(145deg,#173a36,#10302d) !important;border-color:rgba(255,255,255,.06) !important}
 html:root body.midad-night.midad-authenticated .stat small{color:#a9c7c3 !important}
 html:root body.midad-night.midad-authenticated .stat .stat-icon{background:#0c2826 !important}
+
+/* ==========================================================================
+   شعار الترحيب: كلمة «مِداد» بخط كبير فوق خلفية متدرجة بدل الرسم
+   وبطاقات الإحصائيات بلون واحد متناسق
+   ========================================================================== */
+html:root body.midad-authenticated .paper-stack{width:176px !important;height:78px !important}
+html:root body.midad-authenticated .paper-stack span:nth-child(3){
+  font-size:36px !important;font-weight:900 !important;line-height:1;letter-spacing:0;color:#fff !important;
+  border:0 !important;border-radius:26px !important;
+  text-shadow:0 2px 8px rgba(3,50,46,.45);
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.38),transparent 42%),
+    radial-gradient(circle at 92% 95%,rgba(245,158,11,.42),transparent 46%),
+    radial-gradient(circle at 78% 12%,rgba(255,255,255,.16),transparent 30%),
+    linear-gradient(135deg,#2fb5a9,#0f766e 55%,#064e48) !important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 6px rgba(255,255,255,.1),0 0 0 3px #fff,0 12px 22px -10px rgba(7,95,90,.55) !important;
+}
+
+html:root body.midad-authenticated .stat,
+html:root body.midad-authenticated .stat:nth-child(2),
+html:root body.midad-authenticated .stat:nth-child(3),
+html:root body.midad-authenticated .stat:nth-child(4){
+  background:linear-gradient(145deg,#f3fcfa,#d7f1ec) !important;--st:#0f766e;
+}
+html:root body.midad-authenticated .stat strong{color:#0b5750 !important}
