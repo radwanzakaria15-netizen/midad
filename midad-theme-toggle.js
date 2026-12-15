@@ -38,6 +38,6 @@ function init(){mount();apply(isNight())}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 /* إن أُعيد بناء الشريط أو تغيّر الوضع من الإعدادات */
 window.addEventListener("storage",e=>{if(e.key===KEY)apply(isNight())});
-new MutationObserver(()=>{if(!document.getElementById("midadThemeButton"))mount()}).observe(document.body,{childList:true,subtree:true});
+let _tq=0;new MutationObserver(()=>{if(_tq)return;_tq=requestAnimationFrame(()=>{_tq=0;if(!document.getElementById("midadThemeButton"))mount()})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#modal .btn.primary"))setTimeout(()=>apply(isNight()),50)},true);
 })();

@@ -1,0 +1,32 @@
+/* مِداد — الوضع الخفيف. يُحمَّل آخر ملف CSS ليغلب ما قبله. يعمل فقط تحت html.midad-lite */
+
+/* 1) لا تمويه خلفي ولا فلاتر: هذه أثقل ما في الرسم على GPU الضعيفة */
+html.midad-lite.midad-lite.midad-lite *,html.midad-lite.midad-lite.midad-lite *::before,html.midad-lite.midad-lite.midad-lite *::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  text-shadow:none!important;
+  scroll-behavior:auto!important;
+}
+html.midad-lite *:not(svg):not(svg *){filter:none!important}
+
+/* 2) الحركات: تقفز إلى حالتها النهائية فوراً (تبقى الحالة النهائية، فلا يختفي عنصر كان يظهر بالحركة) */
+html.midad-lite *,html.midad-lite *::before,html.midad-lite *::after{
+  animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;
+  transition-duration:0s!important;transition-delay:0s!important;
+}
+
+/* 3) الظلال: نستبدلها بحدّ رفيع حتى لا تضيع حدود البطاقات */
+html.midad-lite.midad-lite.midad-lite body *,html.midad-lite.midad-lite.midad-lite body *::before,html.midad-lite.midad-lite.midad-lite body *::after,html.midad-lite.midad-lite.midad-lite body{box-shadow:none!important}
+html.midad-lite .card,html.midad-lite .item-card,html.midad-lite .panel,html.midad-lite .quick,
+html.midad-lite .modal,html.midad-lite .tool,html.midad-lite .experience-mode{
+  outline:1px solid rgba(110,110,110,.16);outline-offset:-1px;
+}
+
+/* 4) شاشة البداية والزخارف التي لا وظيفة لها */
+html.midad-lite #midadSplash{display:none!important}
+html.midad-lite .modal-backdrop{background:rgba(20,16,12,.62)!important}
+html.midad-lite .topbar,html.midad-lite .mobile-nav{background-color:var(--mq-solid,#fffaf2)!important}
+html.midad-lite body.midad-night .topbar,html.midad-lite body.midad-night .mobile-nav{background-color:#14231f!important}
+
+/* 5) تقليل عمل التخطيط والرسم للقوائم الطويلة */
+html.midad-lite .item-card{content-visibility:auto;contain-intrinsic-size:auto 120px}
+html.midad-lite img{image-rendering:auto}
