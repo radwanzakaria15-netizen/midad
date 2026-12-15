@@ -427,3 +427,8 @@ html:root body.midad-authenticated .mobile-nav button.active .midad-remove-item{
 /* أثناء التخصيص: نثبّت الحجم ونمنع تحريك الأيقونة عند السحب */
 html:root body.midad-authenticated.midad-customizing .quick{padding-top:0 !important;cursor:grab}
 html:root body.midad-authenticated.midad-customizing .quick:hover{transform:none}
+
+/* إصلاح: عند الضغط/المرور كانت قاعدة التكبير والتدوير في midad-redesign.css تستبدل translateX(-50%) فتنزاح أيقونة البطاقة لليمين */
+html:root body.midad-authenticated .stat:hover .stat-icon,
+html:root body.midad-authenticated .stat:active .stat-icon,
+html:root body.midad-authenticated .stat:focus-within .stat-icon{transform:translateX(-50%) !important}
