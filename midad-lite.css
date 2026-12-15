@@ -9,10 +9,20 @@ html.midad-lite.midad-lite.midad-lite *,html.midad-lite.midad-lite.midad-lite *:
 html.midad-lite *:not(svg):not(svg *){filter:none!important}
 
 /* 2) الحركات: تقفز إلى حالتها النهائية فوراً (تبقى الحالة النهائية، فلا يختفي عنصر كان يظهر بالحركة) */
-html.midad-lite *,html.midad-lite *::before,html.midad-lite *::after{
+html.midad-lite.midad-lite.midad-lite *,html.midad-lite.midad-lite.midad-lite *::before,html.midad-lite.midad-lite.midad-lite *::after{
   animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:0s!important;transition-delay:0s!important;
 }
+/* الرئيسية: الواجهة الكبيرة تتحرك بلا توقف (تدرّج يتحرك + طفو + توهّج مموّه) وتُعاد رسمها كل إطار */
+html.midad-lite.midad-lite.midad-lite body .hero,
+html.midad-lite.midad-lite.midad-lite body .hero::before,
+html.midad-lite.midad-lite.midad-lite body .hero::after,
+html.midad-lite.midad-lite.midad-lite body .paper-stack,
+html.midad-lite.midad-lite.midad-lite body .brand-mark::after,
+html.midad-lite.midad-lite.midad-lite body .eyebrow::before{animation:none!important}
+html.midad-lite.midad-lite.midad-lite body .hero{background-size:100% 100%!important}
+html.midad-lite.midad-lite.midad-lite body .hero::before{display:none!important}
+html.midad-lite.midad-lite.midad-lite body .brand-mark::after{display:none!important}
 
 /* 3) الظلال: نستبدلها بحدّ رفيع حتى لا تضيع حدود البطاقات */
 html.midad-lite.midad-lite.midad-lite body *,html.midad-lite.midad-lite.midad-lite body *::before,html.midad-lite.midad-lite.midad-lite body *::after,html.midad-lite.midad-lite.midad-lite body{box-shadow:none!important}
@@ -30,3 +40,11 @@ html.midad-lite body.midad-night .topbar,html.midad-lite body.midad-night .mobil
 /* 5) تقليل عمل التخطيط والرسم للقوائم الطويلة */
 html.midad-lite .item-card{content-visibility:auto;contain-intrinsic-size:auto 120px}
 html.midad-lite img{image-rendering:auto}
+
+/* حركات الدخول في midad-polish.css تستعمل #main وتغلب القواعد العامة أعلاه، فنلغيها هنا صراحةً (خصوصية عالية عمداً) */
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body #main,
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body #main *,
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body #main *::before,
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body #main *::after,
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body .modal-backdrop.show,
+html.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite.midad-lite body .modal-backdrop.show .modal{animation:none!important}
