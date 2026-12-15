@@ -404,3 +404,26 @@ html:root body.midad-night.midad-authenticated .btn.light{background:#143733 !im
   html:root body.midad-authenticated .side-heading::before,
   html:root body.midad-authenticated .paper-stack{animation:none !important}
 }
+
+/* ---------- إصلاح: وضع تخصيص الواجهة (إخفاء العناصر بزر −) ---------- */
+html:root body.midad-authenticated .quick[hidden],
+html:root body.midad-authenticated .mobile-nav button[hidden],
+html:root body.midad-authenticated .nav button[hidden],
+html:root body.midad-authenticated [data-custom-item][hidden],
+html:root body.midad-authenticated [data-custom-nav][hidden]{display:none !important}
+
+html:root body.midad-authenticated .midad-remove-item{
+  position:absolute !important;top:6px !important;left:6px !important;z-index:20;
+  width:26px !important;height:26px !important;min-width:0 !important;padding:0 !important;margin:0 !important;
+  border-radius:50% !important;background:#c0443f !important;color:#fff !important;
+  font:900 19px/1 Arial,sans-serif !important;box-shadow:0 3px 8px rgba(3,47,45,.35) !important;
+  cursor:pointer;pointer-events:auto !important;transform:none !important;
+}
+html:root body.midad-authenticated:not(.midad-customizing) .midad-remove-item{display:none !important}
+html:root body.midad-authenticated.midad-customizing .midad-remove-item{display:grid !important;place-items:center}
+html:root body.midad-authenticated .mobile-nav button .midad-remove-item{top:2px !important;left:2px !important;width:22px !important;height:22px !important;font-size:17px !important}
+/* لا نُطبّق تنسيق «الصفحة النشطة» على زر الحذف داخل الشريط السفلي */
+html:root body.midad-authenticated .mobile-nav button.active .midad-remove-item{background:#c0443f !important;color:#fff !important;box-shadow:0 3px 8px rgba(3,47,45,.35) !important}
+/* أثناء التخصيص: نثبّت الحجم ونمنع تحريك الأيقونة عند السحب */
+html:root body.midad-authenticated.midad-customizing .quick{padding-top:0 !important;cursor:grab}
+html:root body.midad-authenticated.midad-customizing .quick:hover{transform:none}
